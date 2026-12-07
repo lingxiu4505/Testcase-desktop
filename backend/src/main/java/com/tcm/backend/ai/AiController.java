@@ -5,6 +5,7 @@ import com.tcm.common.dto.AiGenerateRequest;
 import com.tcm.common.dto.AiGenerationResultDto;
 import com.tcm.common.dto.TestCaseDto;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -13,6 +14,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/** Moi API deu kiem tra nguoi dung la thanh vien du an (hoac Admin) - xem ProjectAccess. */
+@PreAuthorize("@projectAccess.canView(#projectId)")
 @RestController
 @RequestMapping(ApiPaths.AI_GENERATION)
 @RequiredArgsConstructor

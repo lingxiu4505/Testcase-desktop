@@ -5,6 +5,7 @@ import com.tcm.common.api.ApiPaths;
 import com.tcm.common.dto.RequirementDto;
 import com.tcm.common.dto.RequirementImportRequest;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,6 +20,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
+/** Moi API deu kiem tra nguoi dung la thanh vien du an (hoac Admin) - xem ProjectAccess. */
+@PreAuthorize("@projectAccess.canView(#projectId)")
 @RestController
 @RequestMapping(ApiPaths.REQUIREMENTS)
 @RequiredArgsConstructor
