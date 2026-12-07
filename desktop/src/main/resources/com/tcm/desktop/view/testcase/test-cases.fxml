@@ -3,6 +3,48 @@
 <?import javafx.scene.layout.*?>
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.tcm.desktop.feature.testcase.TestCasesController" styleClass="page">
-    <Label text="Test Case" styleClass="page-title"/>
-    <Label text="TODO(TV3): xay dung man hinh nay"/>
+    <Label fx:id="titleLabel" text="Test Case" styleClass="page-title"/>
+    <!-- Bo loc: doi lua chon la tai lai; tu khoa: Enter hoac bam Tim -->
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <TextField fx:id="keywordField" promptText="Tim theo ma / ten" prefWidth="200" onAction="#refresh"/>
+        <ComboBox fx:id="moduleFilter" prefWidth="190"/>
+        <ComboBox fx:id="priorityFilter" prefWidth="130"/>
+        <ComboBox fx:id="statusFilter" prefWidth="130"/>
+        <ComboBox fx:id="assigneeFilter" prefWidth="190"/>
+        <Button text="Tim" onAction="#refresh"/>
+        <Button text="Xoa loc" onAction="#clearFilters"/>
+    </HBox>
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <Button fx:id="addButton" text="Them" styleClass="primary" onAction="#onAdd"/>
+        <Button fx:id="editButton" text="Sua" onAction="#onEdit"/>
+        <Button fx:id="deleteButton" text="Xoa" onAction="#onDelete"/>
+        <Button fx:id="assignButton" text="Phan cong..." onAction="#onAssign"/>
+        <Button fx:id="historyButton" text="Lich su thuc thi" onAction="#onHistory"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="importButton" text="Import Excel..." onAction="#onImport"/>
+        <Button text="Export Excel..." onAction="#onExport"/>
+        <Button text="Lam moi" onAction="#reloadAll"/>
+    </HBox>
+    <SplitPane orientation="VERTICAL" dividerPositions="0.62" VBox.vgrow="ALWAYS">
+        <TableView fx:id="table">
+            <columns>
+                <TableColumn fx:id="codeCol" text="Ma" prefWidth="90"/>
+                <TableColumn fx:id="nameCol" text="Ten Test Case" prefWidth="330"/>
+                <TableColumn fx:id="requirementCol" text="Yeu cau" prefWidth="90"/>
+                <TableColumn fx:id="moduleCol" text="Module" prefWidth="170"/>
+                <TableColumn fx:id="priorityCol" text="Uu tien" prefWidth="90"/>
+                <TableColumn fx:id="statusCol" text="Trang thai" prefWidth="80"/>
+                <TableColumn fx:id="assigneeCol" text="Nguoi phu trach" prefWidth="150"/>
+                <TableColumn fx:id="originCol" text="Nguon" prefWidth="70"/>
+            </columns>
+            <placeholder>
+                <Label text="Khong co Test Case nao. Bam &quot;Them&quot;, &quot;Import Excel...&quot; hoac sinh bang AI."/>
+            </placeholder>
+        </TableView>
+        <VBox spacing="4">
+            <Label text="Chi tiet Test Case"/>
+            <TextArea fx:id="detailArea" editable="false" wrapText="true" VBox.vgrow="ALWAYS"/>
+        </VBox>
+    </SplitPane>
+    <Label fx:id="statusLabel"/>
 </VBox>
