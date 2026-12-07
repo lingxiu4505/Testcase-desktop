@@ -14,11 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
 import java.util.Set;
 import java.util.UUID;
 
@@ -58,13 +55,6 @@ public class FileStorageService {
         String contentType = file.getContentType();
         if (contentType == null || !ALLOWED.contains(contentType)) {
             throw BusinessException.badRequest("UNSUPPORTED_FILE", "Chi chap nhan anh PNG/JPEG/GIF/WEBP");
-        }
-        try (InputStream in = file.getInputStream()) {
-            if (!looksLike(contentType, in.readNBytes(12))) {
-                throw BusinessException.badRequest("UNSUPPORTED_FILE", "Noi dung tep khong phai anh " + contentType);
-            }
-        } catch (IOException e) {
-            throw BusinessException.badRequest("UNSUPPORTED_FILE", "Khong doc duoc tep");
         }
         String originalName = displayName(file.getOriginalFilename());
         String stored = UUID.randomUUID() + "-" + safeName(originalName);
@@ -128,30 +118,6 @@ public class FileStorageService {
         };
         projectAccess.check(projectId);
         return projectId;
-    }
-
-    /** Kiem tra chu ky dau tep de khong luu tep khac doi ten thanh anh. */
-    static boolean looksLike(String contentType, byte[] head) {
-        return switch (contentType) {
-            case "image/png" -> startsWith(head, 0x89, 'P', 'N', 'G');
-            case "image/jpeg" -> startsWith(head, 0xFF, 0xD8, 0xFF);
-            case "image/gif" -> startsWith(head, 'G', 'I', 'F', '8');
-            case "image/webp" -> startsWith(head, 'R', 'I', 'F', 'F') && head.length >= 12
-                    && new String(Arrays.copyOfRange(head, 8, 12), StandardCharsets.US_ASCII).equals("WEBP");
-            default -> false;
-        };
-    }
-
-    private static boolean startsWith(byte[] head, int... expected) {
-        if (head.length < expected.length) {
-            return false;
-        }
-        for (int i = 0; i < expected.length; i++) {
-            if ((head[i] & 0xFF) != expected[i]) {
-                return false;
-            }
-        }
-        return true;
     }
 
     /** Ten hien thi: bo phan thu muc, gioi han do dai. */

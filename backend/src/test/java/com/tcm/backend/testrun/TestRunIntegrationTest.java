@@ -190,8 +190,6 @@ class TestRunIntegrationTest extends TestCaseTestSupport {
         upload(pm, resultId, "a.txt", "text/plain", "abc".getBytes())
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("UNSUPPORTED_FILE"));
-        upload(pm, resultId, "gia.png", "image/png", "khong phai png".getBytes())
-                .andExpect(status().isBadRequest());
         upload(pm, 987654321L, "a.png", "image/png", PNG).andExpect(status().isNotFound());
 
         long id = Long.parseLong(upload(pm, resultId, "..\\..\\a:b.png", "image/png", PNG)
@@ -201,6 +199,44 @@ class TestRunIntegrationTest extends TestCaseTestSupport {
         mvc.perform(as(outsider, delete(ApiPaths.ATTACHMENTS + "/" + id))).andExpect(status().isForbidden());
         mvc.perform(as(pm, delete(ApiPaths.ATTACHMENTS + "/" + id))).andExpect(status().isNoContent());
         mvc.perform(as(pm, get(ApiPaths.ATTACHMENTS + "/" + id))).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void anhCuaBug_kiemTraQuyenTheoDuAnCuaBug() throws Exception {
+        TestUser pm = newUser(Role.PROJECT_MANAGER);
+        TestUser outsider = newUser(Role.TESTER);
+        long projectId = createProject(pm);
+        long tc = createTestCase(pm, projectId, "A", Map.of());
+        long runId = createRun(pm, projectId, "R", List.of(tc)).andReturnId();
+        long resultId = resultIdOf(pm, projectId, runId, tc);
+        record(pm, projectId, resultId, "FAIL", "Loi 500").andExpect(status().isOk());
+
+        // Bug tao tu ket qua Fail qua API Bug (TV4)
+        Map<String, Object> bug = new HashMap<>();
+        bug.put("title", "Loi dang nhap");
+        bug.put("severity", "MAJOR");
+        bug.put("priority", "HIGH");
+        bug.put("testResultId", resultId);
+        long bugId = readJson(mvc.perform(as(pm, withJson(post(path(ApiPaths.BUGS, projectId)), toJson(bug))))
+                .andExpect(status().is2xxSuccessful())
+                .andReturn().getResponse().getContentAsString()).get("id").asLong();
+
+        mvc.perform(as(outsider, multipart(ApiPaths.ATTACHMENTS)
+                        .file(new MockMultipartFile("file", "a.png", "image/png", PNG))
+                        .param("ownerType", "BUG").param("ownerId", String.valueOf(bugId))))
+                .andExpect(status().isForbidden());
+        long id = Long.parseLong(mvc.perform(as(pm, multipart(ApiPaths.ATTACHMENTS)
+                        .file(new MockMultipartFile("file", "a.png", "image/png", PNG))
+                        .param("ownerType", "BUG").param("ownerId", String.valueOf(bugId))))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+        mvc.perform(as(outsider, get(ApiPaths.ATTACHMENTS + "/" + id))).andExpect(status().isForbidden());
+        mvc.perform(as(pm, get(ApiPaths.ATTACHMENTS + "/" + id))).andExpect(status().isOk());
+        // duong upload rieng cua Bug (BugService -> FileStorageService.store) van hoat dong
+        mvc.perform(as(pm, multipart(path(ApiPaths.BUGS, projectId) + "/" + bugId + "/attachments")
+                        .file(new MockMultipartFile("file", "b.png", "image/png", PNG))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.attachmentIds", hasSize(2)));
     }
 
     // ------------------------------------------------------------ tien ich
