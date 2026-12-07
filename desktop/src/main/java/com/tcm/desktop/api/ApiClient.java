@@ -46,6 +46,11 @@ public final class ApiClient {
         return send(builder(path).PUT(jsonBody(body)).header("Content-Type", "application/json").build(), type);
     }
 
+    /** PATCH khong body (tham so dat tren query string, vd. ?value=DONE). */
+    public static <T> T patch(String path, TypeReference<T> type) {
+        return send(builder(path).method("PATCH", HttpRequest.BodyPublishers.noBody()).build(), type);
+    }
+
     public static void delete(String path) {
         send(builder(path).DELETE().build(), null);
     }
@@ -79,13 +84,10 @@ public final class ApiClient {
             Thread.currentThread().interrupt();
             throw ApiException.network();
         }
+        if (res.statusCode() >= 400) {
+            throw toApiException(res);
+        }
         try {
-            if (res.statusCode() >= 400) {
-                if (res.statusCode() == 401) {
-                    throw new ApiException(401, "UNAUTHORIZED", "Phien dang nhap da het han");
-                }
-                throw ApiException.from(JSON.readValue(res.body(), ApiError.class));
-            }
             if (type == null || res.body() == null || res.body().isBlank()) {
                 return null;
             }
@@ -93,5 +95,22 @@ public final class ApiClient {
         } catch (IOException e) {
             throw new ApiException(res.statusCode(), "BAD_RESPONSE", "Phan hoi tu may chu khong hop le");
         }
+    }
+
+    /** Uu tien thong bao ApiError cua backend (vd. sai mat khau cung la 401); body rong -> thong bao mac dinh. */
+    private static ApiException toApiException(HttpResponse<String> res) {
+        String body = res.body();
+        if (body != null && !body.isBlank()) {
+            try {
+                return ApiException.from(JSON.readValue(body, ApiError.class));
+            } catch (IOException ignored) {
+                // khong phai ApiError -> dung thong bao mac dinh ben duoi
+            }
+        }
+        return switch (res.statusCode()) {
+            case 401 -> new ApiException(401, "UNAUTHORIZED", "Phien dang nhap da het han, vui long dang nhap lai");
+            case 403 -> new ApiException(403, "FORBIDDEN", "Ban khong co quyen thuc hien thao tac nay");
+            default -> new ApiException(res.statusCode(), "BAD_RESPONSE", "Phan hoi tu may chu khong hop le");
+        };
     }
 }

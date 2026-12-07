@@ -3,6 +3,7 @@ package com.tcm.desktop.navigation;
 /** Moi man hinh = 1 file FXML trong resources/com/tcm/desktop/view/<feature>/. */
 public enum View {
     LOGIN("auth/login.fxml", false),
+    REGISTER("auth/register.fxml", false),
     MAIN("main.fxml", false),
 
     PROJECTS("project/projects.fxml", true),
@@ -11,7 +12,9 @@ public enum View {
     TEST_CASES("testcase/test-cases.fxml", true),
     TEST_RUNS("testrun/test-runs.fxml", true),
     BUGS("bug/bugs.fxml", true),
-    DASHBOARD("dashboard/dashboard.fxml", true);
+    DASHBOARD("dashboard/dashboard.fxml", true),
+    USERS("auth/users.fxml", true),
+    PROFILE("auth/profile.fxml", true);
 
     private final String fxml;
     private final boolean inMainContent;

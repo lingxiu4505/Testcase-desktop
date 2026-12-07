@@ -1,0 +1,85 @@
+package com.tcm.backend.project;
+
+import com.tcm.backend.shared.BusinessException;
+import com.tcm.backend.shared.CurrentUser;
+import com.tcm.backend.user.User;
+import com.tcm.common.enums.Role;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Component;
+
+/**
+ * TV1 - Kiem tra quyen truy cap du lieu theo du an. Dung chung cho moi mang:
+ * <pre>
+ *   private final ProjectAccess projectAccess;
+ *   ...
+ *   Project p = projectAccess.check(projectId);        // xem du lieu du an
+ *   Project p = projectAccess.checkManage(projectId);  // thao tac quan ly (PM/Admin)
+ * </pre>
+ * Hoac trong controller: {@code @PreAuthorize("@projectAccess.canView(#projectId)")}.
+ *
+ * <p>Quy tac: Admin xem/sua moi du an; nguoi khac phai la chu du an hoac thanh vien.
+ * Du an khong ton tai -> 404, khong thuoc du an -> 403.
+ *
+ * <p>Khong dat @Transactional o day: goi tu service se tham gia transaction cua service,
+ * tranh viec loi 403 danh dau rollback-only len transaction cua noi goi.
+ */
+@Component("projectAccess")
+@RequiredArgsConstructor
+public class ProjectAccess {
+
+    private final ProjectRepository projectRepository;
+
+    /** Nguoi dung hien tai duoc xem/sua du lieu nghiep vu cua du an (yeu cau, test case, bug...). */
+    public Project check(Long projectId) {
+        Project project = load(projectId);
+        User me = CurrentUser.get();
+        if (!isAdmin(me) && !isParticipant(projectId, me)) {
+            throw forbidden("Ban khong phai thanh vien cua du an nay");
+        }
+        return project;
+    }
+
+    /** Thao tac quan ly du an (thanh vien, module, phan cong): Admin, hoac PM thuoc du an. */
+    public Project checkManage(Long projectId) {
+        Project project = check(projectId);
+        User me = CurrentUser.get();
+        if (!isAdmin(me) && me.getRole() != Role.PROJECT_MANAGER) {
+            throw forbidden("Chi Project Manager hoac Admin moi duoc quan ly du an");
+        }
+        return project;
+    }
+
+    /** Xoa du an: chi Admin hoac chu du an. */
+    public Project checkOwner(Long projectId) {
+        Project project = load(projectId);
+        User me = CurrentUser.get();
+        if (!isAdmin(me) && !project.getOwner().getId().equals(me.getId())) {
+            throw forbidden("Chi chu du an hoac Admin moi duoc thuc hien thao tac nay");
+        }
+        return project;
+    }
+
+    /** Ban boolean cho @PreAuthorize; khong nem loi 404 (du an khong ton tai -> false). */
+    public boolean canView(Long projectId) {
+        User me = CurrentUser.get();
+        return isAdmin(me) || isParticipant(projectId, me);
+    }
+
+    private Project load(Long projectId) {
+        return projectRepository.findById(projectId)
+                .orElseThrow(() -> BusinessException.notFound("Project", projectId));
+    }
+
+    private boolean isParticipant(Long projectId, User user) {
+        return projectRepository.isOwnerOrMember(projectId, user.getId());
+    }
+
+    private static boolean isAdmin(User user) {
+        return user.getRole() == Role.ADMIN;
+    }
+
+    private static BusinessException forbidden(String message) {
+        return new BusinessException(HttpStatus.FORBIDDEN, "PROJECT_FORBIDDEN", message);
+    }
+}

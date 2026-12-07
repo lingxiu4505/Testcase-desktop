@@ -3,16 +3,96 @@
 <?import javafx.scene.layout.*?>
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.tcm.desktop.feature.project.ProjectsController" styleClass="page">
-    <HBox spacing="8">
+    <HBox spacing="8" alignment="CENTER_LEFT">
         <Label text="Du an" styleClass="page-title"/>
         <Region HBox.hgrow="ALWAYS"/>
+        <HBox fx:id="projectActions" spacing="8">
+            <Button text="Them du an" styleClass="primary" onAction="#addProject"/>
+            <Button fx:id="editProjectButton" text="Sua" onAction="#editProject"/>
+            <Button fx:id="deleteProjectButton" text="Xoa" onAction="#deleteProject"/>
+        </HBox>
         <Button text="Lam moi" onAction="#refresh"/>
     </HBox>
-    <TableView fx:id="table" VBox.vgrow="ALWAYS">
-        <columns>
-            <TableColumn fx:id="codeCol" text="Ma" prefWidth="120"/>
-            <TableColumn fx:id="nameCol" text="Ten du an" prefWidth="400"/>
-            <TableColumn fx:id="statusCol" text="Trang thai" prefWidth="140"/>
-        </columns>
-    </TableView>
+
+    <SplitPane orientation="VERTICAL" dividerPositions="0.42" VBox.vgrow="ALWAYS">
+        <TableView fx:id="table">
+            <columns>
+                <TableColumn fx:id="codeCol" text="Ma" prefWidth="120"/>
+                <TableColumn fx:id="nameCol" text="Ten du an" prefWidth="360"/>
+                <TableColumn fx:id="statusCol" text="Trang thai" prefWidth="120"/>
+                <TableColumn fx:id="startCol" text="Bat dau" prefWidth="110"/>
+                <TableColumn fx:id="endCol" text="Ket thuc" prefWidth="110"/>
+            </columns>
+            <placeholder>
+                <Label text="Chua co du an nao"/>
+            </placeholder>
+        </TableView>
+
+        <TabPane fx:id="detailTabs" tabClosingPolicy="UNAVAILABLE">
+            <!-- ======================= Thanh vien ======================= -->
+            <Tab text="Thanh vien">
+                <VBox spacing="8" style="-fx-padding: 8;">
+                    <HBox fx:id="memberActions" spacing="8" alignment="CENTER_LEFT">
+                        <ComboBox fx:id="userCombo" promptText="Chon tai khoan de them" prefWidth="320"/>
+                        <Button text="Them thanh vien" onAction="#addMember"/>
+                        <Button fx:id="removeMemberButton" text="Xoa khoi du an" onAction="#removeMember"/>
+                    </HBox>
+                    <TableView fx:id="memberTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="memberUsernameCol" text="Ten dang nhap" prefWidth="160"/>
+                            <TableColumn fx:id="memberNameCol" text="Ho ten" prefWidth="240"/>
+                            <TableColumn fx:id="memberEmailCol" text="Email" prefWidth="240"/>
+                            <TableColumn fx:id="memberRoleCol" text="Vai tro" prefWidth="150"/>
+                        </columns>
+                        <placeholder>
+                            <Label text="Chon mot du an de xem thanh vien"/>
+                        </placeholder>
+                    </TableView>
+                </VBox>
+            </Tab>
+
+            <!-- ======================= Module ======================= -->
+            <Tab text="Module">
+                <VBox spacing="8" style="-fx-padding: 8;">
+                    <HBox fx:id="moduleActions" spacing="8" alignment="CENTER_LEFT">
+                        <Button text="Them module goc" onAction="#addRootModule"/>
+                        <Button fx:id="addChildModuleButton" text="Them module con" onAction="#addChildModule"/>
+                        <Button fx:id="editModuleButton" text="Sua" onAction="#editModule"/>
+                        <Button fx:id="deleteModuleButton" text="Xoa" onAction="#deleteModule"/>
+                    </HBox>
+                    <TreeView fx:id="moduleTree" showRoot="false" VBox.vgrow="ALWAYS"/>
+                </VBox>
+            </Tab>
+
+            <!-- ======================= Phan cong ======================= -->
+            <Tab text="Phan cong">
+                <VBox spacing="8" style="-fx-padding: 8;">
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <HBox fx:id="assignmentActions" spacing="8">
+                            <Button text="Phan cong" onAction="#addAssignment"/>
+                            <Button fx:id="editAssignmentButton" text="Sua" onAction="#editAssignment"/>
+                            <Button fx:id="deleteAssignmentButton" text="Xoa" onAction="#deleteAssignment"/>
+                        </HBox>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label text="Trang thai:"/>
+                        <ComboBox fx:id="assignmentStatusCombo" prefWidth="140"/>
+                        <Button fx:id="updateStatusButton" text="Cap nhat" onAction="#updateAssignmentStatus"/>
+                    </HBox>
+                    <Label fx:id="progressLabel"/>
+                    <TableView fx:id="assignmentTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="taTitleCol" text="Nhiem vu" prefWidth="280"/>
+                            <TableColumn fx:id="taAssigneeCol" text="Nguoi thuc hien" prefWidth="180"/>
+                            <TableColumn fx:id="taModuleCol" text="Module" prefWidth="160"/>
+                            <TableColumn fx:id="taDueCol" text="Han" prefWidth="110"/>
+                            <TableColumn fx:id="taStatusCol" text="Trang thai" prefWidth="120"/>
+                        </columns>
+                        <placeholder>
+                            <Label text="Chua co nhiem vu nao"/>
+                        </placeholder>
+                    </TableView>
+                </VBox>
+            </Tab>
+        </TabPane>
+    </SplitPane>
 </VBox>

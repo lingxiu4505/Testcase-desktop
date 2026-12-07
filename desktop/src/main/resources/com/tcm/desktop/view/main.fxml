@@ -8,16 +8,18 @@
             <Label text="TCM" styleClass="app-title"/>
             <Button text="Du an"            onAction="#openProjects"/>
             <Button text="Yeu cau"          onAction="#openRequirements"/>
-            <Button text="Sinh Test Case AI" onAction="#openAiGenerate"/>
+            <Button fx:id="aiGenerateButton" text="Sinh Test Case AI" onAction="#openAiGenerate"/>
             <Button text="Test Case"        onAction="#openTestCases"/>
-            <Button text="Thuc thi (Test Run)" onAction="#openTestRuns"/>
+            <Button fx:id="testRunsButton" text="Thuc thi (Test Run)" onAction="#openTestRuns"/>
             <Button text="Loi (Bug)"        onAction="#openBugs"/>
             <Button text="Dashboard"        onAction="#openDashboard"/>
+            <Button fx:id="usersButton" text="Quan ly tai khoan" onAction="#openUsers"/>
         </VBox>
     </left>
     <top>
         <HBox styleClass="topbar" alignment="CENTER_RIGHT">
             <Label fx:id="userLabel"/>
+            <Button text="Thong tin ca nhan" onAction="#openProfile"/>
             <Button text="Dang xuat" onAction="#logout"/>
         </HBox>
     </top>
