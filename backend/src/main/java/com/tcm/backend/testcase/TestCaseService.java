@@ -1,83 +1,336 @@
 package com.tcm.backend.testcase;
 
+import com.tcm.backend.project.ProductModule;
+import com.tcm.backend.project.ProductModuleRepository;
 import com.tcm.backend.project.Project;
-import com.tcm.backend.project.ProjectService;
+import com.tcm.backend.project.ProjectAccess;
+import com.tcm.backend.project.ProjectRepository;
 import com.tcm.backend.requirement.RequirementService;
 import com.tcm.backend.shared.BusinessException;
 import com.tcm.backend.shared.CurrentUser;
+import com.tcm.backend.testcase.excel.TestCaseExcelService;
+import com.tcm.backend.testcase.excel.TestCaseExcelService.ImportRow;
+import com.tcm.backend.testcase.excel.TestCaseExcelService.ParseResult;
+import com.tcm.backend.user.User;
+import com.tcm.backend.user.UserRepository;
+import com.tcm.common.dto.RequirementDto;
+import com.tcm.common.dto.TestCaseAssignRequest;
 import com.tcm.common.dto.TestCaseDto;
 import com.tcm.common.enums.Priority;
 import com.tcm.common.enums.ReviewStatus;
+import com.tcm.common.enums.Role;
 import com.tcm.common.enums.TestCaseOrigin;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.InputStream;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-/** TV3 - Quan ly Test Case (SRS 3.5). */
+/**
+ * TV3 - Quan ly Test Case (SRS 3.5): them/sua/xoa, tim kiem/loc, phan loai theo module,
+ * phan cong cho Tester, import/export Excel.
+ * Quyen: thanh vien du an xem duoc; Developer chi xem; phan cong chi PM/Admin.
+ */
 @Service
 @RequiredArgsConstructor
 public class TestCaseService {
 
+    static final int MAX_CODE_LENGTH = TestCaseExcelService.MAX_CODE_LENGTH;
+    static final int MAX_NAME_LENGTH = TestCaseExcelService.MAX_NAME_LENGTH;
+    private static final Pattern ROW_NUMBER = Pattern.compile("^Dong (\\d+):");
+
     private final TestCaseRepository testCaseRepository;
-    private final ProjectService projectService;
+    private final ProjectAccess projectAccess;
+    private final ProjectRepository projectRepository;
+    private final ProductModuleRepository moduleRepository;
     private final RequirementService requirementService;
+    private final UserRepository userRepository;
+    private final TestCaseCodeGenerator codeGenerator;
+    private final TestCaseExcelService excelService;
+
+    // ------------------------------------------------------------------ Xem / tim kiem
 
     @Transactional(readOnly = true)
-    public List<TestCaseDto> list(Long projectId) {
-        // TODO(TV3): tim kiem/loc theo module, priority, status, assignee (JpaSpecificationExecutor)
-        return testCaseRepository.findByProjectId(projectId).stream().map(TestCaseMapper::toDto).toList();
+    public List<TestCaseDto> list(Long projectId, TestCaseFilter filter) {
+        projectAccess.check(projectId);
+        TestCaseFilter f = filter == null ? TestCaseFilter.none() : filter;
+        Set<Long> moduleIds = f.moduleId() == null ? null : moduleWithDescendants(projectId, f.moduleId());
+        return testCaseRepository.findAll(TestCaseSpecs.of(projectId, f, moduleIds), Sort.by("code", "id")).stream()
+                .map(TestCaseMapper::toDto)
+                .toList();
     }
+
+    @Transactional(readOnly = true)
+    public TestCaseDto find(Long projectId, Long id) {
+        projectAccess.check(projectId);
+        return TestCaseMapper.toDto(get(projectId, id));
+    }
+
+    // ------------------------------------------------------------------ Them / sua / xoa
 
     @Transactional
     public TestCaseDto create(Long projectId, TestCaseDto dto) {
-        TestCase tc = newEntity(projectService.get(projectId), dto);
-        tc.setOrigin(TestCaseOrigin.MANUAL);
+        Project project = checkEdit(projectId);
+        TestCase tc = newEntity(project, dto, TestCaseOrigin.MANUAL);
         return TestCaseMapper.toDto(testCaseRepository.save(tc));
     }
 
     @Transactional
+    public TestCaseDto update(Long projectId, Long id, TestCaseDto dto) {
+        checkEdit(projectId);
+        TestCase tc = get(projectId, id);
+        requireDto(dto);
+        String code = normalize(dto.code());
+        if (code != null && !code.equals(tc.getCode())) {
+            ensureCodeAvailable(projectId, code);
+            tc.setCode(code);
+        }
+        apply(tc, projectId, dto);
+        return TestCaseMapper.toDto(tc);
+    }
+
+    /** Xoa Test Case; ket qua thuc thi lien quan bi xoa theo (ON DELETE CASCADE), Bug giu lai (SET NULL). */
+    @Transactional
+    public void delete(Long projectId, Long id) {
+        checkEdit(projectId);
+        testCaseRepository.delete(get(projectId, id));
+    }
+
+    @Transactional
     public List<TestCaseDto> saveApprovedAiDrafts(Long projectId, List<TestCaseDto> drafts) {
-        Project project = projectService.get(projectId);
+        Project project = checkEdit(projectId);
         return drafts.stream().map(d -> {
-            TestCase tc = newEntity(project, d);
-            tc.setOrigin(TestCaseOrigin.AI_GENERATED);
+            TestCase tc = newEntity(project, d, TestCaseOrigin.AI_GENERATED);
             tc.setReviewStatus(ReviewStatus.APPROVED);
-            tc.setTechnique(d.technique());
-            tc.setType(d.type());
             return TestCaseMapper.toDto(testCaseRepository.save(tc));
         }).toList();
     }
 
+    // ------------------------------------------------------------------ Phan cong
+
+    /** PM/Admin phan cong nhieu Test Case cho 1 thanh vien du an; assigneeId null = bo phan cong. */
     @Transactional
-    public void delete(Long id) {
-        testCaseRepository.deleteById(id);
+    public List<TestCaseDto> assign(Long projectId, TestCaseAssignRequest request) {
+        projectAccess.checkManage(projectId);
+        if (request == null || request.testCaseIds() == null || request.testCaseIds().isEmpty()) {
+            throw BusinessException.badRequest("NO_TEST_CASE", "Chon it nhat mot Test Case de phan cong");
+        }
+        Set<Long> ids = new LinkedHashSet<>(request.testCaseIds());
+        List<TestCase> cases = testCaseRepository.findByProjectIdAndIdIn(projectId, ids);
+        if (cases.size() != ids.size()) {
+            Set<Long> found = new HashSet<>();
+            cases.forEach(c -> found.add(c.getId()));
+            ids.removeAll(found);
+            throw BusinessException.notFound("TestCase", ids);
+        }
+        User assignee = request.assigneeId() == null ? null : loadAssignee(projectId, request.assigneeId());
+        cases.forEach(c -> c.setAssignee(assignee));
+        return cases.stream().sorted(Comparator.comparing(TestCase::getCode)).map(TestCaseMapper::toDto).toList();
     }
 
-    public TestCase get(Long id) {
-        return testCaseRepository.findById(id).orElseThrow(() -> BusinessException.notFound("TestCase", id));
+    // ------------------------------------------------------------------ Excel
+
+    @Transactional(readOnly = true)
+    public byte[] exportExcel(Long projectId, TestCaseFilter filter) {
+        return excelService.export(list(projectId, filter));
     }
 
-    private TestCase newEntity(Project project, TestCaseDto dto) {
+    /**
+     * Import tat ca hoac khong dong nao: neu file co dong loi (thieu truong bat buoc, Requirement ID
+     * khong ton tai, trung ma...) thi nem {@link TestCaseImportException} liet ke tung dong loi.
+     */
+    @Transactional
+    public List<TestCaseDto> importExcel(Long projectId, InputStream in) {
+        Project project = checkEdit(projectId);
+        ParseResult parsed = excelService.parse(in);
+        List<String> errors = new ArrayList<>(parsed.errors());
+
+        Map<String, Long> requirementIds = new HashMap<>();
+        for (RequirementDto r : requirementService.list(projectId, null)) {
+            requirementIds.put(r.code().toUpperCase(Locale.ROOT), r.id());
+        }
+        List<TestCaseDto> dtos = new ArrayList<>();
+        for (ImportRow row : parsed.rows()) {
+            List<String> problems = new ArrayList<>();
+            Long requirementId = null;
+            if (row.requirementCode() != null) {
+                requirementId = requirementIds.get(row.requirementCode().toUpperCase(Locale.ROOT));
+                if (requirementId == null) {
+                    problems.add("Requirement ID '" + row.requirementCode() + "' khong ton tai trong du an");
+                }
+            }
+            if (row.code() != null && testCaseRepository.existsByProjectIdAndCode(projectId, row.code())) {
+                problems.add("Test Case ID '" + row.code() + "' da ton tai trong du an (de trong de he thong tu sinh ma)");
+            }
+            if (!problems.isEmpty()) {
+                errors.add("Dong " + row.rowNumber() + ": " + String.join("; ", problems));
+                continue;
+            }
+            dtos.add(new TestCaseDto(null, row.code(), row.name(), requirementId, null, null,
+                    row.precondition(), row.steps(), row.testData(), row.expectedResult(), null,
+                    row.priority(), null, null, null, TestCaseOrigin.IMPORTED, ReviewStatus.APPROVED, null));
+        }
+        if (!errors.isEmpty()) {
+            errors.sort(Comparator.comparingInt(TestCaseService::rowNumberOf));
+            throw new TestCaseImportException(errors);
+        }
+        return dtos.stream()
+                .map(d -> TestCaseMapper.toDto(testCaseRepository.save(newEntity(project, d, TestCaseOrigin.IMPORTED))))
+                .toList();
+    }
+
+    // ------------------------------------------------------------------ Dung chung cho mang khac
+
+    /** Lay Test Case va dam bao no thuoc dung du an tren URL (khong kiem tra quyen). */
+    public TestCase get(Long projectId, Long id) {
+        return testCaseRepository.findByIdAndProjectId(id, projectId)
+                .orElseThrow(() -> BusinessException.notFound("TestCase", id));
+    }
+
+    /**
+     * Quyen thay doi du lieu kiem thu (Test Case, Test Run): thanh vien du an tru Developer.
+     * Developer chi xem Test Case / ket qua va xu ly Bug.
+     */
+    public Project checkEdit(Long projectId) {
+        Project project = projectAccess.check(projectId);
+        if (CurrentUser.get().getRole() == Role.DEVELOPER) {
+            throw new BusinessException(HttpStatus.FORBIDDEN, "TESTCASE_FORBIDDEN",
+                    "Developer chi duoc xem Test Case va ket qua kiem thu");
+        }
+        return project;
+    }
+
+    // ------------------------------------------------------------------ Noi bo
+
+    private TestCase newEntity(Project project, TestCaseDto dto, TestCaseOrigin origin) {
+        requireDto(dto);
+        Long projectId = project.getId();
+        String code = normalize(dto.code());
+        if (code == null) {
+            code = codeGenerator.next(projectId);
+        } else {
+            ensureCodeAvailable(projectId, code);
+        }
         TestCase tc = new TestCase();
         tc.setProject(project);
-        tc.setCode(dto.code() != null ? dto.code() : nextCode(project));
-        tc.setName(dto.name());
-        tc.setPrecondition(dto.precondition());
-        tc.setSteps(dto.steps());
-        tc.setTestData(dto.testData());
-        tc.setExpectedResult(dto.expectedResult());
-        tc.setPriority(dto.priority() == null ? Priority.MEDIUM : dto.priority());
-        if (dto.requirementId() != null) {
-            tc.setRequirement(requirementService.get(dto.requirementId()));
-        }
+        tc.setCode(code);
+        tc.setOrigin(origin);
         tc.setCreatedBy(CurrentUser.get());
+        apply(tc, projectId, dto);
         return tc;
     }
 
-    private String nextCode(Project project) {
-        // TODO(TV3): thay bang bo dem an toan khi nhieu nguoi tao dong thoi
-        return "TC-%04d".formatted(testCaseRepository.nextSequence(project.getId()) + 1);
+    /** Cac truong nguoi dung sua duoc. Trang thai/ket qua thuc te do Test Run cap nhat; nguoi phu trach qua assign. */
+    private void apply(TestCase tc, Long projectId, TestCaseDto dto) {
+        tc.setName(requireText(dto.name(), MAX_NAME_LENGTH, "Ten Test Case"));
+        tc.setSteps(requireText(dto.steps(), Integer.MAX_VALUE, "Cac buoc kiem thu"));
+        tc.setExpectedResult(requireText(dto.expectedResult(), Integer.MAX_VALUE, "Ket qua mong doi"));
+        tc.setPrecondition(blankToNull(dto.precondition()));
+        tc.setTestData(blankToNull(dto.testData()));
+        tc.setPriority(dto.priority() == null ? Priority.MEDIUM : dto.priority());
+        tc.setType(dto.type());
+        tc.setTechnique(dto.technique());
+        tc.setModule(resolveModule(projectId, dto.moduleId()));
+        tc.setRequirement(dto.requirementId() == null ? null : requirementService.get(projectId, dto.requirementId()));
+    }
+
+    private ProductModule resolveModule(Long projectId, Long moduleId) {
+        if (moduleId == null) {
+            return null;
+        }
+        return moduleRepository.findById(moduleId)
+                .filter(m -> m.getProject().getId().equals(projectId))
+                .orElseThrow(() -> BusinessException.notFound("Module", moduleId));
+    }
+
+    /** Module + toan bo module con chau (loc theo module cha thi thay ca Test Case cua module con). */
+    private Set<Long> moduleWithDescendants(Long projectId, Long moduleId) {
+        List<ProductModule> modules = moduleRepository.findByProjectId(projectId);
+        if (modules.stream().noneMatch(m -> m.getId().equals(moduleId))) {
+            throw BusinessException.notFound("Module", moduleId);
+        }
+        Map<Long, List<Long>> children = new HashMap<>();
+        for (ProductModule m : modules) {
+            if (m.getParent() != null) {
+                children.computeIfAbsent(m.getParent().getId(), k -> new ArrayList<>()).add(m.getId());
+            }
+        }
+        Set<Long> result = new HashSet<>();
+        Deque<Long> queue = new ArrayDeque<>(List.of(moduleId));
+        while (!queue.isEmpty()) {
+            Long id = queue.poll();
+            if (result.add(id)) {
+                queue.addAll(children.getOrDefault(id, List.of()));
+            }
+        }
+        return result;
+    }
+
+    private User loadAssignee(Long projectId, Long userId) {
+        User user = userRepository.findById(userId).orElseThrow(() -> BusinessException.notFound("User", userId));
+        if (!projectRepository.isOwnerOrMember(projectId, userId)) {
+            throw BusinessException.badRequest("ASSIGNEE_NOT_MEMBER", "Nguoi duoc phan cong phai la thanh vien du an");
+        }
+        if (!user.isActive()) {
+            throw BusinessException.badRequest("USER_DISABLED", "Tai khoan '" + user.getUsername() + "' dang bi khoa");
+        }
+        if (user.getRole() == Role.DEVELOPER) {
+            throw BusinessException.badRequest("ASSIGNEE_NOT_TESTER", "Khong the phan cong Test Case cho Developer");
+        }
+        return user;
+    }
+
+    private void ensureCodeAvailable(Long projectId, String code) {
+        if (code.length() > MAX_CODE_LENGTH) {
+            throw BusinessException.badRequest("VALIDATION_ERROR", "Ma Test Case toi da " + MAX_CODE_LENGTH + " ky tu");
+        }
+        if (testCaseRepository.existsByProjectIdAndCode(projectId, code)) {
+            throw new BusinessException(HttpStatus.CONFLICT, "DUPLICATE_CODE", "Ma Test Case '" + code + "' da ton tai");
+        }
+    }
+
+    private static void requireDto(TestCaseDto dto) {
+        if (dto == null) {
+            throw BusinessException.badRequest("VALIDATION_ERROR", "Thieu du lieu Test Case");
+        }
+    }
+
+    private static String requireText(String value, int maxLength, String field) {
+        if (value == null || value.isBlank()) {
+            throw BusinessException.badRequest("VALIDATION_ERROR", field + " khong duoc de trong");
+        }
+        String s = value.strip();
+        if (s.length() > maxLength) {
+            throw BusinessException.badRequest("VALIDATION_ERROR", field + " toi da " + maxLength + " ky tu");
+        }
+        return s;
+    }
+
+    private static String normalize(String code) {
+        return code == null || code.isBlank() ? null : code.strip();
+    }
+
+    private static String blankToNull(String s) {
+        return s == null || s.isBlank() ? null : s.strip();
+    }
+
+    private static int rowNumberOf(String error) {
+        Matcher m = ROW_NUMBER.matcher(error);
+        return m.find() ? Integer.parseInt(m.group(1)) : 0;
     }
 }
