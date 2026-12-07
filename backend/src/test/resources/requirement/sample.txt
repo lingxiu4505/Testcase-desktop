@@ -1,0 +1,2 @@
+﻿REQ-03 Tìm kiếm
+Người dùng tìm sản phẩm theo tên.

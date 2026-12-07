@@ -3,12 +3,14 @@ package com.tcm.backend.requirement;
 import com.tcm.backend.requirement.parser.ParsedDocument;
 import com.tcm.common.api.ApiPaths;
 import com.tcm.common.dto.RequirementDto;
+import com.tcm.common.dto.RequirementImportRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -24,9 +26,16 @@ public class RequirementController {
 
     private final RequirementService requirementService;
 
+    /** ?moduleId=... de loc theo module (SRS 3.3 - phan loai theo module). */
     @GetMapping
-    public List<RequirementDto> list(@PathVariable Long projectId) {
-        return requirementService.list(projectId);
+    public List<RequirementDto> list(@PathVariable Long projectId,
+                                     @RequestParam(required = false) Long moduleId) {
+        return requirementService.list(projectId, moduleId);
+    }
+
+    @GetMapping("/{id}")
+    public RequirementDto get(@PathVariable Long projectId, @PathVariable Long id) {
+        return requirementService.find(projectId, id);
     }
 
     @PostMapping
@@ -34,13 +43,27 @@ public class RequirementController {
         return requirementService.create(projectId, dto);
     }
 
+    @PutMapping("/{id}")
+    public RequirementDto update(@PathVariable Long projectId, @PathVariable Long id,
+                                 @RequestBody RequirementDto dto) {
+        return requirementService.update(projectId, id, dto);
+    }
+
+    /** Buoc 1 cua import: trich xuat text tu .docx/.pdf/.txt de nguoi dung xem truoc. */
     @PostMapping(value = "/extract", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ParsedDocument extract(@PathVariable Long projectId, @RequestParam("file") MultipartFile file) {
         return requirementService.extract(file);
     }
 
+    /** Buoc 2 cua import: luu danh sach yeu cau da tach tu tai lieu. */
+    @PostMapping("/import")
+    public List<RequirementDto> importAll(@PathVariable Long projectId,
+                                          @RequestBody RequirementImportRequest request) {
+        return requirementService.importAll(projectId, request);
+    }
+
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Long projectId, @PathVariable Long id) {
-        requirementService.delete(id);
+        requirementService.delete(projectId, id);
     }
 }

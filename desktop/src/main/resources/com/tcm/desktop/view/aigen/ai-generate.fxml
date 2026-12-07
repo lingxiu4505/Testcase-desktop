@@ -4,26 +4,43 @@
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.tcm.desktop.feature.aigen.AiGenerateController" styleClass="page">
     <Label text="Sinh Test Case bang AI" styleClass="page-title"/>
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <Label text="Yeu cau"/>
+        <ComboBox fx:id="requirementCombo" prefWidth="460" promptText="Chon yeu cau cua du an"/>
+        <Button text="Tai lai" onAction="#loadRequirements"/>
+    </HBox>
+    <TextArea fx:id="requirementPreview" editable="false" wrapText="true" prefRowCount="3"
+              promptText="Noi dung yeu cau se hien o day"/>
     <HBox spacing="12" alignment="CENTER_LEFT">
-        <Label text="Requirement ID"/>
-        <TextField fx:id="requirementIdField" prefWidth="100"/>
+        <Label text="Ky thuat"/>
         <CheckBox fx:id="epCheck"  text="EP" selected="true"/>
         <CheckBox fx:id="bvaCheck" text="BVA" selected="true"/>
         <CheckBox fx:id="dtCheck"  text="Decision Table"/>
         <CheckBox fx:id="stCheck"  text="State Transition"/>
+        <Separator orientation="VERTICAL"/>
         <CheckBox fx:id="invalidCheck" text="Gom TH khong hop le" selected="true"/>
+        <Label text="So TC toi da"/>
+        <Spinner fx:id="maxCasesSpinner" prefWidth="80" editable="true"/>
     </HBox>
     <TextArea fx:id="feedbackArea" promptText="Gop y cho AI khi sinh lai (tuy chon)" prefRowCount="2"/>
-    <HBox spacing="8">
-        <Button text="Sinh / Sinh lai" styleClass="primary" onAction="#onGenerate"/>
-        <Button text="Duyet &amp; luu cac dong da chon" onAction="#onApproveSelected"/>
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <Button fx:id="generateButton" text="Sinh / Sinh lai" styleClass="primary" onAction="#onGenerate"/>
+        <Button fx:id="editButton" text="Sua ban nhap..." onAction="#onEditDraft"/>
+        <Button fx:id="rejectButton" text="Tu choi" onAction="#onRejectSelected"/>
+        <Button fx:id="approveButton" text="Duyet &amp; luu cac dong da chon" onAction="#onApproveSelected"/>
+        <ProgressIndicator fx:id="busyIndicator" visible="false" managed="false" prefWidth="22" prefHeight="22"/>
+        <Label fx:id="statusLabel"/>
     </HBox>
     <TableView fx:id="draftTable" VBox.vgrow="ALWAYS">
         <columns>
-            <TableColumn fx:id="nameCol" text="Ten Test Case" prefWidth="320"/>
-            <TableColumn fx:id="techniqueCol" text="Ky thuat" prefWidth="180"/>
-            <TableColumn fx:id="typeCol" text="Loai" prefWidth="90"/>
-            <TableColumn fx:id="expectedCol" text="Ket qua mong doi" prefWidth="360"/>
+            <TableColumn fx:id="nameCol" text="Ten Test Case" prefWidth="300"/>
+            <TableColumn fx:id="techniqueCol" text="Ky thuat" prefWidth="170"/>
+            <TableColumn fx:id="typeCol" text="Loai" prefWidth="80"/>
+            <TableColumn fx:id="priorityCol" text="Uu tien" prefWidth="80"/>
+            <TableColumn fx:id="expectedCol" text="Ket qua mong doi" prefWidth="340"/>
         </columns>
+        <placeholder>
+            <Label text="Chua co ban nhap. Chon yeu cau, ky thuat roi bam &quot;Sinh / Sinh lai&quot;."/>
+        </placeholder>
     </TableView>
 </VBox>
