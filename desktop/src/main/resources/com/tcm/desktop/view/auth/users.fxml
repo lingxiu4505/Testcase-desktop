@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.tcm.desktop.feature.auth.UsersController" styleClass="page">
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <Label text="Quan ly tai khoan" styleClass="page-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <TextField fx:id="searchField" promptText="Tim theo ten dang nhap, ho ten, email" prefWidth="300"/>
+        <Button text="Lam moi" onAction="#refresh"/>
+    </HBox>
+    <TableView fx:id="table" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="usernameCol" text="Ten dang nhap" prefWidth="150"/>
+            <TableColumn fx:id="fullNameCol" text="Ho ten" prefWidth="220"/>
+            <TableColumn fx:id="emailCol" text="Email" prefWidth="240"/>
+            <TableColumn fx:id="roleCol" text="Vai tro" prefWidth="150"/>
+            <TableColumn fx:id="activeCol" text="Trang thai" prefWidth="110"/>
+        </columns>
+        <placeholder>
+            <Label text="Chua co tai khoan"/>
+        </placeholder>
+    </TableView>
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <Label text="Vai tro:"/>
+        <ComboBox fx:id="roleCombo" prefWidth="180"/>
+        <Button fx:id="changeRoleButton" text="Doi vai tro" onAction="#changeRole"/>
+        <Separator orientation="VERTICAL"/>
+        <Button fx:id="toggleActiveButton" text="Khoa tai khoan" onAction="#toggleActive"/>
+    </HBox>
+</VBox>

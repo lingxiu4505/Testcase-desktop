@@ -7,6 +7,11 @@
         <Label text="Dang nhap TCM" styleClass="page-title"/>
         <TextField fx:id="usernameField" promptText="Ten dang nhap"/>
         <PasswordField fx:id="passwordField" promptText="Mat khau" onAction="#onLogin"/>
-        <Button text="Dang nhap" styleClass="primary" maxWidth="Infinity" defaultButton="true" onAction="#onLogin"/>
+        <Button text="Dang nhap" styleClass="primary" maxWidth="Infinity" defaultButton="true"
+                onAction="#onLogin"/>
+        <HBox alignment="CENTER" spacing="4">
+            <Label text="Chua co tai khoan?"/>
+            <Hyperlink text="Dang ky" onAction="#openRegister"/>
+        </HBox>
     </VBox>
 </StackPane>

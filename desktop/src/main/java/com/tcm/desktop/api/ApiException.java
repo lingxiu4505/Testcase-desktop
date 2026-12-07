@@ -14,8 +14,13 @@ public class ApiException extends RuntimeException {
         this.code = code;
     }
 
+    /** Gop chi tiet loi validation (neu co) vao thong bao de nguoi dung biet sai o dau. */
     public static ApiException from(ApiError err) {
-        return new ApiException(err.status(), err.code(), err.message());
+        String message = err.message();
+        if (err.details() != null && !err.details().isEmpty()) {
+            message += "\n- " + String.join("\n- ", err.details());
+        }
+        return new ApiException(err.status(), err.code(), message);
     }
 
     public static ApiException network() {
