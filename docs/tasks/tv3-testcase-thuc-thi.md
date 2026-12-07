@@ -8,6 +8,11 @@
 - Desktop: `feature/testcase/`, `feature/testrun/`, `api/TestCaseApi`, `api/TestRunApi` (mới)
 - FXML: `view/testcase/`, `view/testrun/`
 
+## Dùng lại từ đợt 1
+- Kiểm tra quyền theo dự án: inject `project.ProjectAccess` và gọi `check(projectId)` (xem) /
+  `checkManage(projectId)` (PM/Admin) ở đầu mỗi method service – không tự viết lại.
+- Yêu cầu và module: dùng `RequirementService`, `ProjectService` sẵn có (chỉ gọi, không sửa).
+
 ## Việc cần làm
 ### Backend
 1. `TestCaseService`: sửa Test Case (PUT); tìm kiếm/lọc theo từ khóa, module, priority, status,
