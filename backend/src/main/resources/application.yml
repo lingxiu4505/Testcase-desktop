@@ -17,6 +17,9 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+    # Moi mang dung 1 khoang so (V10-19, V20-29...) va merge khong theo thu tu
+    # -> cho phep chay migration so nho hon da merge sau. Tat (false) khi len production.
+    out-of-order: ${FLYWAY_OUT_OF_ORDER:true}
   servlet:
     multipart:
       max-file-size: 20MB
