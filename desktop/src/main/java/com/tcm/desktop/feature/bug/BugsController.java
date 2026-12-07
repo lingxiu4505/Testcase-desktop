@@ -1,12 +1,466 @@
 package com.tcm.desktop.feature.bug;
 
+import com.tcm.common.dto.BugDto;
+import com.tcm.common.dto.BugHistoryDto;
+import com.tcm.common.dto.ProjectDto;
+import com.tcm.common.dto.TestCaseDto;
+import com.tcm.common.dto.UserDto;
+import com.tcm.common.enums.BugStatus;
+import com.tcm.common.enums.Role;
+import com.tcm.common.enums.Severity;
+import com.tcm.desktop.api.ApiException;
+import com.tcm.desktop.api.BugApi;
+import com.tcm.desktop.api.ProjectApi;
+import com.tcm.desktop.feature.bug.BugDialogs.Choice;
+import com.tcm.desktop.session.Session;
+import com.tcm.desktop.util.Alerts;
+import com.tcm.desktop.util.FxAsync;
+import javafx.beans.property.ReadOnlyStringWrapper;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
+import javafx.scene.control.ListView;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
+import javafx.stage.FileChooser;
+
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 /** TV4 - Bug tracking, vong doi trang thai (SRS 3.7) */
 public class BugsController {
 
+    /** Lua chon trong bo loc; value null = tat ca. */
+    private record FilterOption<T>(T value, String label) {
+        @Override
+        public String toString() {
+            return label;
+        }
+    }
+
+    private static final DateTimeFormatter TIME =
+            DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(ZoneId.systemDefault());
+
+    @FXML private Label titleLabel;
+    @FXML private ComboBox<FilterOption<BugStatus>> statusFilter;
+    @FXML private ComboBox<FilterOption<Severity>> severityFilter;
+    @FXML private CheckBox mineOnly;
+    @FXML private TextField searchField;
+    @FXML private Button createButton;
+    @FXML private Button editButton;
+    @FXML private Button assignButton;
+    @FXML private TableView<BugDto> table;
+    @FXML private TableColumn<BugDto, String> codeCol;
+    @FXML private TableColumn<BugDto, String> titleCol;
+    @FXML private TableColumn<BugDto, String> severityCol;
+    @FXML private TableColumn<BugDto, String> priorityCol;
+    @FXML private TableColumn<BugDto, String> statusCol;
+    @FXML private TableColumn<BugDto, String> assigneeCol;
+    @FXML private TableColumn<BugDto, String> testCaseCol;
+    @FXML private TableColumn<BugDto, String> reporterCol;
+    @FXML private Label selectedLabel;
+    @FXML private HBox transitionButtons;
+    @FXML private TextArea detailArea;
+    @FXML private TableView<BugHistoryDto> historyTable;
+    @FXML private TableColumn<BugHistoryDto, String> histTimeCol;
+    @FXML private TableColumn<BugHistoryDto, String> histFromCol;
+    @FXML private TableColumn<BugHistoryDto, String> histToCol;
+    @FXML private TableColumn<BugHistoryDto, String> histByCol;
+    @FXML private TableColumn<BugHistoryDto, String> histCommentCol;
+    @FXML private ListView<Long> attachmentList;
+    @FXML private Button attachButton;
+    @FXML private ImageView preview;
+    @FXML private Label statusLabel;
+
+    private final ObservableList<BugDto> items = FXCollections.observableArrayList();
+    private final FilteredList<BugDto> filtered = new FilteredList<>(items);
+    private Map<Long, String> userNames = Map.of();
+    private List<UserDto> developers = List.of();
+    private Map<Long, String> testCaseCodes = Map.of();
+    private List<Choice> testCaseChoices = List.of(new Choice(null, "(Khong gan Test Case)"));
+
     @FXML
     private void initialize() {
-        // TODO(TV4): nap du lieu tu backend qua FxAsync.run(...)
+        codeCol.setCellValueFactory(c -> text(c.getValue().code()));
+        titleCol.setCellValueFactory(c -> text(c.getValue().title()));
+        severityCol.setCellValueFactory(c -> text(name(c.getValue().severity())));
+        priorityCol.setCellValueFactory(c -> text(name(c.getValue().priority())));
+        statusCol.setCellValueFactory(c -> text(BugLabels.status(c.getValue().status())));
+        assigneeCol.setCellValueFactory(c -> text(userName(c.getValue().assigneeId())));
+        testCaseCol.setCellValueFactory(c -> text(testCaseLabel(c.getValue().testCaseId())));
+        reporterCol.setCellValueFactory(c -> text(userName(c.getValue().reporterId())));
+        table.setItems(filtered);
+        table.setRowFactory(tv -> {
+            TableRow<BugDto> row = new TableRow<>();
+            row.setOnMouseClicked(e -> {
+                if (e.getClickCount() == 2 && !row.isEmpty() && !editButton.isDisabled()) {
+                    onEdit();
+                }
+            });
+            return row;
+        });
+
+        histTimeCol.setCellValueFactory(c -> text(c.getValue().changedAt() == null ? ""
+                : TIME.format(c.getValue().changedAt())));
+        histFromCol.setCellValueFactory(c -> text(BugLabels.status(c.getValue().fromStatus())));
+        histToCol.setCellValueFactory(c -> text(BugLabels.status(c.getValue().toStatus())));
+        histByCol.setCellValueFactory(c -> text(c.getValue().changedByName()));
+        histCommentCol.setCellValueFactory(c -> text(c.getValue().comment()));
+
+        attachmentList.setCellFactory(lv -> new ListCell<>() {
+            @Override
+            protected void updateItem(Long id, boolean empty) {
+                super.updateItem(id, empty);
+                setText(empty || id == null ? null : "Anh #" + id);
+            }
+        });
+        attachmentList.getSelectionModel().selectedItemProperty().addListener((obs, o, id) -> showImage(id));
+
+        List<FilterOption<BugStatus>> statuses = new ArrayList<>();
+        statuses.add(new FilterOption<>(null, "(Tat ca)"));
+        for (BugStatus s : BugStatus.values()) {
+            statuses.add(new FilterOption<>(s, BugLabels.status(s)));
+        }
+        statusFilter.getItems().setAll(statuses);
+        statusFilter.getSelectionModel().selectFirst();
+        List<FilterOption<Severity>> severities = new ArrayList<>();
+        severities.add(new FilterOption<>(null, "(Tat ca)"));
+        for (Severity s : Severity.values()) {
+            severities.add(new FilterOption<>(s, s.name()));
+        }
+        severityFilter.getItems().setAll(severities);
+        severityFilter.getSelectionModel().selectFirst();
+        statusFilter.valueProperty().addListener((obs, o, n) -> applyFilter());
+        severityFilter.valueProperty().addListener((obs, o, n) -> applyFilter());
+        mineOnly.selectedProperty().addListener((obs, o, n) -> applyFilter());
+        searchField.textProperty().addListener((obs, o, n) -> applyFilter());
+        mineOnly.setVisible(Session.hasRole(Role.DEVELOPER));
+        mineOnly.setManaged(mineOnly.isVisible());
+
+        table.getSelectionModel().selectedItemProperty().addListener((obs, old, bug) -> showSelected(bug));
+        createButton.setVisible(BugActions.canCreate(role()));
+        createButton.setManaged(createButton.isVisible());
+        showSelected(null);
+
+        ProjectDto project = Session.currentProject();
+        if (project == null) {
+            titleLabel.setText("Quan ly loi - hay chon du an o man hinh Du an");
+            statusLabel.setText("Chua chon du an");
+            createButton.setDisable(true);
+            return;
+        }
+        titleLabel.setText("Quan ly loi - " + project.name());
+        loadLookups(project.id());
+        refresh();
+    }
+
+    // ------------------------------------------------------------------ Nap du lieu
+
+    @FXML
+    private void refresh() {
+        Long projectId = projectId();
+        if (projectId == null) {
+            return;
+        }
+        statusLabel.setText("Dang tai...");
+        FxAsync.run(() -> BugApi.list(projectId), list -> {
+            Long selectedId = selectedId();
+            items.setAll(list);
+            statusLabel.setText(list.size() + " loi");
+            reselect(selectedId);
+        });
+    }
+
+    /** Ten thanh vien, danh sach Developer, ma Test Case de hien thi va chon. */
+    private void loadLookups(long projectId) {
+        FxAsync.run(() -> ProjectApi.members(projectId), members -> {
+            Map<Long, String> names = new HashMap<>();
+            members.forEach(u -> names.put(u.id(), u.fullName()));
+            userNames = names;
+            developers = members.stream().filter(u -> u.role() == Role.DEVELOPER && u.active()).toList();
+            table.refresh();
+            showSelected(table.getSelectionModel().getSelectedItem());
+        });
+        // Test Case thuoc mang TV3: loi khi tai thi chi mat phan hien ma / chon Test Case, khong bao loi
+        FxAsync.run(() -> {
+            try {
+                return BugApi.testCases(projectId);
+            } catch (ApiException e) {
+                return List.<TestCaseDto>of();
+            }
+        }, cases -> {
+            Map<Long, String> codes = new HashMap<>();
+            List<Choice> choices = new ArrayList<>();
+            choices.add(new Choice(null, "(Khong gan Test Case)"));
+            for (TestCaseDto tc : cases) {
+                codes.put(tc.id(), tc.code());
+                String status = tc.status() == null ? "" : " [" + tc.status() + "]";
+                choices.add(new Choice(tc.id(), tc.code() + " - " + tc.name() + status));
+            }
+            testCaseCodes = codes;
+            testCaseChoices = choices;
+            table.refresh();
+        });
+    }
+
+    // ------------------------------------------------------------------ Thao tac
+
+    @FXML
+    private void onCreate() {
+        Long projectId = requireProject();
+        if (projectId == null) {
+            return;
+        }
+        BugDialogs.edit(null, testCaseChoices, null).ifPresent(dto ->
+                FxAsync.run(() -> BugApi.create(projectId, dto), saved -> {
+                    items.add(0, saved);
+                    table.getSelectionModel().select(saved);
+                    statusLabel.setText("Da tao loi " + saved.code());
+                }));
+    }
+
+    @FXML
+    private void onEdit() {
+        Long projectId = requireProject();
+        BugDto bug = table.getSelectionModel().getSelectedItem();
+        if (projectId == null || bug == null) {
+            return;
+        }
+        BugDialogs.edit(bug, testCaseChoices, testCaseLabel(bug.testCaseId())).ifPresent(dto ->
+                FxAsync.run(() -> BugApi.update(projectId, bug.id(), dto), saved -> {
+                    replace(saved);
+                    statusLabel.setText("Da cap nhat loi " + saved.code());
+                }));
+    }
+
+    @FXML
+    private void onAssign() {
+        Long projectId = requireProject();
+        BugDto bug = table.getSelectionModel().getSelectedItem();
+        if (projectId == null || bug == null) {
+            return;
+        }
+        if (developers.isEmpty()) {
+            Alerts.error("Du an chua co Developer nao. Hay them Developer vao du an (man hinh Du an).");
+            return;
+        }
+        BugDialogs.chooseDeveloper(bug.code(), developers, bug.assigneeId()).ifPresent(dev ->
+                FxAsync.run(() -> BugApi.assign(projectId, bug.id(), dev.id()), saved -> {
+                    replace(saved);
+                    statusLabel.setText("Da phan cong " + saved.code() + " cho " + dev.fullName());
+                }));
+    }
+
+    private void onTransition(BugDto bug, BugStatus target) {
+        Long projectId = requireProject();
+        if (projectId == null) {
+            return;
+        }
+        BugDialogs.comment(bug.code(), target).ifPresent(comment ->
+                FxAsync.run(() -> BugApi.transition(projectId, bug.id(), target, comment), saved -> {
+                    replace(saved);
+                    statusLabel.setText(saved.code() + ": " + BugLabels.status(saved.status()));
+                }));
+    }
+
+    @FXML
+    private void onAttach() {
+        Long projectId = requireProject();
+        BugDto bug = table.getSelectionModel().getSelectedItem();
+        if (projectId == null || bug == null) {
+            return;
+        }
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Chon anh minh chung");
+        chooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("Anh (*.png, *.jpg, *.gif, *.webp)",
+                        "*.png", "*.jpg", "*.jpeg", "*.gif", "*.webp"));
+        File file = chooser.showOpenDialog(table.getScene().getWindow());
+        if (file == null) {
+            return;
+        }
+        statusLabel.setText("Dang tai anh " + file.getName() + "...");
+        FxAsync.run(() -> BugApi.attach(projectId, bug.id(), file.toPath()), saved -> {
+            replace(saved);
+            attachmentList.getSelectionModel().selectLast();
+            statusLabel.setText("Da dinh kem " + file.getName() + " vao " + saved.code());
+        });
+    }
+
+    // ------------------------------------------------------------------ Hien thi
+
+    private void showSelected(BugDto bug) {
+        Long me = Session.user() == null ? null : Session.user().id();
+        editButton.setDisable(!BugActions.canEdit(bug, me, role()));
+        assignButton.setDisable(!BugActions.canAssign(bug, role()));
+        attachButton.setDisable(bug == null);
+        transitionButtons.getChildren().clear();
+        preview.setImage(null);
+        if (bug == null) {
+            selectedLabel.setText("Chon mot loi de xem chi tiet");
+            detailArea.clear();
+            historyTable.getItems().clear();
+            attachmentList.getItems().clear();
+            return;
+        }
+        selectedLabel.setText(bug.code() + " - " + BugLabels.status(bug.status()));
+        for (BugStatus target : BugActions.allowedTargets(bug, me, role())) {
+            Button b = new Button(BugLabels.action(target));
+            if (target != BugStatus.REOPENED) {
+                b.getStyleClass().add("primary");
+            }
+            b.setOnAction(e -> onTransition(bug, target));
+            transitionButtons.getChildren().add(b);
+        }
+        if (transitionButtons.getChildren().isEmpty() && bug.status() != BugStatus.CLOSED) {
+            transitionButtons.getChildren().add(new Label(waitingFor(bug)));
+        }
+        detailArea.setText(describe(bug));
+        attachmentList.getItems().setAll(bug.attachmentIds() == null ? List.of() : bug.attachmentIds());
+        loadHistory(bug);
+    }
+
+    private void loadHistory(BugDto bug) {
+        Long projectId = projectId();
+        if (projectId == null) {
+            return;
+        }
+        FxAsync.run(() -> BugApi.history(projectId, bug.id()), history -> {
+            BugDto current = table.getSelectionModel().getSelectedItem();
+            if (current != null && Objects.equals(current.id(), bug.id())) {
+                historyTable.getItems().setAll(history);
+            }
+        });
+    }
+
+    private void showImage(Long attachmentId) {
+        preview.setImage(null);
+        if (attachmentId == null) {
+            return;
+        }
+        FxAsync.run(() -> BugApi.downloadAttachment(attachmentId), bytes -> {
+            if (Objects.equals(attachmentList.getSelectionModel().getSelectedItem(), attachmentId)) {
+                preview.setImage(new Image(new ByteArrayInputStream(bytes)));
+            }
+        });
+    }
+
+    private String describe(BugDto b) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(b.code()).append(" - ").append(b.title()).append('\n');
+        sb.append("Trang thai: ").append(BugLabels.status(b.status()))
+                .append("   Severity: ").append(name(b.severity()))
+                .append("   Priority: ").append(name(b.priority())).append('\n');
+        sb.append("Nguoi bao loi: ").append(userName(b.reporterId()))
+                .append("   Nguoi xu ly: ").append(b.assigneeId() == null ? "(chua phan cong)" : userName(b.assigneeId()))
+                .append('\n');
+        if (b.testCaseId() != null) {
+            sb.append("Test Case: ").append(testCaseLabel(b.testCaseId()));
+            if (b.testResultId() != null) {
+                sb.append("   (ket qua thuc thi #").append(b.testResultId()).append(')');
+            }
+            sb.append('\n');
+        }
+        if (b.description() != null) {
+            sb.append("\nMo ta:\n").append(b.description()).append('\n');
+        }
+        if (b.stepsToReproduce() != null) {
+            sb.append("\nBuoc tai hien:\n").append(b.stepsToReproduce()).append('\n');
+        }
+        return sb.toString();
+    }
+
+    /** Goi y ai se thao tac tiep khi nguoi dung hien tai khong co nut nao. */
+    private String waitingFor(BugDto bug) {
+        return switch (bug.status()) {
+            case NEW -> "Cho phan cong Developer";
+            case ASSIGNED, IN_PROGRESS, REOPENED -> "Cho Developer " + userName(bug.assigneeId()) + " xu ly";
+            case FIXED, RETEST -> "Cho Tester kiem thu lai";
+            case CLOSED -> "";
+        };
+    }
+
+    private void applyFilter() {
+        BugStatus status = statusFilter.getValue() == null ? null : statusFilter.getValue().value();
+        Severity severity = severityFilter.getValue() == null ? null : severityFilter.getValue().value();
+        Long assignee = mineOnly.isSelected() && Session.user() != null ? Session.user().id() : null;
+        filtered.setPredicate(new BugFilter(status, severity, assignee, searchField.getText()));
+    }
+
+    /** Thay loi trong danh sach bang ban moi tu backend va giu lua chon. */
+    private void replace(BugDto saved) {
+        for (int i = 0; i < items.size(); i++) {
+            if (Objects.equals(items.get(i).id(), saved.id())) {
+                items.set(i, saved);
+                break;
+            }
+        }
+        reselect(saved.id());
+        showSelected(table.getSelectionModel().getSelectedItem());
+    }
+
+    private void reselect(Long id) {
+        if (id == null) {
+            return;
+        }
+        filtered.stream().filter(b -> id.equals(b.id())).findFirst()
+                .ifPresent(b -> table.getSelectionModel().select(b));
+    }
+
+    private Long selectedId() {
+        BugDto b = table.getSelectionModel().getSelectedItem();
+        return b == null ? null : b.id();
+    }
+
+    private String userName(Long id) {
+        return id == null ? "" : userNames.getOrDefault(id, "#" + id);
+    }
+
+    private String testCaseLabel(Long id) {
+        return id == null ? "" : testCaseCodes.getOrDefault(id, "TC #" + id);
+    }
+
+    private static ReadOnlyStringWrapper text(String s) {
+        return new ReadOnlyStringWrapper(s == null ? "" : s);
+    }
+
+    private static String name(Enum<?> e) {
+        return e == null ? "" : e.name();
+    }
+
+    private static Role role() {
+        return Session.user() == null ? null : Session.user().role();
+    }
+
+    private Long requireProject() {
+        Long id = projectId();
+        if (id == null) {
+            Alerts.error("Hay chon du an truoc (man hinh Du an)");
+        }
+        return id;
+    }
+
+    private static Long projectId() {
+        ProjectDto p = Session.currentProject();
+        return p == null ? null : p.id();
     }
 }
