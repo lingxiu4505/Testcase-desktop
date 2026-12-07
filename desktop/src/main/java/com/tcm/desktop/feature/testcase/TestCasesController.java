@@ -1,12 +1,453 @@
 package com.tcm.desktop.feature.testcase;
 
+import com.tcm.common.dto.ModuleDto;
+import com.tcm.common.dto.ProjectDto;
+import com.tcm.common.dto.RequirementDto;
+import com.tcm.common.dto.TestCaseDto;
+import com.tcm.common.dto.TestResultDto;
+import com.tcm.common.dto.TestRunDto;
+import com.tcm.common.dto.UserDto;
+import com.tcm.common.enums.Priority;
+import com.tcm.common.enums.Role;
+import com.tcm.common.enums.TestStatus;
+import com.tcm.desktop.api.ApiException;
+import com.tcm.desktop.api.ProjectApi;
+import com.tcm.desktop.api.RequirementApi;
+import com.tcm.desktop.api.TestCaseApi;
+import com.tcm.desktop.api.TestRunApi;
+import com.tcm.desktop.feature.auth.MenuAccess;
+import com.tcm.desktop.feature.requirement.ModuleLabels;
+import com.tcm.desktop.feature.testrun.ExecutionHistoryDialog;
+import com.tcm.desktop.session.Session;
+import com.tcm.desktop.util.Alerts;
+import com.tcm.desktop.util.FxAsync;
+import javafx.beans.property.ReadOnlyStringWrapper;
+import javafx.collections.ListChangeListener;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.SelectionMode;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import javafx.stage.FileChooser;
 
-/** TV3 - Quan ly Test Case, tim kiem/loc, import/export Excel (SRS 3.5) */
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+/** TV3 - Quan ly Test Case, tim kiem/loc, phan cong, import/export Excel (SRS 3.5) */
 public class TestCasesController {
+
+    /** Gia tri dac biet cua bo loc nguoi phu trach: chi Test Case chua phan cong. */
+    static final long UNASSIGNED = -1L;
+
+    @FXML private Label titleLabel;
+    @FXML private TextField keywordField;
+    @FXML private ComboBox<Choice<Long>> moduleFilter;
+    @FXML private ComboBox<Choice<Priority>> priorityFilter;
+    @FXML private ComboBox<Choice<TestStatus>> statusFilter;
+    @FXML private ComboBox<Choice<Long>> assigneeFilter;
+    @FXML private Button addButton;
+    @FXML private Button editButton;
+    @FXML private Button deleteButton;
+    @FXML private Button assignButton;
+    @FXML private Button historyButton;
+    @FXML private Button importButton;
+    @FXML private TableView<TestCaseDto> table;
+    @FXML private TableColumn<TestCaseDto, String> codeCol;
+    @FXML private TableColumn<TestCaseDto, String> nameCol;
+    @FXML private TableColumn<TestCaseDto, String> requirementCol;
+    @FXML private TableColumn<TestCaseDto, String> moduleCol;
+    @FXML private TableColumn<TestCaseDto, String> priorityCol;
+    @FXML private TableColumn<TestCaseDto, String> statusCol;
+    @FXML private TableColumn<TestCaseDto, String> assigneeCol;
+    @FXML private TableColumn<TestCaseDto, String> originCol;
+    @FXML private TextArea detailArea;
+    @FXML private Label statusLabel;
+
+    /** Du lieu tra cuu: module, yeu cau, thanh vien du an. */
+    private record Lookups(List<ModuleDto> modules, List<RequirementDto> requirements, List<UserDto> members) {
+    }
+
+    private Map<Long, String> moduleNames = Map.of();
+    private Map<Long, RequirementDto> requirements = Map.of();
+    private Map<Long, UserDto> members = Map.of();
+    private List<Choice<Long>> moduleChoices = List.of(new Choice<>(null, "(Khong gan module)"));
+    private List<Choice<Long>> requirementChoices = List.of(new Choice<>(null, "(Khong gan yeu cau)"));
+    private List<UserDto> memberList = List.of();
+    private boolean updatingFilters;
 
     @FXML
     private void initialize() {
-        // TODO(TV3): nap du lieu tu backend qua FxAsync.run(...)
+        codeCol.setCellValueFactory(c -> text(c.getValue().code()));
+        nameCol.setCellValueFactory(c -> text(c.getValue().name()));
+        requirementCol.setCellValueFactory(c -> text(c.getValue().requirementCode()));
+        moduleCol.setCellValueFactory(c -> text(c.getValue().moduleId() == null ? ""
+                : moduleNames.getOrDefault(c.getValue().moduleId(), "")));
+        priorityCol.setCellValueFactory(c -> text(TestCaseTexts.priority(c.getValue().priority())));
+        statusCol.setCellValueFactory(c -> text(TestCaseTexts.status(c.getValue().status())));
+        assigneeCol.setCellValueFactory(c -> text(userName(c.getValue().assigneeId())));
+        originCol.setCellValueFactory(c -> text(TestCaseTexts.origin(c.getValue().origin())));
+
+        table.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
+        table.getSelectionModel().getSelectedItems().addListener((ListChangeListener<TestCaseDto>) ch -> onSelectionChanged());
+        table.setRowFactory(tv -> {
+            TableRow<TestCaseDto> row = new TableRow<>();
+            row.setOnMouseClicked(e -> {
+                if (e.getClickCount() == 2 && !row.isEmpty() && !editButton.isDisabled()) {
+                    onEdit();
+                }
+            });
+            return row;
+        });
+
+        Role role = Session.user() == null ? null : Session.user().role();
+        boolean canEdit = MenuAccess.canGenerateTestCases(role);   // Tester/PM/Admin; Developer chi xem
+        show(addButton, canEdit);
+        show(editButton, canEdit);
+        show(deleteButton, canEdit);
+        show(importButton, canEdit);
+        show(assignButton, MenuAccess.canManageProjects(role));
+        onSelectionChanged();
+
+        priorityFilter.getItems().setAll(Choice.list("(Moi uu tien)", Arrays.asList(Priority.values()),
+                TestCaseTexts::priority));
+        statusFilter.getItems().setAll(Choice.list("(Moi trang thai)", Arrays.asList(TestStatus.values()),
+                TestCaseTexts::status));
+        moduleFilter.getItems().setAll(new Choice<>(null, "(Tat ca module)"));
+        assigneeFilter.getItems().setAll(assigneeFilterChoices(List.of()));
+        selectFirst(priorityFilter, statusFilter, moduleFilter, assigneeFilter);
+        for (ComboBox<?> combo : List.of(moduleFilter, priorityFilter, statusFilter, assigneeFilter)) {
+            combo.valueProperty().addListener((obs, o, n) -> {
+                if (!updatingFilters) {
+                    refresh();
+                }
+            });
+        }
+
+        ProjectDto project = Session.currentProject();
+        if (project == null) {
+            titleLabel.setText("Test Case - hay chon du an o man hinh Du an");
+            statusLabel.setText("Chua chon du an");
+            return;
+        }
+        titleLabel.setText("Test Case - " + project.name());
+        reloadAll();
+    }
+
+    /** Tai lai du lieu tra cuu (module, yeu cau, thanh vien) roi danh sach. */
+    @FXML
+    private void reloadAll() {
+        Long projectId = projectId();
+        if (projectId == null) {
+            return;
+        }
+        FxAsync.run(() -> new Lookups(ProjectApi.modules(projectId), RequirementApi.list(projectId, null),
+                ProjectApi.members(projectId)), this::applyLookups);
+        refresh();
+    }
+
+    @FXML
+    private void refresh() {
+        Long projectId = projectId();
+        if (projectId == null) {
+            return;
+        }
+        TestCaseApi.Filter filter = currentFilter();
+        statusLabel.setText("Dang tai...");
+        FxAsync.run(() -> TestCaseApi.list(projectId, filter), list -> {
+            Set<Long> selected = selectedIds();
+            table.getItems().setAll(list);
+            reselect(selected);
+            statusLabel.setText(list.size() + " Test Case" + (filter.equals(TestCaseApi.Filter.none()) ? "" : " (dang loc)"));
+        });
+    }
+
+    @FXML
+    private void clearFilters() {
+        updatingFilters = true;
+        try {
+            keywordField.clear();
+            selectFirst(priorityFilter, statusFilter, moduleFilter, assigneeFilter);
+        } finally {
+            updatingFilters = false;
+        }
+        refresh();
+    }
+
+    // ------------------------------------------------------------------ Them / sua / xoa
+
+    @FXML
+    private void onAdd() {
+        Long projectId = requireProject();
+        if (projectId == null) {
+            return;
+        }
+        Choice<Long> module = moduleFilter.getValue();
+        TestCaseDialogs.edit(null, moduleChoices, requirementChoices, module == null ? null : module.value())
+                .ifPresent(dto -> FxAsync.run(() -> TestCaseApi.create(projectId, dto), saved -> {
+                    refresh();
+                    statusLabel.setText("Da them Test Case " + saved.code());
+                }));
+    }
+
+    @FXML
+    private void onEdit() {
+        Long projectId = requireProject();
+        TestCaseDto selected = table.getSelectionModel().getSelectedItem();
+        if (projectId == null || selected == null) {
+            return;
+        }
+        TestCaseDialogs.edit(selected, moduleChoices, requirementChoices, null)
+                .ifPresent(dto -> FxAsync.run(() -> TestCaseApi.update(projectId, selected.id(), dto), saved -> {
+                    refresh();
+                    statusLabel.setText("Da cap nhat Test Case " + saved.code());
+                }));
+    }
+
+    @FXML
+    private void onDelete() {
+        Long projectId = requireProject();
+        List<TestCaseDto> selected = List.copyOf(table.getSelectionModel().getSelectedItems());
+        if (projectId == null || selected.isEmpty()) {
+            return;
+        }
+        String what = selected.size() == 1 ? "Test Case " + TestCaseTexts.title(selected.get(0))
+                : selected.size() + " Test Case da chon";
+        if (!Alerts.confirm("Xoa " + what + "?\nKet qua thuc thi cua Test Case cung bi xoa; Bug lien quan duoc giu lai.")) {
+            return;
+        }
+        FxAsync.run(() -> {
+            selected.forEach(tc -> TestCaseApi.delete(projectId, tc.id()));
+            return selected.size();
+        }, n -> {
+            refresh();
+            statusLabel.setText("Da xoa " + n + " Test Case");
+        });
+    }
+
+    // ------------------------------------------------------------------ Phan cong / lich su
+
+    @FXML
+    private void onAssign() {
+        Long projectId = requireProject();
+        List<TestCaseDto> selected = List.copyOf(table.getSelectionModel().getSelectedItems());
+        if (projectId == null || selected.isEmpty()) {
+            return;
+        }
+        Long current = selected.stream().map(TestCaseDto::assigneeId).distinct().count() == 1
+                ? selected.get(0).assigneeId() : null;
+        TestCaseDialogs.assign(selected.size(), memberList, current).ifPresent(choice -> {
+            List<Long> ids = selected.stream().map(TestCaseDto::id).toList();
+            FxAsync.run(() -> TestCaseApi.assign(projectId, ids, choice.value()), saved -> {
+                refresh();
+                statusLabel.setText(choice.value() == null ? "Da bo phan cong " + saved.size() + " Test Case"
+                        : "Da phan cong " + saved.size() + " Test Case cho " + userName(choice.value()));
+            });
+        });
+    }
+
+    @FXML
+    private void onHistory() {
+        Long projectId = requireProject();
+        TestCaseDto selected = table.getSelectionModel().getSelectedItem();
+        if (projectId == null || selected == null) {
+            return;
+        }
+        record History(List<TestResultDto> results, List<TestRunDto> runs) {
+        }
+        FxAsync.run(() -> new History(TestCaseApi.history(projectId, selected.id()), TestRunApi.list(projectId)),
+                h -> ExecutionHistoryDialog.show(selected, h.results(),
+                        h.runs().stream().collect(Collectors.toMap(TestRunDto::id, TestRunDto::name)),
+                        userNames()));
+    }
+
+    // ------------------------------------------------------------------ Excel
+
+    @FXML
+    private void onImport() {
+        Long projectId = requireProject();
+        if (projectId == null) {
+            return;
+        }
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Chon file Excel Test Case");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Excel (*.xlsx, *.xls)", "*.xlsx", "*.xls"));
+        File file = chooser.showOpenDialog(table.getScene().getWindow());
+        if (file == null) {
+            return;
+        }
+        statusLabel.setText("Dang import " + file.getName() + "...");
+        FxAsync.run(() -> TestCaseApi.importExcel(projectId, file.toPath()), saved -> {
+            refresh();
+            Alerts.info("Da import " + saved.size() + " Test Case tu " + file.getName());
+        });
+    }
+
+    @FXML
+    private void onExport() {
+        Long projectId = requireProject();
+        if (projectId == null) {
+            return;
+        }
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Luu file Excel Test Case");
+        chooser.setInitialFileName("testcases-" + Session.currentProject().code() + ".xlsx");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Excel (*.xlsx)", "*.xlsx"));
+        File file = chooser.showSaveDialog(table.getScene().getWindow());
+        if (file == null) {
+            return;
+        }
+        TestCaseApi.Filter filter = currentFilter();
+        FxAsync.run(() -> {
+            byte[] bytes = TestCaseApi.exportExcel(projectId, filter);
+            try {
+                Files.write(file.toPath(), bytes);
+            } catch (IOException e) {
+                throw new ApiException(0, "FILE_WRITE_ERROR", "Khong ghi duoc tep " + file.getName()
+                        + " (tep dang mo trong Excel?)");
+            }
+            return file;
+        }, saved -> Alerts.info("Da xuat Test Case ra " + saved.getAbsolutePath()));
+    }
+
+    // ------------------------------------------------------------------ noi bo
+
+    private void applyLookups(Lookups l) {
+        moduleNames = ModuleLabels.of(l.modules());
+        requirements = l.requirements().stream().collect(Collectors.toMap(RequirementDto::id, Function.identity()));
+        members = new HashMap<>();
+        l.members().forEach(u -> members.put(u.id(), u));
+        memberList = l.members();
+        moduleChoices = Choice.list("(Khong gan module)", moduleNames.keySet(), moduleNames::get);
+        requirementChoices = Choice.list("(Khong gan yeu cau)", l.requirements().stream().map(RequirementDto::id).toList(),
+                id -> requirements.get(id).code() + " - " + requirements.get(id).title());
+
+        updatingFilters = true;
+        try {
+            Long module = value(moduleFilter);
+            List<Choice<Long>> moduleOptions = Choice.list("(Tat ca module)", moduleNames.keySet(), moduleNames::get);
+            moduleFilter.getItems().setAll(moduleOptions);
+            moduleFilter.setValue(Choice.find(moduleOptions, module));
+            Long assignee = value(assigneeFilter);
+            List<Choice<Long>> assigneeOptions = assigneeFilterChoices(l.members());
+            assigneeFilter.getItems().setAll(assigneeOptions);
+            assigneeFilter.setValue(Choice.find(assigneeOptions, assignee));
+        } finally {
+            updatingFilters = false;
+        }
+        table.refresh();
+        onSelectionChanged();
+    }
+
+    /** "(Moi nguoi)", "(Chua phan cong)", roi tung thanh vien. */
+    static List<Choice<Long>> assigneeFilterChoices(List<UserDto> members) {
+        List<Choice<Long>> choices = new java.util.ArrayList<>(
+                Choice.list("(Moi nguoi phu trach)", List.of(UNASSIGNED), id -> "(Chua phan cong)"));
+        members.forEach(u -> choices.add(new Choice<>(u.id(), u.fullName())));
+        return choices;
+    }
+
+    /** Bo loc gui len backend tu cac o loc tren man hinh. */
+    static TestCaseApi.Filter filter(String keyword, Long moduleId, Priority priority, TestStatus status, Long assignee) {
+        boolean unassigned = assignee != null && assignee == UNASSIGNED;
+        return new TestCaseApi.Filter(keyword == null || keyword.isBlank() ? null : keyword.strip(), moduleId, null,
+                priority, status, unassigned ? null : assignee, unassigned);
+    }
+
+    private TestCaseApi.Filter currentFilter() {
+        return filter(keywordField.getText(), value(moduleFilter), value(priorityFilter), value(statusFilter),
+                value(assigneeFilter));
+    }
+
+    private void onSelectionChanged() {
+        int count = table.getSelectionModel().getSelectedItems().size();
+        TestCaseDto one = count == 1 ? table.getSelectionModel().getSelectedItem() : null;
+        editButton.setDisable(one == null);
+        historyButton.setDisable(one == null);
+        deleteButton.setDisable(count == 0);
+        assignButton.setDisable(count == 0);
+        if (one == null) {
+            detailArea.setText(count > 1 ? "Dang chon " + count + " Test Case" : "");
+            return;
+        }
+        RequirementDto req = one.requirementId() == null ? null : requirements.get(one.requirementId());
+        String reqLabel = req == null ? one.requirementCode() : req.code() + " - " + req.title();
+        detailArea.setText(TestCaseTexts.details(one, one.moduleId() == null ? null : moduleNames.get(one.moduleId()),
+                reqLabel, userName(one.assigneeId())));
+    }
+
+    private Map<Long, String> userNames() {
+        Map<Long, String> names = new HashMap<>();
+        members.forEach((id, u) -> names.put(id, u.fullName()));
+        return names;
+    }
+
+    private String userName(Long id) {
+        if (id == null) {
+            return "";
+        }
+        UserDto u = members.get(id);
+        return u == null ? "#" + id : u.fullName();
+    }
+
+    private Set<Long> selectedIds() {
+        return table.getSelectionModel().getSelectedItems().stream().map(TestCaseDto::id).collect(Collectors.toSet());
+    }
+
+    private void reselect(Set<Long> ids) {
+        if (ids.isEmpty()) {
+            return;
+        }
+        for (int i = 0; i < table.getItems().size(); i++) {
+            if (ids.contains(table.getItems().get(i).id())) {
+                table.getSelectionModel().select(i);
+            }
+        }
+    }
+
+    @SafeVarargs
+    private static void selectFirst(ComboBox<? extends Choice<?>>... combos) {
+        for (ComboBox<? extends Choice<?>> c : combos) {
+            c.getSelectionModel().selectFirst();
+        }
+    }
+
+    private static <T> T value(ComboBox<Choice<T>> combo) {
+        return combo.getValue() == null ? null : combo.getValue().value();
+    }
+
+    private static ReadOnlyStringWrapper text(String s) {
+        return new ReadOnlyStringWrapper(s == null ? "" : s);
+    }
+
+    private static void show(Node node, boolean visible) {
+        node.setVisible(visible);
+        node.setManaged(visible);
+    }
+
+    private Long requireProject() {
+        Long id = projectId();
+        if (id == null) {
+            Alerts.error("Hay chon du an truoc (man hinh Du an)");
+        }
+        return id;
+    }
+
+    private static Long projectId() {
+        ProjectDto p = Session.currentProject();
+        return p == null ? null : p.id();
     }
 }
