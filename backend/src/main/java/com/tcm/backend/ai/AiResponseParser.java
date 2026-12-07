@@ -24,6 +24,9 @@ public class AiResponseParser {
     private final ObjectMapper objectMapper;
 
     public List<TestCaseDto> parse(String raw, Long requirementId, String requirementCode) {
+        if (raw == null || raw.isBlank()) {
+            throw AiException.badResponse("phan hoi rong");
+        }
         JsonNode root;
         try {
             root = objectMapper.readTree(stripCodeFence(raw));
@@ -38,6 +41,10 @@ public class AiResponseParser {
         }
         List<TestCaseDto> drafts = new ArrayList<>();
         for (JsonNode n : root) {
+            // Bo qua phan tu khong phai object hoac thieu ten (khong the luu thanh Test Case)
+            if (!n.isObject() || n.path("name").asText("").isBlank()) {
+                continue;
+            }
             drafts.add(new TestCaseDto(
                     null, null,
                     n.path("name").asText(),
@@ -54,6 +61,9 @@ public class AiResponseParser {
                     TestCaseOrigin.AI_GENERATED,
                     ReviewStatus.PENDING,
                     null));
+        }
+        if (drafts.isEmpty()) {
+            throw AiException.badResponse("khong co Test Case nao hop le");
         }
         return drafts;
     }
