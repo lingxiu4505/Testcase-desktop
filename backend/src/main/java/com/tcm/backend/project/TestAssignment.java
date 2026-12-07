@@ -2,8 +2,11 @@ package com.tcm.backend.project;
 
 import com.tcm.backend.shared.BaseEntity;
 import com.tcm.backend.user.User;
+import com.tcm.common.enums.AssignmentStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -41,6 +44,7 @@ public class TestAssignment extends BaseEntity {
     @Column(name = "due_date")
     private LocalDate dueDate;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private String status = "TODO";
+    private AssignmentStatus status = AssignmentStatus.TODO;
 }

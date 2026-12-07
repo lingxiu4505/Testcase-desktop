@@ -6,4 +6,8 @@ import java.util.List;
 
 public interface TestAssignmentRepository extends JpaRepository<TestAssignment, Long> {
     List<TestAssignment> findByProjectId(Long projectId);
+
+    List<TestAssignment> findByProjectIdOrderByDueDateAscIdAsc(Long projectId);
+
+    boolean existsByModuleId(Long moduleId);
 }
