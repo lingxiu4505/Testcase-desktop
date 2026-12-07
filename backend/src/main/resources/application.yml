@@ -1,0 +1,42 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: tcm-backend
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:tcm}?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC
+    username: ${DB_USER:tcm}
+    password: ${DB_PASSWORD:tcm}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate        # schema do Flyway quan ly, KHONG de Hibernate tu sinh
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 25MB
+
+tcm:
+  security:
+    jwt-secret: ${JWT_SECRET:change-me-to-a-long-random-secret-at-least-32-bytes}
+    jwt-expiration-minutes: 480
+  storage:
+    root-dir: ${STORAGE_DIR:./data/attachments}
+  ai:
+    # NFR06: doi nha cung cap AI chi bang cau hinh: gemini | openai
+    provider: ${AI_PROVIDER:gemini}
+    timeout-seconds: 60
+    gemini:
+      api-key: ${GEMINI_API_KEY:}
+      model: ${GEMINI_MODEL:gemini-2.0-flash}
+      base-url: https://generativelanguage.googleapis.com/v1beta
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      model: ${OPENAI_MODEL:gpt-4o-mini}
+      base-url: https://api.openai.com/v1

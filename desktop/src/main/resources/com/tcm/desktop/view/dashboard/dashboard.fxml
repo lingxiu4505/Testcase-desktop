@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.tcm.desktop.feature.dashboard.DashboardController" styleClass="page">
+    <Label text="Dashboard" styleClass="page-title"/>
+    <HBox spacing="12">
+        <VBox styleClass="kpi"><Label text="Tong Test Case"/><Label fx:id="totalLabel" styleClass="kpi-value" text="-"/></VBox>
+        <VBox styleClass="kpi"><Label text="Tien do thuc thi"/><Label fx:id="progressLabel" styleClass="kpi-value" text="-"/></VBox>
+        <VBox styleClass="kpi"><Label text="So loi"/><Label fx:id="bugLabel" styleClass="kpi-value" text="-"/></VBox>
+        <VBox styleClass="kpi"><Label text="Do bao phu yeu cau"/><Label fx:id="coverageLabel" styleClass="kpi-value" text="-"/></VBox>
+    </HBox>
+    <PieChart fx:id="statusChart" title="Pass / Fail / Blocked / Not Run" VBox.vgrow="ALWAYS"/>
+</VBox>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.tcm.desktop.feature.MainController" prefWidth="1200" prefHeight="760">
+    <left>
+        <VBox styleClass="sidebar">
+            <Label text="TCM" styleClass="app-title"/>
+            <Button text="Du an"            onAction="#openProjects"/>
+            <Button text="Yeu cau"          onAction="#openRequirements"/>
+            <Button text="Sinh Test Case AI" onAction="#openAiGenerate"/>
+            <Button text="Test Case"        onAction="#openTestCases"/>
+            <Button text="Thuc thi (Test Run)" onAction="#openTestRuns"/>
+            <Button text="Loi (Bug)"        onAction="#openBugs"/>
+            <Button text="Dashboard"        onAction="#openDashboard"/>
+        </VBox>
+    </left>
+    <top>
+        <HBox styleClass="topbar" alignment="CENTER_RIGHT">
+            <Label fx:id="userLabel"/>
+            <Button text="Dang xuat" onAction="#logout"/>
+        </HBox>
+    </top>
+</BorderPane>

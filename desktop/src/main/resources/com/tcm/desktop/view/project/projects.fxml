@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.tcm.desktop.feature.project.ProjectsController" styleClass="page">
+    <HBox spacing="8">
+        <Label text="Du an" styleClass="page-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Lam moi" onAction="#refresh"/>
+    </HBox>
+    <TableView fx:id="table" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="codeCol" text="Ma" prefWidth="120"/>
+            <TableColumn fx:id="nameCol" text="Ten du an" prefWidth="400"/>
+            <TableColumn fx:id="statusCol" text="Trang thai" prefWidth="140"/>
+        </columns>
+    </TableView>
+</VBox>

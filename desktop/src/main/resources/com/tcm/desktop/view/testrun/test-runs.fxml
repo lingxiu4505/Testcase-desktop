@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.tcm.desktop.feature.testrun.TestRunsController" styleClass="page">
+    <Label text="Thuc thi kiem thu" styleClass="page-title"/>
+    <Label text="TODO(TV3): xay dung man hinh nay"/>
+</VBox>

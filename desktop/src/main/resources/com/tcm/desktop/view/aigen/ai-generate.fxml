@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.tcm.desktop.feature.aigen.AiGenerateController" styleClass="page">
+    <Label text="Sinh Test Case bang AI" styleClass="page-title"/>
+    <HBox spacing="12" alignment="CENTER_LEFT">
+        <Label text="Requirement ID"/>
+        <TextField fx:id="requirementIdField" prefWidth="100"/>
+        <CheckBox fx:id="epCheck"  text="EP" selected="true"/>
+        <CheckBox fx:id="bvaCheck" text="BVA" selected="true"/>
+        <CheckBox fx:id="dtCheck"  text="Decision Table"/>
+        <CheckBox fx:id="stCheck"  text="State Transition"/>
+        <CheckBox fx:id="invalidCheck" text="Gom TH khong hop le" selected="true"/>
+    </HBox>
+    <TextArea fx:id="feedbackArea" promptText="Gop y cho AI khi sinh lai (tuy chon)" prefRowCount="2"/>
+    <HBox spacing="8">
+        <Button text="Sinh / Sinh lai" styleClass="primary" onAction="#onGenerate"/>
+        <Button text="Duyet &amp; luu cac dong da chon" onAction="#onApproveSelected"/>
+    </HBox>
+    <TableView fx:id="draftTable" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="nameCol" text="Ten Test Case" prefWidth="320"/>
+            <TableColumn fx:id="techniqueCol" text="Ky thuat" prefWidth="180"/>
+            <TableColumn fx:id="typeCol" text="Loai" prefWidth="90"/>
+            <TableColumn fx:id="expectedCol" text="Ket qua mong doi" prefWidth="360"/>
+        </columns>
+    </TableView>
+</VBox>

@@ -1,0 +1,23 @@
+Ban la chuyen gia kiem thu phan mem (manual testing).
+Hay thiet ke Test Case cho yeu cau duoi day.
+
+Ky thuat thiet ke bat buoc ap dung: {{techniques}}
+{{validity_instruction}}
+So Test Case toi da: {{max_cases}}
+{{extra_instruction}}
+
+=== YEU CAU {{requirement_code}}: {{requirement_title}} ===
+{{requirement_content}}
+=== HET YEU CAU ===
+
+Chi tra ve DUY NHAT mot mang JSON (khong markdown, khong giai thich), moi phan tu co dang:
+{
+  "name": "string",
+  "technique": "EQUIVALENCE_PARTITIONING | BOUNDARY_VALUE_ANALYSIS | DECISION_TABLE | STATE_TRANSITION",
+  "type": "VALID | INVALID",
+  "precondition": "string",
+  "steps": ["buoc 1", "buoc 2"],
+  "testData": "string",
+  "expectedResult": "string",
+  "priority": "LOW | MEDIUM | HIGH | CRITICAL"
+}

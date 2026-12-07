@@ -1,0 +1,22 @@
+# Build
+target/
+*.class
+*.log
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets & local data - KHONG commit API key (NFR03)
+.env
+backend/data/
+data/

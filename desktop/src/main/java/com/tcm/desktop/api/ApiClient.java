@@ -1,0 +1,97 @@
+package com.tcm.desktop.api;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.tcm.common.api.ApiError;
+import com.tcm.desktop.AppConfig;
+import com.tcm.desktop.session.Session;
+
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+
+/**
+ * HTTP client dung chung. Moi feature co 1 lop *Api rieng goi qua day.
+ * Goi tu JavaFX: boc trong FxAsync.run(...) de khong treo giao dien.
+ */
+public final class ApiClient {
+
+    public static final ObjectMapper JSON = new ObjectMapper()
+            .registerModule(new JavaTimeModule())
+            .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
+            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+
+    private static final HttpClient HTTP = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(5))
+            .build();
+
+    private ApiClient() {
+    }
+
+    public static <T> T get(String path, TypeReference<T> type) {
+        return send(builder(path).GET().build(), type);
+    }
+
+    public static <T> T post(String path, Object body, TypeReference<T> type) {
+        return send(builder(path).POST(jsonBody(body)).header("Content-Type", "application/json").build(), type);
+    }
+
+    public static <T> T put(String path, Object body, TypeReference<T> type) {
+        return send(builder(path).PUT(jsonBody(body)).header("Content-Type", "application/json").build(), type);
+    }
+
+    public static void delete(String path) {
+        send(builder(path).DELETE().build(), null);
+    }
+
+    private static HttpRequest.Builder builder(String path) {
+        // AI co the cham -> timeout dai hon
+        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(AppConfig.backendUrl() + path))
+                .timeout(Duration.ofSeconds(path.contains("/ai/") ? 90 : 15))
+                .header("Accept", "application/json");
+        if (Session.token() != null) {
+            b.header("Authorization", "Bearer " + Session.token());
+        }
+        return b;
+    }
+
+    private static HttpRequest.BodyPublisher jsonBody(Object body) {
+        try {
+            return HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(body));
+        } catch (IOException e) {
+            throw new IllegalArgumentException(e);
+        }
+    }
+
+    private static <T> T send(HttpRequest req, TypeReference<T> type) {
+        HttpResponse<String> res;
+        try {
+            res = HTTP.send(req, HttpResponse.BodyHandlers.ofString());
+        } catch (IOException e) {
+            throw ApiException.network();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw ApiException.network();
+        }
+        try {
+            if (res.statusCode() >= 400) {
+                if (res.statusCode() == 401) {
+                    throw new ApiException(401, "UNAUTHORIZED", "Phien dang nhap da het han");
+                }
+                throw ApiException.from(JSON.readValue(res.body(), ApiError.class));
+            }
+            if (type == null || res.body() == null || res.body().isBlank()) {
+                return null;
+            }
+            return JSON.readValue(res.body(), type);
+        } catch (IOException e) {
+            throw new ApiException(res.statusCode(), "BAD_RESPONSE", "Phan hoi tu may chu khong hop le");
+        }
+    }
+}
