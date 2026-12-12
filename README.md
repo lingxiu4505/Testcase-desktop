@@ -72,7 +72,9 @@ docker compose up -d              # MySQL
 ./mvnw -pl desktop javafx:run               # mở ứng dụng desktop
 ```
 
-> Spring Boot **không tự đọc file `.env`**. Hãy đặt biến môi trường trong cấu hình Run của IDE (IntelliJ: *Run Configuration → Environment variables*) hoặc `set`/`export` trước khi chạy.
+> Backend tự đọc file `.env` ở thư mục gốc (khai báo `spring.config.import` trong `application.yml`; không áp dụng cho profile `test`).
+> Biến môi trường thật (IDE *Run Configuration*, `setx`, `set`/`export`) được ưu tiên hơn giá trị trong `.env`.
+> Viết `KEY=value`, không bọc giá trị trong dấu nháy.
 > Trên Windows CMD/PowerShell dùng `mvnw.cmd` thay cho `./mvnw`.
 
 Lần chạy đầu tiên backend tự tạo tài khoản **admin / admin123** (đổi bằng biến `ADMIN_PASSWORD`).

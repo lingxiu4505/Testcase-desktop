@@ -43,3 +43,15 @@ tcm:
       api-key: ${OPENAI_API_KEY:}
       model: ${OPENAI_MODEL:gpt-4o-mini}
       base-url: https://api.openai.com/v1
+
+---
+# Doc bien tu file .env (KEY=value) neu co: chay tu thu muc goc (./.env) hoac tu backend/ (../.env).
+# Bien moi truong that cua he dieu hanh van uu tien hon gia tri trong .env.
+# Khong ap dung cho profile "test" de test khong phu thuoc .env tren may.
+spring:
+  config:
+    activate:
+      on-profile: "!test"
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
