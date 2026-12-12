@@ -9,6 +9,9 @@ import org.springframework.stereotype.Component;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -27,14 +30,23 @@ public class PromptBuilder {
 
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{\\{(\\w+)}}");
 
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
     private final String template;
+    /** Ngay hien tai dua vao prompt: AI khong biet hom nay, de tu tinh tuoi / han su dung trong du lieu test. */
+    private final Clock clock;
 
     public PromptBuilder() {
         this(loadTemplate());
     }
 
     PromptBuilder(String template) {
+        this(template, Clock.systemDefaultZone());
+    }
+
+    PromptBuilder(String template, Clock clock) {
         this.template = template;
+        this.clock = clock;
     }
 
     public String build(Requirement req, AiGenerateRequest options) {
@@ -51,6 +63,7 @@ public class PromptBuilder {
                         + truncate(options.extraInstruction().strip(), MAX_EXTRA_INSTRUCTION_CHARS, "...");
 
         return fill(Map.of(
+                "today", LocalDate.now(clock).format(DATE),
                 "techniques", techniques,
                 "validity_instruction", validity,
                 "max_cases", String.valueOf(maxCases(options.maxCases())),

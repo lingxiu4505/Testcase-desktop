@@ -32,6 +32,18 @@ class PromptBuilderTest {
     }
 
     @Test
+    void dienNgayHienTaiDeAiTinhTuoiDung() throws Exception {
+        java.time.Clock fixed = java.time.Clock.fixed(java.time.Instant.parse("2026-12-12T03:00:00Z"),
+                java.time.ZoneId.of("Asia/Ho_Chi_Minh"));
+        String template = new org.springframework.core.io.ClassPathResource("prompts/generate-testcases.txt")
+                .getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        String prompt = new PromptBuilder(template, fixed).build(requirement("R", "T", "Phải đủ 13 tuổi"),
+                request(EnumSet.of(TestTechnique.BOUNDARY_VALUE_ANALYSIS), true, null, null));
+
+        assertThat(prompt).contains("Hôm nay là ngày 12/12/2026").doesNotContain("{{today}}");
+    }
+
+    @Test
     void validOnlyWhenInvalidCasesNotRequested() {
         String prompt = builder.build(requirement("R", "T", "C"),
                 request(EnumSet.of(TestTechnique.DECISION_TABLE), false, null, null));

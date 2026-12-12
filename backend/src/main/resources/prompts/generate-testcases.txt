@@ -1,5 +1,6 @@
 Bạn là chuyên gia kiểm thử phần mềm (manual testing).
 Hãy thiết kế Test Case cho yêu cầu dưới đây.
+Hôm nay là ngày {{today}} (dd/MM/yyyy). Khi dữ liệu kiểm thử phụ thuộc ngày tháng (tuổi, hạn sử dụng, giờ chiếu...), hãy tính theo ngày này.
 
 Kỹ thuật thiết kế bắt buộc áp dụng: {{techniques}}
 {{validity_instruction}}
