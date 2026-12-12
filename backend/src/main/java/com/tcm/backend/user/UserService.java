@@ -31,7 +31,7 @@ public class UserService {
         User user = get(userId);
         if (isMe(userId) && role != user.getRole()) {
             // tranh Admin tu ha quyen roi mat quyen quan tri
-            throw BusinessException.badRequest("SELF_ROLE_CHANGE", "Khong the tu doi vai tro cua chinh minh");
+            throw BusinessException.badRequest("SELF_ROLE_CHANGE", "Không thể tự đổi vai trò của chính mình");
         }
         user.setRole(Objects.requireNonNull(role));
         return UserMapper.toDto(user);
@@ -41,7 +41,7 @@ public class UserService {
     public UserDto setActive(Long userId, boolean active) {
         User user = get(userId);
         if (isMe(userId) && !active) {
-            throw BusinessException.badRequest("SELF_LOCK", "Khong the tu khoa tai khoan cua chinh minh");
+            throw BusinessException.badRequest("SELF_LOCK", "Không thể tự khóa tài khoản của chính mình");
         }
         user.setActive(active);
         return UserMapper.toDto(user);
@@ -52,7 +52,7 @@ public class UserService {
         User user = get(userId);
         String newEmail = email.trim();
         if (userRepository.existsByEmailAndIdNot(newEmail, userId)) {
-            throw BusinessException.badRequest("EMAIL_TAKEN", "Email da duoc su dung");
+            throw BusinessException.badRequest("EMAIL_TAKEN", "Email đã được sử dụng");
         }
         user.setFullName(fullName.trim());
         user.setEmail(newEmail);
@@ -63,10 +63,10 @@ public class UserService {
     public void changePassword(Long userId, String oldPassword, String newPassword) {
         User user = get(userId);
         if (!passwordEncoder.matches(oldPassword, user.getPasswordHash())) {
-            throw BusinessException.badRequest("WRONG_PASSWORD", "Mat khau hien tai khong dung");
+            throw BusinessException.badRequest("WRONG_PASSWORD", "Mật khẩu hiện tại không đúng");
         }
         if (passwordEncoder.matches(newPassword, user.getPasswordHash())) {
-            throw BusinessException.badRequest("SAME_PASSWORD", "Mat khau moi phai khac mat khau hien tai");
+            throw BusinessException.badRequest("SAME_PASSWORD", "Mật khẩu mới phải khác mật khẩu hiện tại");
         }
         user.setPasswordHash(passwordEncoder.encode(newPassword));
     }

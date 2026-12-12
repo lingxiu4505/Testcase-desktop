@@ -16,7 +16,7 @@ public abstract class TestCaseTestSupport extends ApiTestSupport {
         String body = mvc.perform(as(owner, withJson(post(ApiPaths.PROJECTS),
                         toJson(Map.of("code", unique("P"), "name", "Du an TV3")))))
                 .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         return readJson(body).get("id").asLong();
     }
 
@@ -31,15 +31,15 @@ public abstract class TestCaseTestSupport extends ApiTestSupport {
         m.put("parentId", parentId);
         String body = mvc.perform(as(manager, withJson(post(path(ApiPaths.MODULES, projectId)), toJson(m))))
                 .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         return readJson(body).get("id").asLong();
     }
 
     protected long createRequirement(TestUser user, long projectId, String code) throws Exception {
         String body = mvc.perform(as(user, withJson(post(path(ApiPaths.REQUIREMENTS, projectId)),
-                        toJson(Map.of("code", code, "title", "Yeu cau " + code, "content", "Noi dung")))))
+                        toJson(Map.of("code", code, "title", "Yêu cầu " + code, "content", "Noi dung")))))
                 .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         return readJson(body).get("id").asLong();
     }
 
@@ -47,7 +47,7 @@ public abstract class TestCaseTestSupport extends ApiTestSupport {
     protected long createTestCase(TestUser user, long projectId, String name, Map<String, Object> extra) throws Exception {
         String body = mvc.perform(as(user, withJson(post(testCases(projectId)), testCaseJson(name, extra))))
                 .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         return readJson(body).get("id").asLong();
     }
 

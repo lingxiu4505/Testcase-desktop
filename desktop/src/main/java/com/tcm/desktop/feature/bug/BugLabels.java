@@ -13,26 +13,26 @@ public final class BugLabels {
             return "";
         }
         return switch (s) {
-            case NEW -> "Moi";
-            case ASSIGNED -> "Da phan cong";
-            case IN_PROGRESS -> "Dang xu ly";
-            case FIXED -> "Da sua";
-            case RETEST -> "Kiem thu lai";
-            case CLOSED -> "Da dong";
-            case REOPENED -> "Mo lai";
+            case NEW -> "Mới";
+            case ASSIGNED -> "Đã phân công";
+            case IN_PROGRESS -> "Đang xử lý";
+            case FIXED -> "Đã sửa";
+            case RETEST -> "Kiểm thử lại";
+            case CLOSED -> "Đã đóng";
+            case REOPENED -> "Mở lại";
         };
     }
 
     /** Chu tren nut dua loi sang trang thai target. */
     public static String action(BugStatus target) {
         return switch (target) {
-            case ASSIGNED -> "Phan cong";
-            case IN_PROGRESS -> "Bat dau xu ly";
-            case FIXED -> "Da sua xong";
-            case RETEST -> "Chuyen kiem thu lai";
-            case CLOSED -> "Dong loi (Pass)";
-            case REOPENED -> "Mo lai (Fail)";
-            case NEW -> "Moi";
+            case ASSIGNED -> "Phân công";
+            case IN_PROGRESS -> "Bắt đầu xử lý";
+            case FIXED -> "Đã sửa xong";
+            case RETEST -> "Chuyển kiểm thử lại";
+            case CLOSED -> "Đóng lỗi (Pass)";
+            case REOPENED -> "Mở lại (Fail)";
+            case NEW -> "Mới";
         };
     }
 

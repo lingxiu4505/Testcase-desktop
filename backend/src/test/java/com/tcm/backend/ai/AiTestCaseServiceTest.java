@@ -62,7 +62,7 @@ class AiTestCaseServiceTest {
         ReflectionTestUtils.setField(requirement, "id", 5L);
         requirement.setProject(project);
         requirement.setCode("REQ-005");
-        requirement.setTitle("Dang nhap");
+        requirement.setTitle("Đăng nhập");
         requirement.setContent("...");
         when(requirementService.get(1L, 5L)).thenReturn(requirement);
         when(jobRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
@@ -102,10 +102,10 @@ class AiTestCaseServiceTest {
 
         assertThat(res.drafts()).hasSize(1);
         assertThat(ai.prompts).hasSize(2);
-        assertThat(ai.prompts.get(1)).startsWith("PROMPT REQ-005").contains("KHONG phai JSON hop le");
+        assertThat(ai.prompts.get(1)).startsWith("PROMPT REQ-005").contains("KHÔNG phải JSON hợp lệ");
         AiGenerationJob job = savedJob();
         assertThat(job.getStatus()).isEqualTo("SUCCESS");
-        assertThat(job.getRawResponse()).contains("LAN 1").contains("[{ hong").contains("Dang nhap dung");
+        assertThat(job.getRawResponse()).contains("LẦN 1").contains("[{ hong").contains("Dang nhap dung");
     }
 
     @Test
@@ -120,7 +120,7 @@ class AiTestCaseServiceTest {
         assertThat(ai.prompts).hasSize(2);
         AiGenerationJob job = savedJob();
         assertThat(job.getStatus()).isEqualTo("FAILED");
-        assertThat(job.getErrorMessage()).contains("khong dung dinh dang");
+        assertThat(job.getErrorMessage()).contains("không đúng định dạng");
     }
 
     @Test

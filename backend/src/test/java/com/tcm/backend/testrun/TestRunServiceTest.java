@@ -106,7 +106,7 @@ class TestRunServiceTest {
         run.setStatus(TestRunStatus.IN_PROGRESS);
         when(resultRepo.findById(30L)).thenReturn(Optional.of(done));
 
-        TestResultDto dto = service.record(1L, 30L, TestStatus.PASS, "Da sua", "re-test");
+        TestResultDto dto = service.record(1L, 30L, TestStatus.PASS, "Đã sửa", "re-test");
 
         assertThat(dto.id()).isNotEqualTo(30L);
         assertThat(dto.testRunId()).isEqualTo(10L);
@@ -137,7 +137,7 @@ class TestRunServiceTest {
 
         assertThatThrownBy(() -> service.record(1L, 30L, null, "x", null))
                 .isInstanceOf(BusinessException.class)
-                .hasMessageContaining("Chon trang thai");
+                .hasMessageContaining("Chọn trạng thái");
     }
 
     @Test

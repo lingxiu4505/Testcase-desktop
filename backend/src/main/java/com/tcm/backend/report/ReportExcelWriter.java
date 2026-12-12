@@ -26,7 +26,7 @@ import java.time.format.DateTimeFormatter;
  */
 final class ReportExcelWriter {
 
-    static final String SHEET_OVERVIEW = "Tong quan";
+    static final String SHEET_OVERVIEW = "Tổng quan";
     static final String SHEET_TEST_CASES = "Test Case";
     static final String SHEET_BUGS = "Bug";
 
@@ -47,7 +47,7 @@ final class ReportExcelWriter {
             wb.write(out);
             return out.toByteArray();
         } catch (IOException e) {
-            throw new UncheckedIOException("Khong tao duoc file bao cao", e);
+            throw new UncheckedIOException("Không tạo được file báo cáo", e);
         }
     }
 
@@ -57,33 +57,33 @@ final class ReportExcelWriter {
         DashboardDto d = data.dashboard();
         int r = 0;
         Row title = sheet.createRow(r++);
-        text(title, 0, "BAO CAO KIEM THU", styles.title);
-        r = pair(sheet, r, "Du an", data.projectCode() + " - " + data.projectName());
-        r = pair(sheet, r, "Nguoi xuat", data.exportedBy());
-        r = pair(sheet, r, "Thoi diem xuat", format(data.exportedAt()));
+        text(title, 0, "BÁO CÁO KIỂM THỬ", styles.title);
+        r = pair(sheet, r, "Dự án", data.projectCode() + " - " + data.projectName());
+        r = pair(sheet, r, "Người xuất", data.exportedBy());
+        r = pair(sheet, r, "Thời điểm xuất", format(data.exportedAt()));
         r++;
 
-        r = header(sheet, r, styles, "Chi so", "Gia tri");
-        r = pair(sheet, r, "Tong so Test Case", d.totalTestCases());
-        r = pair(sheet, r, "Tien do thuc thi (%)", d.executionProgress());
-        r = pair(sheet, r, "Ty le Pass tren so da thuc thi (%)", data.passRate());
-        r = pair(sheet, r, "Tong so loi", d.totalBugs());
-        r = pair(sheet, r, "Do bao phu yeu cau (%)", d.requirementCoverage());
+        r = header(sheet, r, styles, "Chỉ số", "Giá trị");
+        r = pair(sheet, r, "Tổng số Test Case", d.totalTestCases());
+        r = pair(sheet, r, "Tiến độ thực thi (%)", d.executionProgress());
+        r = pair(sheet, r, "Tỷ lệ Pass trên số đã thực thi (%)", data.passRate());
+        r = pair(sheet, r, "Tổng số lỗi", d.totalBugs());
+        r = pair(sheet, r, "Độ bao phủ yêu cầu (%)", d.requirementCoverage());
         r++;
 
-        r = header(sheet, r, styles, "Trang thai thuc thi", "So Test Case");
+        r = header(sheet, r, styles, "Trạng thái thực thi", "Số Test Case");
         for (TestStatus s : TestStatus.values()) {
             r = pair(sheet, r, s.name(), d.statusCounts() == null ? 0 : d.statusCounts().getOrDefault(s, 0L));
         }
         r++;
 
-        r = header(sheet, r, styles, "Muc do nghiem trong", "So loi");
+        r = header(sheet, r, styles, "Mức độ nghiêm trọng", "Số lỗi");
         for (Severity s : Severity.values()) {
             r = pair(sheet, r, s.name(), d.bugsBySeverity() == null ? 0 : d.bugsBySeverity().getOrDefault(s, 0L));
         }
         r++;
 
-        r = header(sheet, r, styles, "Thanh vien", "Duoc giao", "Da thuc thi", "Tien do (%)");
+        r = header(sheet, r, styles, "Thành viên", "Được giao", "Đã thực thi", "Tiến độ (%)");
         if (d.memberProgress() != null) {
             for (MemberProgress m : d.memberProgress()) {
                 Row row = sheet.createRow(r++);
@@ -99,8 +99,8 @@ final class ReportExcelWriter {
     // ------------------------------------------------------------------ Sheet Test Case
 
     private static void writeTestCases(Sheet sheet, ReportData data, Styles styles) {
-        int r = header(sheet, 0, styles, "Ma", "Ten Test Case", "Yeu cau", "Uu tien", "Trang thai",
-                "Nguoi duoc giao", "Ket qua thuc te");
+        int r = header(sheet, 0, styles, "Mã", "Tên Test Case", "Yêu cầu", "Ưu tiên", "Trạng thái",
+                "Người được giao", "Kết quả thực tế");
         for (ReportData.TestCaseRow tc : data.testCases()) {
             Row row = sheet.createRow(r++);
             text(row, 0, tc.code(), null);
@@ -118,8 +118,8 @@ final class ReportExcelWriter {
     // ------------------------------------------------------------------ Sheet Bug
 
     private static void writeBugs(Sheet sheet, ReportData data, Styles styles) {
-        int r = header(sheet, 0, styles, "Ma", "Tieu de", "Severity", "Priority", "Trang thai",
-                "Test Case", "Nguoi bao loi", "Nguoi xu ly", "Ngay tao");
+        int r = header(sheet, 0, styles, "Mã", "Tiêu đề", "Severity", "Priority", "Trạng thái",
+                "Test Case", "Người báo lỗi", "Người xử lý", "Ngày tạo");
         for (ReportData.BugRow b : data.bugs()) {
             Row row = sheet.createRow(r++);
             text(row, 0, b.code(), null);

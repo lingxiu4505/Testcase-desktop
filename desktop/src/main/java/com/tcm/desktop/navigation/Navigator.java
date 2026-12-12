@@ -45,7 +45,7 @@ public final class Navigator {
     private static Parent load(View view) {
         try {
             return FXMLLoader.load(Objects.requireNonNull(Navigator.class.getResource(view.fxml()),
-                    "Khong tim thay " + view.fxml()));
+                    "Không tìm thấy " + view.fxml()));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

@@ -6,21 +6,21 @@
     <left>
         <VBox styleClass="sidebar">
             <Label text="TCM" styleClass="app-title"/>
-            <Button text="Du an"            onAction="#openProjects"/>
-            <Button text="Yeu cau"          onAction="#openRequirements"/>
+            <Button text="Dự án"            onAction="#openProjects"/>
+            <Button text="Yêu cầu"          onAction="#openRequirements"/>
             <Button fx:id="aiGenerateButton" text="Sinh Test Case AI" onAction="#openAiGenerate"/>
             <Button text="Test Case"        onAction="#openTestCases"/>
-            <Button fx:id="testRunsButton" text="Thuc thi (Test Run)" onAction="#openTestRuns"/>
-            <Button text="Loi (Bug)"        onAction="#openBugs"/>
+            <Button fx:id="testRunsButton" text="Thực thi (Test Run)" onAction="#openTestRuns"/>
+            <Button text="Lỗi (Bug)"        onAction="#openBugs"/>
             <Button text="Dashboard"        onAction="#openDashboard"/>
-            <Button fx:id="usersButton" text="Quan ly tai khoan" onAction="#openUsers"/>
+            <Button fx:id="usersButton" text="Quản lý tài khoản" onAction="#openUsers"/>
         </VBox>
     </left>
     <top>
         <HBox styleClass="topbar" alignment="CENTER_RIGHT">
             <Label fx:id="userLabel"/>
-            <Button text="Thong tin ca nhan" onAction="#openProfile"/>
-            <Button text="Dang xuat" onAction="#logout"/>
+            <Button text="Thông tin cá nhân" onAction="#openProfile"/>
+            <Button text="Đăng xuất" onAction="#logout"/>
         </HBox>
     </top>
 </BorderPane>

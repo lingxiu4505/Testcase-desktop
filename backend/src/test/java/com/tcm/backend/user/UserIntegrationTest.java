@@ -64,7 +64,7 @@ class UserIntegrationTest extends ApiTestSupport {
         TestUser user = newUser(Role.TESTER);
         TestUser other = newUser(Role.TESTER);
         mvc.perform(as(user, withJson(put(ApiPaths.USERS + "/me"),
-                        toJson(Map.of("fullName", "Ten", "email", other.username() + "@test.local")))))
+                        toJson(Map.of("fullName", "Tên", "email", other.username() + "@test.local")))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("EMAIL_TAKEN"));
     }

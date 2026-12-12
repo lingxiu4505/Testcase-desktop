@@ -15,7 +15,7 @@ public class BusinessException extends RuntimeException {
     }
 
     public static BusinessException notFound(String entity, Object id) {
-        return new BusinessException(HttpStatus.NOT_FOUND, "NOT_FOUND", entity + " #" + id + " khong ton tai");
+        return new BusinessException(HttpStatus.NOT_FOUND, "NOT_FOUND", entity + " #" + id + " không tồn tại");
     }
 
     public static BusinessException badRequest(String code, String message) {

@@ -38,18 +38,18 @@ public final class EvidenceDialog {
      */
     public static void show(List<Long> attachmentIds, Long resultId, Runnable onChanged) {
         Dialog<Void> dialog = new Dialog<>();
-        dialog.setTitle("Anh minh chung");
-        dialog.setHeaderText(attachmentIds.isEmpty() ? "Chua co anh minh chung" : attachmentIds.size() + " anh minh chung");
+        dialog.setTitle("Ảnh minh chứng");
+        dialog.setHeaderText(attachmentIds.isEmpty() ? "Chưa có ảnh minh chứng" : attachmentIds.size() + " ảnh minh chứng");
         dialog.setResizable(true);
         dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
 
-        StackPane holder = new StackPane(new Label(attachmentIds.isEmpty() ? "" : "Dang tai anh..."));
+        StackPane holder = new StackPane(new Label(attachmentIds.isEmpty() ? "" : "Đang tải ảnh..."));
         holder.setPrefSize(820, 560);
         VBox root = new VBox(8, holder);
         VBox.setVgrow(holder, Priority.ALWAYS);
         root.setPadding(new Insets(6));
         if (resultId != null) {
-            Button add = new Button("Them anh...");
+            Button add = new Button("Thêm ảnh...");
             add.setOnAction(e -> {
                 List<Path> files = chooseImages(dialog.getDialogPane().getScene().getWindow());
                 if (files.isEmpty()) {
@@ -60,7 +60,7 @@ public final class EvidenceDialog {
                     files.forEach(f -> TestRunApi.uploadEvidence(resultId, f));
                     return files.size();
                 }, n -> {
-                    Alerts.info("Da them " + n + " anh minh chung");
+                    Alerts.info("Đã thêm " + n + " ảnh minh chứng");
                     dialog.close();
                     if (onChanged != null) {
                         onChanged.run();
@@ -90,9 +90,9 @@ public final class EvidenceDialog {
     /** Chon nhieu anh tu may (PNG/JPEG/GIF/WEBP). */
     static List<Path> chooseImages(Window owner) {
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Chon anh minh chung");
+        chooser.setTitle("Chọn ảnh minh chứng");
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(
-                "Anh (*.png, *.jpg, *.jpeg, *.gif, *.webp)", "*.png", "*.jpg", "*.jpeg", "*.gif", "*.webp"));
+                "Ảnh (*.png, *.jpg, *.jpeg, *.gif, *.webp)", "*.png", "*.jpg", "*.jpeg", "*.gif", "*.webp"));
         List<File> files = chooser.showOpenMultipleDialog(owner);
         return files == null ? List.of() : files.stream().map(File::toPath).toList();
     }
@@ -101,7 +101,7 @@ public final class EvidenceDialog {
         Image image = new Image(new ByteArrayInputStream(bytes));
         if (image.isError()) {
             // vd. WEBP: JavaFX khong hien thi duoc
-            return new Label("Khong hien thi duoc anh #" + id + " (dinh dang khong ho tro xem truoc)");
+            return new Label("Không hiển thị được ảnh #" + id + " (định dạng không hỗ trợ xem trước)");
         }
         ImageView view = new ImageView(image);
         view.setPreserveRatio(true);

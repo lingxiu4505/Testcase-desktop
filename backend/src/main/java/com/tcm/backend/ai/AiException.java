@@ -11,14 +11,14 @@ public class AiException extends BusinessException {
     }
 
     public static AiException network(Throwable cause) {
-        return new AiException("AI_NETWORK_ERROR", "Khong ket noi duoc toi dich vu AI. Kiem tra mang va thu lai.");
+        return new AiException("AI_NETWORK_ERROR", "Không kết nối được tới dịch vụ AI. Kiểm tra mạng và thử lại.");
     }
 
     public static AiException api(int status, String body) {
-        return new AiException("AI_API_ERROR", "Dich vu AI tra ve loi " + status);
+        return new AiException("AI_API_ERROR", "Dịch vụ AI trả về lỗi " + status);
     }
 
     public static AiException badResponse(String detail) {
-        return new AiException("AI_BAD_RESPONSE", "Ket qua AI khong dung dinh dang: " + detail);
+        return new AiException("AI_BAD_RESPONSE", "Kết quả AI không đúng định dạng: " + detail);
     }
 }

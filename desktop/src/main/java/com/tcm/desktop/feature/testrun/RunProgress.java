@@ -44,7 +44,7 @@ public record RunProgress(int total, Map<TestStatus, Integer> counts) {
     /** "Da chay 3/5 (60%) - Pass 2, Fail 1, Blocked 0, Not Run 2" */
     public String summary() {
         long percent = Math.round(ratio() * 100);
-        return "Da chay " + executed() + "/" + total + " (" + percent + "%) - Pass " + count(TestStatus.PASS)
+        return "Đã chạy " + executed() + "/" + total + " (" + percent + "%) - Pass " + count(TestStatus.PASS)
                 + ", Fail " + count(TestStatus.FAIL) + ", Blocked " + count(TestStatus.BLOCKED)
                 + ", Not Run " + count(TestStatus.NOT_RUN);
     }

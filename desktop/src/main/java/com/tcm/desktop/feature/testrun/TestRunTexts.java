@@ -21,9 +21,9 @@ public final class TestRunTexts {
             return "";
         }
         return switch (s) {
-            case PLANNED -> "Ke hoach";
-            case IN_PROGRESS -> "Dang thuc hien";
-            case COMPLETED -> "Hoan thanh";
+            case PLANNED -> "Kế hoạch";
+            case IN_PROGRESS -> "Đang thực hiện";
+            case COMPLETED -> "Hoàn thành";
         };
     }
 

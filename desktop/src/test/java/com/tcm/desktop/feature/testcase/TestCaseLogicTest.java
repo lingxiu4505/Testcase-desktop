@@ -30,11 +30,11 @@ class TestCaseLogicTest {
     void formThieuTruongBatBuoc_vaQuaDai() {
         List<String> errors = TestCaseForm.validate("X".repeat(31), " ", "", null);
         assertEquals(4, errors.size());
-        assertTrue(errors.get(0).contains("Ma Test Case toi da 30"));
-        assertTrue(errors.contains("Nhap ten Test Case"));
-        assertTrue(errors.contains("Nhap cac buoc kiem thu"));
-        assertTrue(errors.contains("Nhap ket qua mong doi"));
-        assertEquals(List.of("Ten Test Case toi da 255 ky tu"), TestCaseForm.validate(null, "a".repeat(256), "s", "e"));
+        assertTrue(errors.get(0).contains("Mã Test Case tối đa 30"));
+        assertTrue(errors.contains("Nhập tên Test Case"));
+        assertTrue(errors.contains("Nhập các bước kiểm thử"));
+        assertTrue(errors.contains("Nhập kết quả mong đợi"));
+        assertEquals(List.of("Tên Test Case tối đa 255 ký tự"), TestCaseForm.validate(null, "a".repeat(256), "s", "e"));
     }
 
     @Test
@@ -64,20 +64,20 @@ class TestCaseLogicTest {
     @Test
     void chiTiet_boQuaTruongTrong() {
         String d = TestCaseTexts.details(tc(), "Tai khoan / Dang nhap", "REQ-01 - Dang nhap", null);
-        assertTrue(d.startsWith("Test Case: TC-0001 - Dang nhap\nYeu cau: REQ-01 - Dang nhap\nModule: Tai khoan / Dang nhap"));
-        assertTrue(d.contains("Cac buoc kiem thu:\n1. Mo\n2. Nhap"));
-        assertFalse(d.contains("Nguoi phu trach"));
-        assertFalse(d.contains("Du lieu kiem thu"));
+        assertTrue(d.startsWith("Test Case: TC-0001 - Dang nhap\nYêu cầu: REQ-01 - Dang nhap\nModule: Tai khoan / Dang nhap"));
+        assertTrue(d.contains("Các bước kiểm thử:\n1. Mo\n2. Nhap"));
+        assertFalse(d.contains("Người phụ trách"));
+        assertFalse(d.contains("Dữ liệu kiểm thử"));
         assertEquals("", TestCaseTexts.details(null, null, null, null));
     }
 
     @Test
     void choice_timTheoGiaTri_khongThayThiLayMucDau() {
-        List<Choice<Priority>> choices = Choice.list("(Tat ca)", List.of(Priority.LOW, Priority.HIGH), Enum::name);
+        List<Choice<Priority>> choices = Choice.list("(Tất cả)", List.of(Priority.LOW, Priority.HIGH), Enum::name);
         assertEquals(3, choices.size());
         assertNull(choices.get(0).value());
         assertEquals("HIGH", Choice.find(choices, Priority.HIGH).toString());
-        assertEquals("(Tat ca)", Choice.find(choices, Priority.CRITICAL).label());
+        assertEquals("(Tất cả)", Choice.find(choices, Priority.CRITICAL).label());
         assertNull(Choice.find(List.<Choice<Long>>of(), 1L));
     }
 
@@ -105,7 +105,7 @@ class TestCaseLogicTest {
                 new UserDto(4L, "old", "o@x", "Nghi Viec", Role.TESTER, false));
 
         List<Choice<Long>> assign = TestCaseDialogs.assigneeChoices(members);
-        assertEquals(List.of("(Bo phan cong)", "Pham Minh (pm)", "Tran Thu (tester)"),
+        assertEquals(List.of("(Bỏ phân công)", "Pham Minh (pm)", "Tran Thu (tester)"),
                 assign.stream().map(Choice::label).toList());
         assertNull(assign.get(0).value());
 

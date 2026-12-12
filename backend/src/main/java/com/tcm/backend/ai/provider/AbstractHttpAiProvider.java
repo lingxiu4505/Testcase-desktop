@@ -32,7 +32,7 @@ abstract class AbstractHttpAiProvider implements AiProvider {
         // Kiem tra luc goi (khong phai luc khoi dong) de cac thanh vien khong lam AI van chay duoc backend
         if (config.apiKey() == null || config.apiKey().isBlank()) {
             throw new AiException("AI_NOT_CONFIGURED",
-                    "Chua cau hinh API key cho '" + name() + "' (GEMINI_API_KEY / OPENAI_API_KEY)");
+                    "Chưa cấu hình API key cho '" + name() + "' (GEMINI_API_KEY / OPENAI_API_KEY)");
         }
         try {
             return request.get();

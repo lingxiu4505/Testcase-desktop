@@ -109,7 +109,7 @@ public class TestCaseController {
         try (InputStream in = file.getInputStream()) {
             return testCaseService.importExcel(projectId, in);
         } catch (IOException e) {
-            throw BusinessException.badRequest("IMPORT_FAILED", "Khong doc duoc file Excel");
+            throw BusinessException.badRequest("IMPORT_FAILED", "Không đọc được file Excel");
         }
     }
 

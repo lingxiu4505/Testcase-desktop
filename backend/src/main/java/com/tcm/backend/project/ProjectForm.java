@@ -14,13 +14,13 @@ import java.time.LocalDate;
  * khong phu thuoc jakarta.validation nen rang buoc dat o backend.
  */
 public record ProjectForm(
-        @NotBlank(message = "Ma du an khong duoc de trong")
-        @Size(max = 20, message = "Ma du an toi da 20 ky tu")
-        @Pattern(regexp = "^[A-Za-z0-9_-]*$", message = "Ma du an chi gom chu, so, '-' hoac '_'")
+        @NotBlank(message = "Mã dự án không được để trống")
+        @Size(max = 20, message = "Mã dự án tối đa 20 ký tự")
+        @Pattern(regexp = "^[A-Za-z0-9_-]*$", message = "Mã dự án chỉ gồm chữ, số, '-' hoặc '_'")
         String code,
 
-        @NotBlank(message = "Ten du an khong duoc de trong")
-        @Size(max = 200, message = "Ten du an toi da 200 ky tu")
+        @NotBlank(message = "Tên dự án không được để trống")
+        @Size(max = 200, message = "Tên dự án tối đa 200 ký tự")
         String name,
 
         String description,
@@ -29,7 +29,7 @@ public record ProjectForm(
         LocalDate endDate
 ) {
 
-    @AssertTrue(message = "Ngay ket thuc phai bang hoac sau ngay bat dau")
+    @AssertTrue(message = "Ngày kết thúc phải bằng hoặc sau ngày bắt đầu")
     public boolean isDateRangeValid() {
         return startDate == null || endDate == null || !endDate.isBefore(startDate);
     }

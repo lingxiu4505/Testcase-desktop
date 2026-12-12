@@ -84,8 +84,8 @@ public class TestCasesController {
     private Map<Long, String> moduleNames = Map.of();
     private Map<Long, RequirementDto> requirements = Map.of();
     private Map<Long, UserDto> members = Map.of();
-    private List<Choice<Long>> moduleChoices = List.of(new Choice<>(null, "(Khong gan module)"));
-    private List<Choice<Long>> requirementChoices = List.of(new Choice<>(null, "(Khong gan yeu cau)"));
+    private List<Choice<Long>> moduleChoices = List.of(new Choice<>(null, "(Không gắn module)"));
+    private List<Choice<Long>> requirementChoices = List.of(new Choice<>(null, "(Không gắn yêu cầu)"));
     private List<UserDto> memberList = List.of();
     private boolean updatingFilters;
 
@@ -122,11 +122,11 @@ public class TestCasesController {
         show(assignButton, MenuAccess.canManageProjects(role));
         onSelectionChanged();
 
-        priorityFilter.getItems().setAll(Choice.list("(Moi uu tien)", Arrays.asList(Priority.values()),
+        priorityFilter.getItems().setAll(Choice.list("(Mọi mức ưu tiên)", Arrays.asList(Priority.values()),
                 TestCaseTexts::priority));
-        statusFilter.getItems().setAll(Choice.list("(Moi trang thai)", Arrays.asList(TestStatus.values()),
+        statusFilter.getItems().setAll(Choice.list("(Mọi trạng thái)", Arrays.asList(TestStatus.values()),
                 TestCaseTexts::status));
-        moduleFilter.getItems().setAll(new Choice<>(null, "(Tat ca module)"));
+        moduleFilter.getItems().setAll(new Choice<>(null, "(Tất cả module)"));
         assigneeFilter.getItems().setAll(assigneeFilterChoices(List.of()));
         selectFirst(priorityFilter, statusFilter, moduleFilter, assigneeFilter);
         for (ComboBox<?> combo : List.of(moduleFilter, priorityFilter, statusFilter, assigneeFilter)) {
@@ -139,8 +139,8 @@ public class TestCasesController {
 
         ProjectDto project = Session.currentProject();
         if (project == null) {
-            titleLabel.setText("Test Case - hay chon du an o man hinh Du an");
-            statusLabel.setText("Chua chon du an");
+            titleLabel.setText("Test Case - hãy chọn dự án ở màn hình Dự án");
+            statusLabel.setText("Chưa chọn dự án");
             return;
         }
         titleLabel.setText("Test Case - " + project.name());
@@ -166,12 +166,12 @@ public class TestCasesController {
             return;
         }
         TestCaseApi.Filter filter = currentFilter();
-        statusLabel.setText("Dang tai...");
+        statusLabel.setText("Đang tải...");
         FxAsync.run(() -> TestCaseApi.list(projectId, filter), list -> {
             Set<Long> selected = selectedIds();
             table.getItems().setAll(list);
             reselect(selected);
-            statusLabel.setText(list.size() + " Test Case" + (filter.equals(TestCaseApi.Filter.none()) ? "" : " (dang loc)"));
+            statusLabel.setText(list.size() + " Test Case" + (filter.equals(TestCaseApi.Filter.none()) ? "" : " (đang lọc)"));
         });
     }
 
@@ -199,7 +199,7 @@ public class TestCasesController {
         TestCaseDialogs.edit(null, moduleChoices, requirementChoices, module == null ? null : module.value())
                 .ifPresent(dto -> FxAsync.run(() -> TestCaseApi.create(projectId, dto), saved -> {
                     refresh();
-                    statusLabel.setText("Da them Test Case " + saved.code());
+                    statusLabel.setText("Đã thêm Test Case " + saved.code());
                 }));
     }
 
@@ -213,7 +213,7 @@ public class TestCasesController {
         TestCaseDialogs.edit(selected, moduleChoices, requirementChoices, null)
                 .ifPresent(dto -> FxAsync.run(() -> TestCaseApi.update(projectId, selected.id(), dto), saved -> {
                     refresh();
-                    statusLabel.setText("Da cap nhat Test Case " + saved.code());
+                    statusLabel.setText("Đã cập nhật Test Case " + saved.code());
                 }));
     }
 
@@ -225,8 +225,8 @@ public class TestCasesController {
             return;
         }
         String what = selected.size() == 1 ? "Test Case " + TestCaseTexts.title(selected.get(0))
-                : selected.size() + " Test Case da chon";
-        if (!Alerts.confirm("Xoa " + what + "?\nKet qua thuc thi cua Test Case cung bi xoa; Bug lien quan duoc giu lai.")) {
+                : selected.size() + " Test Case đã chọn";
+        if (!Alerts.confirm("Xóa " + what + "?\nKết quả thực thi của Test Case cũng bị xóa; Bug liên quan được giữ lại.")) {
             return;
         }
         FxAsync.run(() -> {
@@ -234,7 +234,7 @@ public class TestCasesController {
             return selected.size();
         }, n -> {
             refresh();
-            statusLabel.setText("Da xoa " + n + " Test Case");
+            statusLabel.setText("Đã xóa " + n + " Test Case");
         });
     }
 
@@ -253,8 +253,8 @@ public class TestCasesController {
             List<Long> ids = selected.stream().map(TestCaseDto::id).toList();
             FxAsync.run(() -> TestCaseApi.assign(projectId, ids, choice.value()), saved -> {
                 refresh();
-                statusLabel.setText(choice.value() == null ? "Da bo phan cong " + saved.size() + " Test Case"
-                        : "Da phan cong " + saved.size() + " Test Case cho " + userName(choice.value()));
+                statusLabel.setText(choice.value() == null ? "Đã bỏ phân công " + saved.size() + " Test Case"
+                        : "Đã phân công " + saved.size() + " Test Case cho " + userName(choice.value()));
             });
         });
     }
@@ -283,16 +283,16 @@ public class TestCasesController {
             return;
         }
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Chon file Excel Test Case");
+        chooser.setTitle("Chọn file Excel Test Case");
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Excel (*.xlsx, *.xls)", "*.xlsx", "*.xls"));
         File file = chooser.showOpenDialog(table.getScene().getWindow());
         if (file == null) {
             return;
         }
-        statusLabel.setText("Dang import " + file.getName() + "...");
+        statusLabel.setText("Đang import " + file.getName() + "...");
         FxAsync.run(() -> TestCaseApi.importExcel(projectId, file.toPath()), saved -> {
             refresh();
-            Alerts.info("Da import " + saved.size() + " Test Case tu " + file.getName());
+            Alerts.info("Đã import " + saved.size() + " Test Case từ " + file.getName());
         });
     }
 
@@ -303,7 +303,7 @@ public class TestCasesController {
             return;
         }
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Luu file Excel Test Case");
+        chooser.setTitle("Lưu file Excel Test Case");
         chooser.setInitialFileName("testcases-" + Session.currentProject().code() + ".xlsx");
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Excel (*.xlsx)", "*.xlsx"));
         File file = chooser.showSaveDialog(table.getScene().getWindow());
@@ -316,11 +316,11 @@ public class TestCasesController {
             try {
                 Files.write(file.toPath(), bytes);
             } catch (IOException e) {
-                throw new ApiException(0, "FILE_WRITE_ERROR", "Khong ghi duoc tep " + file.getName()
-                        + " (tep dang mo trong Excel?)");
+                throw new ApiException(0, "FILE_WRITE_ERROR", "Không ghi được tệp " + file.getName()
+                        + " (tệp đang mở trong Excel?)");
             }
             return file;
-        }, saved -> Alerts.info("Da xuat Test Case ra " + saved.getAbsolutePath()));
+        }, saved -> Alerts.info("Đã xuất Test Case ra " + saved.getAbsolutePath()));
     }
 
     // ------------------------------------------------------------------ noi bo
@@ -331,14 +331,14 @@ public class TestCasesController {
         members = new HashMap<>();
         l.members().forEach(u -> members.put(u.id(), u));
         memberList = l.members();
-        moduleChoices = Choice.list("(Khong gan module)", moduleNames.keySet(), moduleNames::get);
-        requirementChoices = Choice.list("(Khong gan yeu cau)", l.requirements().stream().map(RequirementDto::id).toList(),
+        moduleChoices = Choice.list("(Không gắn module)", moduleNames.keySet(), moduleNames::get);
+        requirementChoices = Choice.list("(Không gắn yêu cầu)", l.requirements().stream().map(RequirementDto::id).toList(),
                 id -> requirements.get(id).code() + " - " + requirements.get(id).title());
 
         updatingFilters = true;
         try {
             Long module = value(moduleFilter);
-            List<Choice<Long>> moduleOptions = Choice.list("(Tat ca module)", moduleNames.keySet(), moduleNames::get);
+            List<Choice<Long>> moduleOptions = Choice.list("(Tất cả module)", moduleNames.keySet(), moduleNames::get);
             moduleFilter.getItems().setAll(moduleOptions);
             moduleFilter.setValue(Choice.find(moduleOptions, module));
             Long assignee = value(assigneeFilter);
@@ -355,7 +355,7 @@ public class TestCasesController {
     /** "(Moi nguoi)", "(Chua phan cong)", roi tung thanh vien. */
     static List<Choice<Long>> assigneeFilterChoices(List<UserDto> members) {
         List<Choice<Long>> choices = new java.util.ArrayList<>(
-                Choice.list("(Moi nguoi phu trach)", List.of(UNASSIGNED), id -> "(Chua phan cong)"));
+                Choice.list("(Mọi người phụ trách)", List.of(UNASSIGNED), id -> "(Chưa phân công)"));
         members.forEach(u -> choices.add(new Choice<>(u.id(), u.fullName())));
         return choices;
     }
@@ -380,7 +380,7 @@ public class TestCasesController {
         deleteButton.setDisable(count == 0);
         assignButton.setDisable(count == 0);
         if (one == null) {
-            detailArea.setText(count > 1 ? "Dang chon " + count + " Test Case" : "");
+            detailArea.setText(count > 1 ? "Đang chọn " + count + " Test Case" : "");
             return;
         }
         RequirementDto req = one.requirementId() == null ? null : requirements.get(one.requirementId());
@@ -441,7 +441,7 @@ public class TestCasesController {
     private Long requireProject() {
         Long id = projectId();
         if (id == null) {
-            Alerts.error("Hay chon du an truoc (man hinh Du an)");
+            Alerts.error("Hãy chọn dự án trước (màn hình Dự án)");
         }
         return id;
     }

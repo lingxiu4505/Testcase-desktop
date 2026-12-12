@@ -4,65 +4,65 @@
 <?import javafx.scene.layout.*?>
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.tcm.desktop.feature.bug.BugsController" styleClass="page">
-    <Label fx:id="titleLabel" text="Quan ly loi" styleClass="page-title"/>
+    <Label fx:id="titleLabel" text="Quản lý lỗi" styleClass="page-title"/>
     <HBox spacing="8" alignment="CENTER_LEFT">
-        <Label text="Trang thai"/>
+        <Label text="Trạng thái"/>
         <ComboBox fx:id="statusFilter" prefWidth="150"/>
-        <Label text="Severity"/>
+        <Label text="Mức độ"/>
         <ComboBox fx:id="severityFilter" prefWidth="130"/>
-        <CheckBox fx:id="mineOnly" text="Loi giao cho toi"/>
-        <TextField fx:id="searchField" promptText="Tim theo ma / tieu de" prefWidth="200"/>
+        <CheckBox fx:id="mineOnly" text="Lỗi giao cho tôi"/>
+        <TextField fx:id="searchField" promptText="Tìm theo mã / tiêu đề" prefWidth="200"/>
         <Region HBox.hgrow="ALWAYS"/>
-        <Button fx:id="createButton" text="Bao loi moi" styleClass="primary" onAction="#onCreate"/>
-        <Button fx:id="editButton" text="Sua" onAction="#onEdit"/>
-        <Button fx:id="assignButton" text="Phan cong Developer" onAction="#onAssign"/>
-        <Button text="Lam moi" onAction="#refresh"/>
+        <Button fx:id="createButton" text="Báo lỗi mới" styleClass="primary" onAction="#onCreate"/>
+        <Button fx:id="editButton" text="Sửa" onAction="#onEdit"/>
+        <Button fx:id="assignButton" text="Phân công Developer" onAction="#onAssign"/>
+        <Button text="Làm mới" onAction="#refresh"/>
     </HBox>
     <SplitPane orientation="VERTICAL" dividerPositions="0.55" VBox.vgrow="ALWAYS">
         <TableView fx:id="table">
             <columns>
-                <TableColumn fx:id="codeCol" text="Ma" prefWidth="90"/>
-                <TableColumn fx:id="titleCol" text="Tieu de" prefWidth="330"/>
-                <TableColumn fx:id="severityCol" text="Severity" prefWidth="85"/>
-                <TableColumn fx:id="priorityCol" text="Priority" prefWidth="80"/>
-                <TableColumn fx:id="statusCol" text="Trang thai" prefWidth="110"/>
-                <TableColumn fx:id="assigneeCol" text="Nguoi xu ly" prefWidth="150"/>
+                <TableColumn fx:id="codeCol" text="Mã" prefWidth="90"/>
+                <TableColumn fx:id="titleCol" text="Tiêu đề" prefWidth="330"/>
+                <TableColumn fx:id="severityCol" text="Mức độ" prefWidth="85"/>
+                <TableColumn fx:id="priorityCol" text="Ưu tiên" prefWidth="80"/>
+                <TableColumn fx:id="statusCol" text="Trạng thái" prefWidth="110"/>
+                <TableColumn fx:id="assigneeCol" text="Người xử lý" prefWidth="150"/>
                 <TableColumn fx:id="testCaseCol" text="Test Case" prefWidth="100"/>
-                <TableColumn fx:id="reporterCol" text="Nguoi bao loi" prefWidth="150"/>
+                <TableColumn fx:id="reporterCol" text="Người báo lỗi" prefWidth="150"/>
             </columns>
             <placeholder>
-                <Label text="Chua co loi nao. Bam &quot;Bao loi moi&quot; de tao Bug Report."/>
+                <Label text="Chưa có lỗi nào. Bấm &quot;Báo lỗi mới&quot; để tạo Bug Report."/>
             </placeholder>
         </TableView>
         <VBox spacing="6">
             <HBox spacing="8" alignment="CENTER_LEFT">
-                <Label fx:id="selectedLabel" text="Chon mot loi de xem chi tiet" style="-fx-font-weight: bold;"/>
+                <Label fx:id="selectedLabel" text="Chọn một lỗi để xem chi tiết" style="-fx-font-weight: bold;"/>
                 <Region HBox.hgrow="ALWAYS"/>
                 <HBox fx:id="transitionButtons" spacing="6" alignment="CENTER_RIGHT"/>
             </HBox>
             <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
-                <Tab text="Chi tiet">
+                <Tab text="Chi tiết">
                     <TextArea fx:id="detailArea" editable="false" wrapText="true"/>
                 </Tab>
-                <Tab text="Lich su trang thai">
+                <Tab text="Lịch sử trạng thái">
                     <TableView fx:id="historyTable">
                         <columns>
-                            <TableColumn fx:id="histTimeCol" text="Thoi gian" prefWidth="140"/>
-                            <TableColumn fx:id="histFromCol" text="Tu" prefWidth="110"/>
+                            <TableColumn fx:id="histTimeCol" text="Thời gian" prefWidth="140"/>
+                            <TableColumn fx:id="histFromCol" text="Từ" prefWidth="110"/>
                             <TableColumn fx:id="histToCol" text="Sang" prefWidth="110"/>
-                            <TableColumn fx:id="histByCol" text="Nguoi thuc hien" prefWidth="160"/>
-                            <TableColumn fx:id="histCommentCol" text="Ghi chu" prefWidth="380"/>
+                            <TableColumn fx:id="histByCol" text="Người thực hiện" prefWidth="160"/>
+                            <TableColumn fx:id="histCommentCol" text="Ghi chú" prefWidth="380"/>
                         </columns>
                         <placeholder>
-                            <Label text="Chua co lich su"/>
+                            <Label text="Chưa có lịch sử"/>
                         </placeholder>
                     </TableView>
                 </Tab>
-                <Tab text="Anh minh chung">
+                <Tab text="Ảnh minh chứng">
                     <HBox spacing="8">
                         <VBox spacing="6" prefWidth="200">
                             <ListView fx:id="attachmentList" VBox.vgrow="ALWAYS"/>
-                            <Button fx:id="attachButton" text="Them anh..." maxWidth="Infinity" onAction="#onAttach"/>
+                            <Button fx:id="attachButton" text="Thêm ảnh..." maxWidth="Infinity" onAction="#onAttach"/>
                         </VBox>
                         <ScrollPane fitToWidth="true" HBox.hgrow="ALWAYS">
                             <ImageView fx:id="preview" preserveRatio="true" fitWidth="640"/>

@@ -22,21 +22,21 @@ public final class RegisterValidator {
         List<String> errors = new ArrayList<>();
         String u = trim(username);
         if (u.isEmpty()) {
-            errors.add("Ten dang nhap khong duoc de trong");
+            errors.add("Tên đăng nhập không được để trống");
         } else if (!USERNAME.matcher(u).matches()) {
-            errors.add("Ten dang nhap dai 3-50 ky tu, chi gom chu, so, '.', '_' hoac '-'");
+            errors.add("Tên đăng nhập dài 3-50 ký tự, chỉ gồm chữ, số, '.', '_' hoặc '-'");
         }
         String e = trim(email);
         if (e.isEmpty()) {
-            errors.add("Email khong duoc de trong");
+            errors.add("Email không được để trống");
         } else if (e.length() > 120 || !EMAIL.matcher(e).matches()) {
-            errors.add("Email khong hop le");
+            errors.add("Email không hợp lệ");
         }
         String name = trim(fullName);
         if (name.isEmpty()) {
-            errors.add("Ho ten khong duoc de trong");
+            errors.add("Họ tên không được để trống");
         } else if (name.length() > 120) {
-            errors.add("Ho ten toi da 120 ky tu");
+            errors.add("Họ tên tối đa 120 ký tự");
         }
         errors.addAll(validateNewPassword(password, confirmPassword));
         return errors;
@@ -47,10 +47,10 @@ public final class RegisterValidator {
         List<String> errors = new ArrayList<>();
         String p = password == null ? "" : password;
         if (p.length() < 6 || p.length() > 72) {
-            errors.add("Mat khau dai 6-72 ky tu");
+            errors.add("Mật khẩu dài 6-72 ký tự");
         }
         if (!p.equals(confirmPassword == null ? "" : confirmPassword)) {
-            errors.add("Mat khau nhap lai khong khop");
+            errors.add("Mật khẩu nhập lại không khớp");
         }
         return errors;
     }

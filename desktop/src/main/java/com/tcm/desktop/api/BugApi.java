@@ -78,7 +78,7 @@ public final class BugApi {
             body = multipartBody(boundary, file.getFileName().toString(), imageContentType(file.getFileName().toString()),
                     Files.readAllBytes(file));
         } catch (IOException e) {
-            throw new ApiException(0, "FILE_READ_ERROR", "Khong doc duoc tep: " + file.getFileName());
+            throw new ApiException(0, "FILE_READ_ERROR", "Không đọc được tệp: " + file.getFileName());
         }
         HttpRequest req = authorized(HttpRequest.newBuilder(
                         URI.create(AppConfig.backendUrl() + base(projectId) + "/" + bugId + "/attachments"))
@@ -91,7 +91,7 @@ public final class BugApi {
         try {
             return ApiClient.JSON.readValue(res.body(), BugDto.class);
         } catch (IOException e) {
-            throw new ApiException(res.statusCode(), "BAD_RESPONSE", "Phan hoi tu may chu khong hop le");
+            throw new ApiException(res.statusCode(), "BAD_RESPONSE", "Phản hồi từ máy chủ không hợp lệ");
         }
     }
 
@@ -182,11 +182,11 @@ public final class BugApi {
             }
         }
         return switch (status) {
-            case 401 -> new ApiException(401, "UNAUTHORIZED", "Phien dang nhap da het han, vui long dang nhap lai");
-            case 403 -> new ApiException(403, "FORBIDDEN", "Ban khong co quyen thuc hien thao tac nay");
-            case 404 -> new ApiException(404, "NOT_FOUND", "Khong tim thay du lieu");
-            case 413 -> new ApiException(413, "FILE_TOO_LARGE", "Tep qua lon (toi da 20MB)");
-            default -> new ApiException(status, "BAD_RESPONSE", "Phan hoi tu may chu khong hop le");
+            case 401 -> new ApiException(401, "UNAUTHORIZED", "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại");
+            case 403 -> new ApiException(403, "FORBIDDEN", "Bạn không có quyền thực hiện thao tác này");
+            case 404 -> new ApiException(404, "NOT_FOUND", "Không tìm thấy dữ liệu");
+            case 413 -> new ApiException(413, "FILE_TOO_LARGE", "Tệp quá lớn (tối đa 20MB)");
+            default -> new ApiException(status, "BAD_RESPONSE", "Phản hồi từ máy chủ không hợp lệ");
         };
     }
 

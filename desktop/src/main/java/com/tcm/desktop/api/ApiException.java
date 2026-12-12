@@ -24,7 +24,7 @@ public class ApiException extends RuntimeException {
     }
 
     public static ApiException network() {
-        return new ApiException(0, "NETWORK_ERROR", "Khong ket noi duoc may chu. Kiem tra mang hoac backend.");
+        return new ApiException(0, "NETWORK_ERROR", "Không kết nối được máy chủ. Kiểm tra mạng hoặc backend.");
     }
 
     public int status() {

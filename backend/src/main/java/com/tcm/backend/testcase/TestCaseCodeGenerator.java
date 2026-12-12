@@ -26,7 +26,7 @@ public class TestCaseCodeGenerator {
         TestCaseSequence seq = sequenceRepository.findForUpdate(projectId).orElseGet(() -> {
             sequenceRepository.insertIfAbsent(projectId, testCaseRepository.countByProjectId(projectId) + 1);
             return sequenceRepository.findForUpdate(projectId)
-                    .orElseThrow(() -> new IllegalStateException("Khong tao duoc bo dem ma Test Case"));
+                    .orElseThrow(() -> new IllegalStateException("Không tạo được bộ đếm mã Test Case"));
         });
         String code;
         do {

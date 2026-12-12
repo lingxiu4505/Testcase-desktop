@@ -105,7 +105,7 @@ public class TestCaseExcelService {
             wb.write(out);
             return out.toByteArray();
         } catch (IOException e) {
-            throw new IllegalStateException("Khong tao duoc file Excel", e);
+            throw new IllegalStateException("Không tạo được file Excel", e);
         }
     }
 
@@ -119,7 +119,7 @@ public class TestCaseExcelService {
             return parse(wb.getSheetAt(0));
         } catch (IOException | RuntimeException e) {
             throw BusinessException.badRequest("IMPORT_FAILED",
-                    "File Excel khong hop le (chi ho tro .xlsx/.xls co dong tieu de)");
+                    "File Excel không hợp lệ (chỉ hỗ trợ .xlsx/.xls có dòng tiêu đề)");
         }
     }
 
@@ -130,7 +130,7 @@ public class TestCaseExcelService {
         Map<String, Integer> columns = header == null ? Map.of() : columns(header, fmt);
         List<String> missing = REQUIRED_HEADERS.stream().filter(h -> !columns.containsKey(normalize(h))).toList();
         if (!missing.isEmpty()) {
-            errors.add("Thieu cot bat buoc o dong tieu de: " + String.join(", ", missing));
+            errors.add("Thiếu cột bắt buộc ở dòng tiêu đề: " + String.join(", ", missing));
             return new ParseResult(List.of(), errors);
         }
 
@@ -151,7 +151,7 @@ public class TestCaseExcelService {
                 continue;   // dong trong
             }
             if (rows.size() + errors.size() >= MAX_ROWS) {
-                errors.add("File vuot qua " + MAX_ROWS + " Test Case - hay chia nho file");
+                errors.add("File vượt quá " + MAX_ROWS + " Test Case - hãy chia nhỏ file");
                 break;
             }
             int rowNumber = i + 1;
@@ -159,20 +159,20 @@ public class TestCaseExcelService {
             String code = v.get(COL_ID);
             String name = v.get(COL_NAME);
             if (name.isEmpty()) {
-                problems.add("thieu " + COL_NAME);
+                problems.add("thiếu " + COL_NAME);
             } else if (name.length() > MAX_NAME_LENGTH) {
-                problems.add(COL_NAME + " toi da " + MAX_NAME_LENGTH + " ky tu");
+                problems.add(COL_NAME + " tối đa " + MAX_NAME_LENGTH + " ký tự");
             }
             if (v.get(COL_STEPS).isEmpty()) {
-                problems.add("thieu " + COL_STEPS);
+                problems.add("thiếu " + COL_STEPS);
             }
             if (v.get(COL_EXPECTED).isEmpty()) {
-                problems.add("thieu " + COL_EXPECTED);
+                problems.add("thiếu " + COL_EXPECTED);
             }
             if (code.length() > MAX_CODE_LENGTH) {
-                problems.add(COL_ID + " toi da " + MAX_CODE_LENGTH + " ky tu");
+                problems.add(COL_ID + " tối đa " + MAX_CODE_LENGTH + " ký tự");
             } else if (!code.isEmpty() && !codesInFile.add(code.toUpperCase(Locale.ROOT))) {
-                problems.add(COL_ID + " '" + code + "' bi trung trong file");
+                problems.add(COL_ID + " '" + code + "' bị trùng trong file");
             }
             Priority priority = Priority.MEDIUM;
             String rawPriority = v.get(COL_PRIORITY);
@@ -180,12 +180,12 @@ public class TestCaseExcelService {
                 try {
                     priority = Priority.valueOf(rawPriority.toUpperCase(Locale.ROOT));
                 } catch (IllegalArgumentException e) {
-                    problems.add(COL_PRIORITY + " '" + rawPriority + "' khong hop le ("
+                    problems.add(COL_PRIORITY + " '" + rawPriority + "' không hợp lệ ("
                             + Arrays.stream(Priority.values()).map(Enum::name).collect(Collectors.joining(", ")) + ")");
                 }
             }
             if (!problems.isEmpty()) {
-                errors.add("Dong " + rowNumber + ": " + String.join("; ", problems));
+                errors.add("Dòng " + rowNumber + ": " + String.join("; ", problems));
                 continue;
             }
             rows.add(new ImportRow(rowNumber, blankToNull(code), name, blankToNull(v.get(COL_REQUIREMENT)),
@@ -193,7 +193,7 @@ public class TestCaseExcelService {
                     v.get(COL_EXPECTED), priority));
         }
         if (rows.isEmpty() && errors.isEmpty()) {
-            errors.add("File khong co Test Case nao");
+            errors.add("File không có Test Case nào");
         }
         return new ParseResult(rows, errors);
     }

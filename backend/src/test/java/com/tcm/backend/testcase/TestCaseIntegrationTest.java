@@ -44,7 +44,7 @@ class TestCaseIntegrationTest extends TestCaseTestSupport {
     void themSuaXoa_vaGanModuleYeuCau() throws Exception {
         TestUser pm = newUser(Role.PROJECT_MANAGER);
         long projectId = createProject(pm);
-        long moduleId = createModule(pm, projectId, "Dang nhap", null);
+        long moduleId = createModule(pm, projectId, "Đăng nhập", null);
         long reqId = createRequirement(pm, projectId, "REQ-01");
 
         String body = mvc.perform(as(pm, withJson(post(testCases(projectId)), testCaseJson("Dang nhap dung",
@@ -56,7 +56,7 @@ class TestCaseIntegrationTest extends TestCaseTestSupport {
                 .andExpect(jsonPath("$.priority").value("HIGH"))
                 .andExpect(jsonPath("$.status").value("NOT_RUN"))
                 .andExpect(jsonPath("$.origin").value("MANUAL"))
-                .andReturn().getResponse().getContentAsString();
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         long id = readJson(body).get("id").asLong();
 
         mvc.perform(as(pm, withJson(put(testCases(projectId) + "/" + id), testCaseJson("Dang nhap - sua",
@@ -105,7 +105,7 @@ class TestCaseIntegrationTest extends TestCaseTestSupport {
                 jobs.add(() -> {
                     String body = mvc.perform(as(pm, withJson(post(testCases(projectId)), testCaseJson(name, Map.of()))))
                             .andExpect(status().isCreated())
-                            .andReturn().getResponse().getContentAsString();
+                            .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
                     return readJson(body).get("code").asText();
                 });
             }
@@ -125,7 +125,7 @@ class TestCaseIntegrationTest extends TestCaseTestSupport {
         long projectId = createProject(pm);
         mvc.perform(as(pm, withJson(post(testCases(projectId)), testCaseJson(" ", Map.of()))))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value(containsString("Ten Test Case")));
+                .andExpect(jsonPath("$.message").value(containsString("Tên Test Case")));
         mvc.perform(as(pm, withJson(post(testCases(projectId)), testCaseJson("X", Map.of("steps", "")))))
                 .andExpect(status().isBadRequest());
         // module cua du an khac
@@ -143,14 +143,14 @@ class TestCaseIntegrationTest extends TestCaseTestSupport {
         TestUser tester = newUser(Role.TESTER);
         long projectId = createProject(pm);
         addMember(pm, projectId, tester);
-        long parent = createModule(pm, projectId, "Tai khoan", null);
-        long child = createModule(pm, projectId, "Dang nhap", parent);
+        long parent = createModule(pm, projectId, "Tài khoản", null);
+        long child = createModule(pm, projectId, "Đăng nhập", parent);
         long other = createModule(pm, projectId, "Bao cao", null);
         long req = createRequirement(pm, projectId, "REQ-X");
 
         long a = createTestCase(pm, projectId, "Dang nhap 50% thanh cong", Map.of("moduleId", child, "priority", "HIGH",
                 "requirementId", req));
-        long b = createTestCase(pm, projectId, "Doi mat khau", Map.of("moduleId", parent));
+        long b = createTestCase(pm, projectId, "Đổi mật khẩu", Map.of("moduleId", parent));
         createTestCase(pm, projectId, "Xuat bao cao", Map.of("moduleId", other, "priority", "HIGH"));
         assign(pm, projectId, List.of(a, b), tester.id()).andExpect(status().isOk());
 
@@ -278,7 +278,7 @@ class TestCaseIntegrationTest extends TestCaseTestSupport {
 
         byte[] file = workbook(
                 new String[]{"Test Case ID", "Test Case Name", "Requirement ID", "Test Steps", "Expected Result"},
-                new String[]{"", "Hop le", "", "Buoc", "OK"},
+                new String[]{"", "Hợp lệ", "", "Buoc", "OK"},
                 new String[]{"", "Sai yeu cau", "REQ-KHONG-CO", "Buoc", "OK"},
                 new String[]{"TC-0001", "Trung ma", "", "Buoc", "OK"},
                 new String[]{"", "Thieu buoc", "", "", "OK"});
@@ -287,11 +287,11 @@ class TestCaseIntegrationTest extends TestCaseTestSupport {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("IMPORT_INVALID_ROWS"))
                 .andExpect(jsonPath("$.details", hasSize(3)))
-                .andReturn().getResponse().getContentAsString();
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         JsonNode details = readJson(body).get("details");
-        assertThat(details.get(0).asText()).startsWith("Dong 3:").contains("REQ-KHONG-CO");
-        assertThat(details.get(1).asText()).startsWith("Dong 4:").contains("TC-0001");
-        assertThat(details.get(2).asText()).startsWith("Dong 5:").contains("Test Steps");
+        assertThat(details.get(0).asText()).startsWith("Dòng 3:").contains("REQ-KHONG-CO");
+        assertThat(details.get(1).asText()).startsWith("Dòng 4:").contains("TC-0001");
+        assertThat(details.get(2).asText()).startsWith("Dòng 5:").contains("Test Steps");
 
         mvc.perform(as(pm, get(testCases(projectId)))).andExpect(jsonPath("$", hasSize(1)));
     }

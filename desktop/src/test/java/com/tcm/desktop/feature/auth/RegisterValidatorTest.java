@@ -17,10 +17,10 @@ class RegisterValidatorTest {
     @Test
     void deTrong_baoLoiTungTruong() {
         List<String> errors = RegisterValidator.validate(" ", null, "", "", "");
-        assertTrue(errors.contains("Ten dang nhap khong duoc de trong"));
-        assertTrue(errors.contains("Email khong duoc de trong"));
-        assertTrue(errors.contains("Ho ten khong duoc de trong"));
-        assertTrue(errors.contains("Mat khau dai 6-72 ky tu"));
+        assertTrue(errors.contains("Tên đăng nhập không được để trống"));
+        assertTrue(errors.contains("Email không được để trống"));
+        assertTrue(errors.contains("Họ tên không được để trống"));
+        assertTrue(errors.contains("Mật khẩu dài 6-72 ký tự"));
     }
 
     @Test
@@ -31,7 +31,7 @@ class RegisterValidatorTest {
 
     @Test
     void emailKhongHopLe() {
-        assertEquals(List.of("Email khong hop le"),
+        assertEquals(List.of("Email không hợp lệ"),
                 RegisterValidator.validate("user1", "khong-phai-email", "A", "secret1", "secret1"));
     }
 
@@ -41,7 +41,7 @@ class RegisterValidatorTest {
         assertEquals(1, RegisterValidator.validateNewPassword("12345", "12345").size());          // duoi bien
         assertTrue(RegisterValidator.validateNewPassword("x".repeat(72), "x".repeat(72)).isEmpty()); // bien tren
         assertEquals(1, RegisterValidator.validateNewPassword("x".repeat(73), "x".repeat(73)).size());
-        assertEquals(List.of("Mat khau nhap lai khong khop"),
+        assertEquals(List.of("Mật khẩu nhập lại không khớp"),
                 RegisterValidator.validateNewPassword("secret1", "secret2"));
     }
 }

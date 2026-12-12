@@ -56,7 +56,7 @@ public class ProjectService {
     @Transactional
     public ProjectDto create(ProjectDto dto) {
         if (projectRepository.existsByCode(dto.code())) {
-            throw BusinessException.badRequest("PROJECT_CODE_TAKEN", "Ma du an '" + dto.code() + "' da ton tai");
+            throw BusinessException.badRequest("PROJECT_CODE_TAKEN", "Mã dự án '" + dto.code() + "' đã tồn tại");
         }
         User owner = loadUser(CurrentUser.get().getId());
         Project p = new Project();
@@ -70,7 +70,7 @@ public class ProjectService {
     public ProjectDto update(Long id, ProjectDto dto) {
         Project p = projectAccess.checkManage(id);
         if (projectRepository.existsByCodeAndIdNot(dto.code(), id)) {
-            throw BusinessException.badRequest("PROJECT_CODE_TAKEN", "Ma du an '" + dto.code() + "' da ton tai");
+            throw BusinessException.badRequest("PROJECT_CODE_TAKEN", "Mã dự án '" + dto.code() + "' đã tồn tại");
         }
         apply(p, dto);
         return ProjectMapper.toDto(p);
@@ -100,7 +100,7 @@ public class ProjectService {
         Project project = projectAccess.checkManage(projectId);
         User user = loadUser(userId);
         if (!user.isActive()) {
-            throw BusinessException.badRequest("USER_DISABLED", "Tai khoan '" + user.getUsername() + "' dang bi khoa");
+            throw BusinessException.badRequest("USER_DISABLED", "Tài khoản '" + user.getUsername() + "' đang bị khóa");
         }
         project.getMembers().add(user);
     }
@@ -109,7 +109,7 @@ public class ProjectService {
     public void removeMember(Long projectId, Long userId) {
         Project project = projectAccess.checkManage(projectId);
         if (project.getOwner().getId().equals(userId)) {
-            throw BusinessException.badRequest("OWNER_REQUIRED", "Khong the xoa chu du an khoi danh sach thanh vien");
+            throw BusinessException.badRequest("OWNER_REQUIRED", "Không thể xóa chủ dự án khỏi danh sách thành viên");
         }
         project.getMembers().removeIf(u -> u.getId().equals(userId));
     }
@@ -144,16 +144,16 @@ public class ProjectService {
         projectAccess.checkManage(projectId);
         ProductModule m = loadModule(projectId, moduleId);
         if (moduleRepository.existsByParentId(moduleId)) {
-            throw inUse("Module con con ton tai - hay xoa hoac chuyen module con truoc");
+            throw inUse("Module con còn tồn tại - hãy xóa hoặc chuyển module con trước");
         }
         if (assignmentRepository.existsByModuleId(moduleId)) {
-            throw inUse("Module dang duoc dung trong phan cong nhiem vu");
+            throw inUse("Module đang được dùng trong phân công nhiệm vụ");
         }
         try {
             moduleRepository.delete(m);
             moduleRepository.flush();   // bat loi khoa ngoai ngay (yeu cau / test case dang tro toi module)
         } catch (DataIntegrityViolationException e) {
-            throw inUse("Module dang duoc dung boi yeu cau hoac Test Case");
+            throw inUse("Module đang được dùng bởi yêu cầu hoặc Test Case");
         }
     }
 
@@ -221,7 +221,7 @@ public class ProjectService {
     }
 
     private void applyModule(ProductModule m, ModuleDto dto) {
-        String name = requireText(dto.name(), 150, "MODULE_NAME_REQUIRED", "Ten module");
+        String name = requireText(dto.name(), 150, "MODULE_NAME_REQUIRED", "Tên module");
         ProductModule parent = null;
         if (dto.parentId() != null) {
             parent = loadModule(m.getProject().getId(), dto.parentId());
@@ -229,7 +229,7 @@ public class ProjectService {
             for (ProductModule p = parent; p != null; p = p.getParent()) {
                 if (m.getId() != null && p.getId().equals(m.getId())) {
                     throw BusinessException.badRequest("MODULE_CYCLE",
-                            "Khong the chon chinh module hoac module con lam module cha");
+                            "Không thể chọn chính module hoặc module con làm module cha");
                 }
             }
         }
@@ -239,14 +239,14 @@ public class ProjectService {
     }
 
     private void applyAssignment(TestAssignment a, Long projectId, TestAssignmentDto dto) {
-        a.setTitle(requireText(dto.title(), 200, "ASSIGNMENT_TITLE_REQUIRED", "Tieu de nhiem vu"));
+        a.setTitle(requireText(dto.title(), 200, "ASSIGNMENT_TITLE_REQUIRED", "Tiêu đề nhiệm vụ"));
         a.setDescription(dto.description());
         a.setDueDate(dto.dueDate());
         if (dto.assigneeId() == null) {
-            throw BusinessException.badRequest("ASSIGNEE_REQUIRED", "Chua chon nguoi duoc phan cong");
+            throw BusinessException.badRequest("ASSIGNEE_REQUIRED", "Chưa chọn người được phân công");
         }
         if (!projectRepository.isOwnerOrMember(projectId, dto.assigneeId())) {
-            throw BusinessException.badRequest("ASSIGNEE_NOT_MEMBER", "Nguoi duoc phan cong phai la thanh vien du an");
+            throw BusinessException.badRequest("ASSIGNEE_NOT_MEMBER", "Người được phân công phải là thành viên dự án");
         }
         a.setAssignee(loadUser(dto.assigneeId()));
         a.setModule(dto.moduleId() == null ? null : loadModule(projectId, dto.moduleId()));
@@ -273,11 +273,11 @@ public class ProjectService {
 
     private static String requireText(String value, int maxLength, String code, String field) {
         if (value == null || value.isBlank()) {
-            throw BusinessException.badRequest(code, field + " khong duoc de trong");
+            throw BusinessException.badRequest(code, field + " không được để trống");
         }
         String trimmed = value.trim();
         if (trimmed.length() > maxLength) {
-            throw BusinessException.badRequest(code, field + " toi da " + maxLength + " ky tu");
+            throw BusinessException.badRequest(code, field + " tối đa " + maxLength + " ký tự");
         }
         return trimmed;
     }

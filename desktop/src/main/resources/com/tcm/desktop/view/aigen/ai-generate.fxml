@@ -3,44 +3,44 @@
 <?import javafx.scene.layout.*?>
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.tcm.desktop.feature.aigen.AiGenerateController" styleClass="page">
-    <Label text="Sinh Test Case bang AI" styleClass="page-title"/>
+    <Label text="Sinh Test Case bằng AI" styleClass="page-title"/>
     <HBox spacing="8" alignment="CENTER_LEFT">
-        <Label text="Yeu cau"/>
-        <ComboBox fx:id="requirementCombo" prefWidth="460" promptText="Chon yeu cau cua du an"/>
-        <Button text="Tai lai" onAction="#loadRequirements"/>
+        <Label text="Yêu cầu"/>
+        <ComboBox fx:id="requirementCombo" prefWidth="460" promptText="Chọn yêu cầu của dự án"/>
+        <Button text="Tải lại" onAction="#loadRequirements"/>
     </HBox>
     <TextArea fx:id="requirementPreview" editable="false" wrapText="true" prefRowCount="3"
-              promptText="Noi dung yeu cau se hien o day"/>
+              promptText="Nội dung yêu cầu sẽ hiện ở đây"/>
     <HBox spacing="12" alignment="CENTER_LEFT">
-        <Label text="Ky thuat"/>
+        <Label text="Kỹ thuật"/>
         <CheckBox fx:id="epCheck"  text="EP" selected="true"/>
         <CheckBox fx:id="bvaCheck" text="BVA" selected="true"/>
-        <CheckBox fx:id="dtCheck"  text="Decision Table"/>
-        <CheckBox fx:id="stCheck"  text="State Transition"/>
+        <CheckBox fx:id="dtCheck"  text="Bảng quyết định"/>
+        <CheckBox fx:id="stCheck"  text="Chuyển đổi trạng thái"/>
         <Separator orientation="VERTICAL"/>
-        <CheckBox fx:id="invalidCheck" text="Gom TH khong hop le" selected="true"/>
-        <Label text="So TC toi da"/>
+        <CheckBox fx:id="invalidCheck" text="Gồm TH không hợp lệ" selected="true"/>
+        <Label text="Số TC tối đa"/>
         <Spinner fx:id="maxCasesSpinner" prefWidth="80" editable="true"/>
     </HBox>
-    <TextArea fx:id="feedbackArea" promptText="Gop y cho AI khi sinh lai (tuy chon)" prefRowCount="2"/>
+    <TextArea fx:id="feedbackArea" promptText="Góp ý cho AI khi sinh lại (tùy chọn)" prefRowCount="2"/>
     <HBox spacing="8" alignment="CENTER_LEFT">
-        <Button fx:id="generateButton" text="Sinh / Sinh lai" styleClass="primary" onAction="#onGenerate"/>
-        <Button fx:id="editButton" text="Sua ban nhap..." onAction="#onEditDraft"/>
-        <Button fx:id="rejectButton" text="Tu choi" onAction="#onRejectSelected"/>
-        <Button fx:id="approveButton" text="Duyet &amp; luu cac dong da chon" onAction="#onApproveSelected"/>
+        <Button fx:id="generateButton" text="Sinh / Sinh lại" styleClass="primary" onAction="#onGenerate"/>
+        <Button fx:id="editButton" text="Sửa bản nháp..." onAction="#onEditDraft"/>
+        <Button fx:id="rejectButton" text="Từ chối" onAction="#onRejectSelected"/>
+        <Button fx:id="approveButton" text="Duyệt &amp; lưu các dòng đã chọn" onAction="#onApproveSelected"/>
         <ProgressIndicator fx:id="busyIndicator" visible="false" managed="false" prefWidth="22" prefHeight="22"/>
         <Label fx:id="statusLabel"/>
     </HBox>
     <TableView fx:id="draftTable" VBox.vgrow="ALWAYS">
         <columns>
-            <TableColumn fx:id="nameCol" text="Ten Test Case" prefWidth="300"/>
-            <TableColumn fx:id="techniqueCol" text="Ky thuat" prefWidth="170"/>
-            <TableColumn fx:id="typeCol" text="Loai" prefWidth="80"/>
-            <TableColumn fx:id="priorityCol" text="Uu tien" prefWidth="80"/>
-            <TableColumn fx:id="expectedCol" text="Ket qua mong doi" prefWidth="340"/>
+            <TableColumn fx:id="nameCol" text="Tên Test Case" prefWidth="300"/>
+            <TableColumn fx:id="techniqueCol" text="Kỹ thuật" prefWidth="170"/>
+            <TableColumn fx:id="typeCol" text="Loại" prefWidth="80"/>
+            <TableColumn fx:id="priorityCol" text="Ưu tiên" prefWidth="80"/>
+            <TableColumn fx:id="expectedCol" text="Kết quả mong đợi" prefWidth="340"/>
         </columns>
         <placeholder>
-            <Label text="Chua co ban nhap. Chon yeu cau, ky thuat roi bam &quot;Sinh / Sinh lai&quot;."/>
+            <Label text="Chưa có bản nháp. Chọn yêu cầu, kỹ thuật rồi bấm &quot;Sinh / Sinh lại&quot;."/>
         </placeholder>
     </TableView>
 </VBox>

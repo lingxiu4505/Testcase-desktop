@@ -1,22 +1,23 @@
-Ban la chuyen gia kiem thu phan mem (manual testing).
-Hay thiet ke Test Case cho yeu cau duoi day.
+Bạn là chuyên gia kiểm thử phần mềm (manual testing).
+Hãy thiết kế Test Case cho yêu cầu dưới đây.
 
-Ky thuat thiet ke bat buoc ap dung: {{techniques}}
+Kỹ thuật thiết kế bắt buộc áp dụng: {{techniques}}
 {{validity_instruction}}
-So Test Case toi da: {{max_cases}}
+Số Test Case tối đa: {{max_cases}}
 {{extra_instruction}}
 
-=== YEU CAU {{requirement_code}}: {{requirement_title}} ===
+=== YÊU CẦU {{requirement_code}}: {{requirement_title}} ===
 {{requirement_content}}
-=== HET YEU CAU ===
+=== HẾT YÊU CẦU ===
 
-Chi tra ve DUY NHAT mot mang JSON (khong markdown, khong giai thich), moi phan tu co dang:
+Viết nội dung (name, precondition, steps, testData, expectedResult) bằng tiếng Việt có dấu.
+Chỉ trả về DUY NHẤT một mảng JSON (không markdown, không giải thích), mỗi phần tử có dạng:
 {
   "name": "string",
   "technique": "EQUIVALENCE_PARTITIONING | BOUNDARY_VALUE_ANALYSIS | DECISION_TABLE | STATE_TRANSITION",
   "type": "VALID | INVALID",
   "precondition": "string",
-  "steps": ["buoc 1", "buoc 2"],
+  "steps": ["bước 1", "bước 2"],
   "testData": "string",
   "expectedResult": "string",
   "priority": "LOW | MEDIUM | HIGH | CRITICAL"

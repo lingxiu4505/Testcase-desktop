@@ -146,8 +146,8 @@ public class ProjectsController {
     @FXML
     private void deleteProject() {
         ProjectDto current = selectedProject();
-        if (current == null || !Alerts.confirm("Xoa du an '" + current.name() + "'?\n"
-                + "Toan bo module, yeu cau, Test Case, Test Run, Bug cua du an se bi xoa theo.")) {
+        if (current == null || !Alerts.confirm("Xóa dự án '" + current.name() + "'?\n"
+                + "Toàn bộ module, yêu cầu, Test Case, Test Run, Bug của dự án sẽ bị xóa theo.")) {
             return;
         }
         FxAsync.run(() -> {
@@ -232,7 +232,7 @@ public class ProjectsController {
         ProjectDto project = selectedProject();
         UserDto user = memberTable.getSelectionModel().getSelectedItem();
         if (project == null || user == null
-                || !Alerts.confirm("Xoa '" + user.fullName() + "' khoi du an '" + project.name() + "'?")) {
+                || !Alerts.confirm("Xóa '" + user.fullName() + "' khỏi dự án '" + project.name() + "'?")) {
             return;
         }
         FxAsync.run(() -> {
@@ -321,7 +321,7 @@ public class ProjectsController {
     private void deleteModule() {
         ProjectDto project = selectedProject();
         ModuleDto current = selectedModule();
-        if (project == null || current == null || !Alerts.confirm("Xoa module '" + current.name() + "'?")) {
+        if (project == null || current == null || !Alerts.confirm("Xóa module '" + current.name() + "'?")) {
             return;
         }
         FxAsync.run(() -> {
@@ -376,8 +376,8 @@ public class ProjectsController {
         long done = all.stream().filter(a -> a.status() == AssignmentStatus.DONE).count();
         long overdue = all.stream().filter(a -> a.status() != AssignmentStatus.DONE && a.dueDate() != null
                 && a.dueDate().isBefore(LocalDate.now())).count();
-        progressLabel.setText(String.format("Tien do: %d/%d nhiem vu hoan thanh (%d%%)%s",
-                done, all.size(), done * 100 / all.size(), overdue > 0 ? " - " + overdue + " nhiem vu qua han" : ""));
+        progressLabel.setText(String.format("Tiến độ: %d/%d nhiệm vụ hoàn thành (%d%%)%s",
+                done, all.size(), done * 100 / all.size(), overdue > 0 ? " - " + overdue + " nhiệm vụ quá hạn" : ""));
     }
 
     @FXML
@@ -419,7 +419,7 @@ public class ProjectsController {
     private void deleteAssignment() {
         ProjectDto project = selectedProject();
         TestAssignmentDto current = assignmentTable.getSelectionModel().getSelectedItem();
-        if (project == null || current == null || !Alerts.confirm("Xoa nhiem vu '" + current.title() + "'?")) {
+        if (project == null || current == null || !Alerts.confirm("Xóa nhiệm vụ '" + current.title() + "'?")) {
             return;
         }
         FxAsync.run(() -> {

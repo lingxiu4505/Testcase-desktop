@@ -22,7 +22,7 @@ final class ProjectDialogs {
 
     /** Muc "khong chon" trong ComboBox module (ComboBox khong xu ly tot item null). */
     private static final ModuleTree.Entry NO_MODULE =
-            new ModuleTree.Entry(new ModuleDto(null, null, null, "(Khong co)", null), 0);
+            new ModuleTree.Entry(new ModuleDto(null, null, null, "(Không có)", null), 0);
 
     private ProjectDialogs() {
     }
@@ -30,7 +30,7 @@ final class ProjectDialogs {
     /** @param current null = them moi */
     static Optional<ProjectDto> project(ProjectDto current) {
         TextField code = new TextField(current == null ? "" : current.code());
-        code.setPromptText("VD: SHOP, CRM-01 (toi da 20 ky tu)");
+        code.setPromptText("VD: SHOP, CRM-01 (tối đa 20 ký tự)");
         TextField name = new TextField(current == null ? "" : current.name());
         TextArea description = new TextArea(current == null ? "" : nullToEmpty(current.description()));
         description.setPrefRowCount(3);
@@ -47,13 +47,13 @@ final class ProjectDialogs {
                         && end.getValue().isBefore(start.getValue())),
                 code.textProperty(), name.textProperty(), start.valueProperty(), end.valueProperty());
 
-        return new FormDialog<ProjectDto>(current == null ? "Them du an" : "Sua du an")
-                .field("Ma du an *", code)
-                .field("Ten du an *", name)
-                .field("Mo ta", description)
-                .field("Trang thai", status)
-                .field("Ngay bat dau", start)
-                .field("Ngay ket thuc", end)
+        return new FormDialog<ProjectDto>(current == null ? "Thêm dự án" : "Sửa dự án")
+                .field("Mã dự án *", code)
+                .field("Tên dự án *", name)
+                .field("Mô tả", description)
+                .field("Trạng thái", status)
+                .field("Ngày bắt đầu", start)
+                .field("Ngày kết thúc", end)
                 .disableSaveWhen(invalid)
                 .show(() -> new ProjectDto(current == null ? null : current.id(), code.getText().trim(),
                         name.getText().trim(), emptyToNull(description.getText()), status.getValue(),
@@ -87,10 +87,10 @@ final class ProjectDialogs {
         var invalid = Bindings.createBooleanBinding(
                 () -> name.getText().isBlank() || name.getText().trim().length() > 150, name.textProperty());
 
-        return new FormDialog<ModuleDto>(current == null ? "Them module" : "Sua module")
-                .field("Ten module *", name)
+        return new FormDialog<ModuleDto>(current == null ? "Thêm module" : "Sửa module")
+                .field("Tên module *", name)
                 .field("Module cha", parent)
-                .field("Mo ta", description)
+                .field("Mô tả", description)
                 .disableSaveWhen(invalid)
                 .show(() -> new ModuleDto(current == null ? null : current.id(), null,
                         parent.getValue() == null ? null : parent.getValue().module().id(),
@@ -136,13 +136,13 @@ final class ProjectDialogs {
                 () -> title.getText().isBlank() || title.getText().trim().length() > 200 || assignee.getValue() == null,
                 title.textProperty(), assignee.valueProperty());
 
-        return new FormDialog<TestAssignmentDto>(current == null ? "Phan cong nhiem vu" : "Sua phan cong")
-                .field("Tieu de *", title)
-                .field("Nguoi thuc hien *", assignee)
+        return new FormDialog<TestAssignmentDto>(current == null ? "Phân công nhiệm vụ" : "Sửa phân công")
+                .field("Tiêu đề *", title)
+                .field("Người thực hiện *", assignee)
                 .field("Module", module)
-                .field("Han hoan thanh", due)
-                .field("Trang thai", status)
-                .field("Mo ta", description)
+                .field("Hạn hoàn thành", due)
+                .field("Trạng thái", status)
+                .field("Mô tả", description)
                 .disableSaveWhen(invalid)
                 .show(() -> new TestAssignmentDto(current == null ? null : current.id(), null,
                         module.getValue() == null ? null : module.getValue().module().id(), null,

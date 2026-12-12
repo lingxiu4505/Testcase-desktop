@@ -57,7 +57,7 @@ public class SecurityConfig {
     private AccessDeniedHandler jsonAccessDenied() {
         return (request, response, ex) -> {
             ApiError body = new ApiError(Instant.now(), HttpStatus.FORBIDDEN.value(), "FORBIDDEN",
-                    "Ban khong co quyen thuc hien thao tac nay", List.of());
+                    "Bạn không có quyền thực hiện thao tác này", List.of());
             response.setStatus(HttpStatus.FORBIDDEN.value());
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
             response.setCharacterEncoding(StandardCharsets.UTF_8.name());

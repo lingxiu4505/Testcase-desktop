@@ -19,7 +19,7 @@ public enum BugActor {
         return switch (target) {
             case IN_PROGRESS, FIXED -> ASSIGNEE;
             case ASSIGNED, RETEST, CLOSED, REOPENED -> QA;
-            case NEW -> throw new IllegalArgumentException("Khong the chuyen loi ve trang thai NEW");
+            case NEW -> throw new IllegalArgumentException("Không thể chuyển lỗi về trạng thái Mới");
         };
     }
 

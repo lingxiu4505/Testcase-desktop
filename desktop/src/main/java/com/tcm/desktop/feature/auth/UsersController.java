@@ -42,7 +42,7 @@ public class UsersController {
         fullNameCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().fullName()));
         emailCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().email()));
         roleCol.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().role())));
-        activeCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().active() ? "Hoat dong" : "Da khoa"));
+        activeCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().active() ? "Hoạt động" : "Đã khóa"));
 
         FilteredList<UserDto> filtered = new FilteredList<>(users);
         searchField.textProperty().addListener((obs, old, text) -> filtered.setPredicate(u -> matches(u, text)));
@@ -70,7 +70,7 @@ public class UsersController {
         if (user == null || role == null || role == user.role()) {
             return;
         }
-        if (!Alerts.confirm("Doi vai tro cua '" + user.username() + "' tu " + user.role() + " sang " + role + "?")) {
+        if (!Alerts.confirm("Đổi vai trò của '" + user.username() + "' từ " + user.role() + " sang " + role + "?")) {
             return;
         }
         FxAsync.run(() -> UserApi.changeRole(user.id(), role), this::replace);
@@ -84,8 +84,8 @@ public class UsersController {
         }
         boolean lock = user.active();
         String question = lock
-                ? "Khoa tai khoan '" + user.username() + "'? Nguoi dung se khong dang nhap duoc."
-                : "Mo khoa tai khoan '" + user.username() + "'?";
+                ? "Khóa tài khoản '" + user.username() + "'? Người dùng sẽ không đăng nhập được."
+                : "Mở khóa tài khoản '" + user.username() + "'?";
         if (!Alerts.confirm(question)) {
             return;
         }
@@ -100,7 +100,7 @@ public class UsersController {
         changeRoleButton.setDisable(none || isMe);
         toggleActiveButton.setDisable(none || isMe);
         roleCombo.setValue(none ? null : user.role());
-        toggleActiveButton.setText(!none && !user.active() ? "Mo khoa tai khoan" : "Khoa tai khoan");
+        toggleActiveButton.setText(!none && !user.active() ? "Mở khóa tài khoản" : "Khóa tài khoản");
     }
 
     private void replace(UserDto updated) {

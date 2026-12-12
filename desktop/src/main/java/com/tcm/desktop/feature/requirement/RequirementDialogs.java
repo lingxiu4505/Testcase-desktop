@@ -41,12 +41,12 @@ final class RequirementDialogs {
     /** Them (existing == null) hoac sua yeu cau. moduleOptions[0] la "Khong gan module". */
     static Optional<RequirementDto> edit(RequirementDto existing, List<Option> moduleOptions, Long defaultModuleId) {
         Dialog<RequirementDto> dialog = new Dialog<>();
-        dialog.setTitle(existing == null ? "Them yeu cau" : "Sua yeu cau " + existing.code());
+        dialog.setTitle(existing == null ? "Thêm yêu cầu" : "Sửa yêu cầu " + existing.code());
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
         dialog.setResizable(true);
 
         TextField code = new TextField(existing == null ? "" : existing.code());
-        code.setPromptText("De trong de he thong tu sinh (REQ-001...)");
+        code.setPromptText("Để trống để hệ thống tự sinh (REQ-001...)");
         TextField title = new TextField(existing == null ? "" : existing.title());
         ComboBox<Option> module = new ComboBox<>();
         module.getItems().setAll(moduleOptions);
@@ -57,10 +57,10 @@ final class RequirementDialogs {
         content.setPrefRowCount(12);
 
         GridPane grid = form();
-        grid.addRow(0, new Label("Ma yeu cau"), code);
-        grid.addRow(1, new Label("Tieu de *"), title);
+        grid.addRow(0, new Label("Mã yêu cầu"), code);
+        grid.addRow(1, new Label("Tiêu đề *"), title);
         grid.addRow(2, new Label("Module"), module);
-        grid.add(new Label("Noi dung *"), 0, 3);
+        grid.add(new Label("Nội dung *"), 0, 3);
         grid.add(content, 1, 3);
         GridPane.setVgrow(content, Priority.ALWAYS);
         dialog.getDialogPane().setContent(grid);
@@ -90,9 +90,9 @@ final class RequirementDialogs {
     static Optional<RequirementImportRequest> importPreview(ExtractedDocument doc, List<Option> moduleOptions,
                                                             Long defaultModuleId) {
         Dialog<RequirementImportRequest> dialog = new Dialog<>();
-        dialog.setTitle("Import yeu cau tu " + doc.fileName());
+        dialog.setTitle("Import yêu cầu từ " + doc.fileName());
         dialog.setResizable(true);
-        ButtonType save = new ButtonType("Luu cac yeu cau", ButtonType.OK.getButtonData());
+        ButtonType save = new ButtonType("Lưu các yêu cầu", ButtonType.OK.getButtonData());
         dialog.getDialogPane().getButtonTypes().addAll(save, ButtonType.CANCEL);
 
         TextArea source = new TextArea(doc.text());
@@ -108,17 +108,17 @@ final class RequirementDialogs {
         TableView<Row> table = new TableView<>();
         table.setEditable(true);
         table.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
-        TableColumn<Row, String> codeCol = editableColumn("Ma (trong = tu sinh)", 130, r -> r.code);
-        TableColumn<Row, String> titleCol = editableColumn("Tieu de", 330, r -> r.title);
+        TableColumn<Row, String> codeCol = editableColumn("Mã (trống = tự sinh)", 130, r -> r.code);
+        TableColumn<Row, String> titleCol = editableColumn("Tiêu đề", 330, r -> r.title);
         table.getColumns().add(codeCol);
         table.getColumns().add(titleCol);
-        table.setPlaceholder(new Label("Khong tach duoc yeu cau nao - thu cach tach khac"));
+        table.setPlaceholder(new Label("Không tách được yêu cầu nào - thử cách tách khác"));
 
         // Noi dung cua dong dang chon: sua truc tiep
         TextArea pieceContent = new TextArea();
         pieceContent.setWrapText(true);
         pieceContent.setPrefRowCount(6);
-        pieceContent.setPromptText("Chon 1 dong de xem/sua noi dung");
+        pieceContent.setPromptText("Chọn 1 dòng để xem/sửa nội dung");
         table.getSelectionModel().selectedItemProperty().addListener((obs, old, row) -> {
             if (old != null) {
                 pieceContent.textProperty().unbindBidirectional(old.content);
@@ -138,25 +138,25 @@ final class RequirementDialogs {
             }
         };
         mode.valueProperty().addListener((obs, o, n) -> resplit.run());
-        Button splitButton = new Button("Tach lai");
+        Button splitButton = new Button("Tách lại");
         splitButton.setOnAction(e -> resplit.run());
-        Button removeButton = new Button("Bo dong da chon");
+        Button removeButton = new Button("Bỏ dòng đã chọn");
         removeButton.setOnAction(e -> table.getItems().removeAll(List.copyOf(table.getSelectionModel().getSelectedItems())));
         removeButton.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
         resplit.run();
 
-        VBox left = new VBox(6, new Label("Van ban trich xuat (" + doc.source() + ") - co the sua truoc khi tach"), source);
+        VBox left = new VBox(6, new Label("Văn bản trích xuất (" + doc.source() + ") - có thể sửa trước khi tách"), source);
         VBox.setVgrow(source, Priority.ALWAYS);
         Label count = new Label();
-        count.textProperty().bind(Bindings.size(table.getItems()).asString("%d yeu cau"));
-        VBox right = new VBox(6, new HBox(8, count, removeButton), table, new Label("Noi dung yeu cau"), pieceContent);
+        count.textProperty().bind(Bindings.size(table.getItems()).asString("%d yêu cầu"));
+        VBox right = new VBox(6, new HBox(8, count, removeButton), table, new Label("Nội dung yêu cầu"), pieceContent);
         VBox.setVgrow(table, Priority.ALWAYS);
         SplitPane split = new SplitPane(left, right);
         split.setOrientation(Orientation.HORIZONTAL);
         split.setDividerPositions(0.42);
         VBox.setVgrow(split, Priority.ALWAYS);
 
-        HBox options = new HBox(8, new Label("Cach tach"), mode, splitButton, new Label("Gan module"), module);
+        HBox options = new HBox(8, new Label("Cách tách"), mode, splitButton, new Label("Gắn module"), module);
         options.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
         VBox root = new VBox(10, options, split);
         root.setPadding(new Insets(10));

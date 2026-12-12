@@ -27,13 +27,13 @@ final class DraftDialog {
 
     static Optional<TestCaseDto> edit(TestCaseDto d) {
         Dialog<TestCaseDto> dialog = new Dialog<>();
-        dialog.setTitle("Chi tiet ban nhap Test Case");
-        dialog.setHeaderText("Ban nhap do AI sinh - chi duoc luu vao du an sau khi duyet");
+        dialog.setTitle("Chi tiết bản nháp Test Case");
+        dialog.setHeaderText("Bản nháp do AI sinh - chỉ được lưu vào dự án sau khi duyệt");
         dialog.setResizable(true);
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 
         TextField code = new TextField(nz(d.code()));
-        code.setPromptText("De trong de he thong tu sinh khi luu (TC-0001...)");
+        code.setPromptText("Để trống để hệ thống tự sinh khi lưu (TC-0001...)");
         TextField name = new TextField(nz(d.name()));
         TextField requirement = readOnly(d.requirementCode() != null ? d.requirementCode()
                 : d.requirementId() == null ? "" : String.valueOf(d.requirementId()));
@@ -41,7 +41,7 @@ final class DraftDialog {
         TextArea steps = area(d.steps(), 6);
         TextArea testData = area(d.testData(), 2);
         TextArea expected = area(d.expectedResult(), 3);
-        TextField actual = readOnly(d.actualResult() == null ? "(chua thuc thi)" : d.actualResult());
+        TextField actual = readOnly(d.actualResult() == null ? "(chưa thực thi)" : d.actualResult());
         ComboBox<Priority> priority = combo(Priority.values(), d.priority() == null ? Priority.MEDIUM : d.priority());
         TextField status = readOnly(String.valueOf(d.status() == null ? TestStatus.NOT_RUN : d.status()));
         ComboBox<TestCaseType> type = combo(TestCaseType.values(), d.type());
@@ -56,17 +56,17 @@ final class DraftDialog {
         grid.getColumnConstraints().addAll(new ColumnConstraints(), fields);
         int row = 0;
         grid.addRow(row++, new Label("Test Case ID"), code);
-        grid.addRow(row++, new Label("Test Case Name *"), name);
+        grid.addRow(row++, new Label("Tên Test Case *"), name);
         grid.addRow(row++, new Label("Requirement ID"), requirement);
         grid.addRow(row++, new Label("Precondition"), precondition);
-        grid.addRow(row++, new Label("Test Steps *"), steps);
+        grid.addRow(row++, new Label("Các bước kiểm thử *"), steps);
         grid.addRow(row++, new Label("Test Data"), testData);
-        grid.addRow(row++, new Label("Expected Result *"), expected);
+        grid.addRow(row++, new Label("Kết quả mong đợi *"), expected);
         grid.addRow(row++, new Label("Actual Result"), actual);
         grid.addRow(row++, new Label("Priority"), priority);
         grid.addRow(row++, new Label("Status"), status);
-        grid.addRow(row++, new Label("Loai (hop le)"), type);
-        grid.addRow(row, new Label("Ky thuat"), technique);
+        grid.addRow(row++, new Label("Loại (hợp lệ)"), type);
+        grid.addRow(row, new Label("Kỹ thuật"), technique);
         GridPane.setVgrow(steps, javafx.scene.layout.Priority.ALWAYS);
         dialog.getDialogPane().setContent(grid);
         dialog.getDialogPane().setPrefWidth(680);

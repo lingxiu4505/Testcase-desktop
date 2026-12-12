@@ -47,7 +47,7 @@ public abstract class Tv4TestSupport extends ApiTestSupport {
         String body = mvc.perform(as(owner, withJson(post(ApiPaths.PROJECTS),
                         toJson(Map.of("code", unique("P"), "name", "Du an TV4")))))
                 .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         return readJson(body).get("id").asLong();
     }
 
@@ -107,7 +107,7 @@ public abstract class Tv4TestSupport extends ApiTestSupport {
         m.put("priority", "HIGH");
         String body = mvc.perform(as(reporter, withJson(post(bugs(projectId)), toJson(m))))
                 .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         return readJson(body).get("id").asLong();
     }
 

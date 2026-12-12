@@ -39,7 +39,7 @@ public class GeminiProvider extends AbstractHttpAiProvider {
 
         JsonNode text = res == null ? null : res.at("/candidates/0/content/parts/0/text");
         if (text == null || text.isMissingNode()) {
-            throw AiException.badResponse("khong co candidates");
+            throw AiException.badResponse("không có candidates");
         }
         return text.asText();
     }

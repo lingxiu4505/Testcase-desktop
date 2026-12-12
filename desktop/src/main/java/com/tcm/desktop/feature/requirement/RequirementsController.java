@@ -50,7 +50,7 @@ public class RequirementsController {
     private final FilteredList<RequirementDto> filtered = new FilteredList<>(items);
     private Map<Long, String> moduleNames = Map.of();
     /** Lua chon module de gan khi them/sua (muc dau = khong gan). */
-    private List<Option> assignOptions = List.of(new Option(null, "(Khong gan module)"));
+    private List<Option> assignOptions = List.of(new Option(null, "(Không gắn module)"));
     private boolean updatingFilter;
 
     @FXML
@@ -79,7 +79,7 @@ public class RequirementsController {
         });
 
         searchField.textProperty().addListener((obs, o, text) -> applySearch(text));
-        moduleFilter.getItems().setAll(new Option(null, "(Tat ca module)"));
+        moduleFilter.getItems().setAll(new Option(null, "(Tất cả module)"));
         moduleFilter.getSelectionModel().selectFirst();
         moduleFilter.valueProperty().addListener((obs, o, n) -> {
             if (!updatingFilter) {
@@ -89,11 +89,11 @@ public class RequirementsController {
 
         ProjectDto project = Session.currentProject();
         if (project == null) {
-            titleLabel.setText("Yeu cau phan mem - hay chon du an o man hinh Du an");
-            statusLabel.setText("Chua chon du an");
+            titleLabel.setText("Yêu cầu phần mềm - hãy chọn dự án ở màn hình Dự án");
+            statusLabel.setText("Chưa chọn dự án");
             return;
         }
-        titleLabel.setText("Yeu cau phan mem - " + project.name());
+        titleLabel.setText("Yêu cầu phần mềm - " + project.name());
         loadModules();
         refresh();
     }
@@ -105,11 +105,11 @@ public class RequirementsController {
             return;
         }
         Long moduleId = selectedFilterModule();
-        statusLabel.setText("Dang tai...");
+        statusLabel.setText("Đang tải...");
         FxAsync.run(() -> RequirementApi.list(projectId, moduleId), list -> {
             Long selectedId = selectedId();
             items.setAll(list);
-            statusLabel.setText(list.size() + " yeu cau");
+            statusLabel.setText(list.size() + " yêu cầu");
             reselect(selectedId);
         });
     }
@@ -123,7 +123,7 @@ public class RequirementsController {
         RequirementDialogs.edit(null, assignOptions, selectedFilterModule()).ifPresent(dto ->
                 FxAsync.run(() -> RequirementApi.create(projectId, dto), saved -> {
                     refresh();
-                    statusLabel.setText("Da them yeu cau " + saved.code());
+                    statusLabel.setText("Đã thêm yêu cầu " + saved.code());
                 }));
     }
 
@@ -137,7 +137,7 @@ public class RequirementsController {
         RequirementDialogs.edit(selected, assignOptions, null).ifPresent(dto ->
                 FxAsync.run(() -> RequirementApi.update(projectId, selected.id(), dto), saved -> {
                     refresh();
-                    statusLabel.setText("Da cap nhat yeu cau " + saved.code());
+                    statusLabel.setText("Đã cập nhật yêu cầu " + saved.code());
                 }));
     }
 
@@ -149,9 +149,9 @@ public class RequirementsController {
             return;
         }
         String warn = selected.linkedTestCaseCount() > 0
-                ? "\n" + selected.linkedTestCaseCount() + " Test Case dang lien ket se bi go lien ket (khong bi xoa)."
+                ? "\n" + selected.linkedTestCaseCount() + " Test Case đang liên kết sẽ bị gỡ liên kết (không bị xóa)."
                 : "";
-        if (!Alerts.confirm("Xoa yeu cau " + selected.code() + " - " + selected.title() + "?" + warn)) {
+        if (!Alerts.confirm("Xóa yêu cầu " + selected.code() + " - " + selected.title() + "?" + warn)) {
             return;
         }
         FxAsync.run(() -> {
@@ -159,7 +159,7 @@ public class RequirementsController {
             return selected;
         }, deleted -> {
             items.remove(deleted);
-            statusLabel.setText("Da xoa yeu cau " + deleted.code());
+            statusLabel.setText("Đã xóa yêu cầu " + deleted.code());
         });
     }
 
@@ -171,23 +171,23 @@ public class RequirementsController {
             return;
         }
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Chon tai lieu yeu cau");
+        chooser.setTitle("Chọn tài liệu yêu cầu");
         chooser.getExtensionFilters().addAll(
-                new FileChooser.ExtensionFilter("Tai lieu (*.docx, *.pdf, *.txt)", "*.docx", "*.pdf", "*.txt", "*.md"),
+                new FileChooser.ExtensionFilter("Tài liệu (*.docx, *.pdf, *.txt)", "*.docx", "*.pdf", "*.txt", "*.md"),
                 new FileChooser.ExtensionFilter("Word (*.docx)", "*.docx"),
                 new FileChooser.ExtensionFilter("PDF (*.pdf)", "*.pdf"),
-                new FileChooser.ExtensionFilter("Van ban (*.txt)", "*.txt", "*.md"));
+                new FileChooser.ExtensionFilter("Văn bản (*.txt)", "*.txt", "*.md"));
         File file = chooser.showOpenDialog(table.getScene().getWindow());
         if (file == null) {
             return;
         }
-        statusLabel.setText("Dang trich xuat " + file.getName() + "...");
+        statusLabel.setText("Đang trích xuất " + file.getName() + "...");
         FxAsync.run(() -> RequirementApi.extract(projectId, file.toPath()), doc -> {
             statusLabel.setText("");
             RequirementDialogs.importPreview(doc, assignOptions, selectedFilterModule()).ifPresent(request ->
                     FxAsync.run(() -> RequirementApi.importAll(projectId, request), saved -> {
                         refresh();
-                        Alerts.info("Da luu " + saved.size() + " yeu cau tu " + doc.fileName());
+                        Alerts.info("Đã lưu " + saved.size() + " yêu cầu từ " + doc.fileName());
                     }));
         });
     }
@@ -199,11 +199,11 @@ public class RequirementsController {
 
     private void applyModules(List<ModuleDto> modules) {
         moduleNames = ModuleLabels.of(modules);
-        assignOptions = ModuleLabels.options(modules, "(Khong gan module)");
+        assignOptions = ModuleLabels.options(modules, "(Không gắn module)");
         Long current = selectedFilterModule();
         updatingFilter = true;
         try {
-            List<Option> filterOptions = ModuleLabels.options(modules, "(Tat ca module)");
+            List<Option> filterOptions = ModuleLabels.options(modules, "(Tất cả module)");
             moduleFilter.getItems().setAll(filterOptions);
             moduleFilter.setValue(ModuleLabels.find(filterOptions, current));
         } finally {
@@ -240,7 +240,7 @@ public class RequirementsController {
     private Long requireProject() {
         Long id = projectId();
         if (id == null) {
-            Alerts.error("Hay chon du an truoc (man hinh Du an)");
+            Alerts.error("Hãy chọn dự án trước (màn hình Dự án)");
         }
         return id;
     }

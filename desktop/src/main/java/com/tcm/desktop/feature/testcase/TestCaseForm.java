@@ -16,18 +16,18 @@ public final class TestCaseForm {
     public static List<String> validate(String code, String name, String steps, String expectedResult) {
         List<String> errors = new ArrayList<>();
         if (code != null && code.strip().length() > MAX_CODE_LENGTH) {
-            errors.add("Ma Test Case toi da " + MAX_CODE_LENGTH + " ky tu");
+            errors.add("Mã Test Case tối đa " + MAX_CODE_LENGTH + " ký tự");
         }
         if (isBlank(name)) {
-            errors.add("Nhap ten Test Case");
+            errors.add("Nhập tên Test Case");
         } else if (name.strip().length() > MAX_NAME_LENGTH) {
-            errors.add("Ten Test Case toi da " + MAX_NAME_LENGTH + " ky tu");
+            errors.add("Tên Test Case tối đa " + MAX_NAME_LENGTH + " ký tự");
         }
         if (isBlank(steps)) {
-            errors.add("Nhap cac buoc kiem thu");
+            errors.add("Nhập các bước kiểm thử");
         }
         if (isBlank(expectedResult)) {
-            errors.add("Nhap ket qua mong doi");
+            errors.add("Nhập kết quả mong đợi");
         }
         return errors;
     }

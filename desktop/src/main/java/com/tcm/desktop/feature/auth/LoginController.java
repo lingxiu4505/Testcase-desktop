@@ -21,7 +21,7 @@ public class LoginController {
         String username = usernameField.getText().trim();
         String password = passwordField.getText();   // doc tren UI thread, khong doc trong background
         if (username.isEmpty() || password.isEmpty()) {
-            Alerts.error("Vui long nhap ten dang nhap va mat khau");
+            Alerts.error("Vui lòng nhập tên đăng nhập và mật khẩu");
             return;
         }
         FxAsync.run(

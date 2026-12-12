@@ -54,7 +54,7 @@ class DocumentParserRegistryTest {
     void brokenFileGivesFriendlyError() {
         assertThatThrownBy(() -> parseSample("broken.docx"))
                 .isInstanceOf(BusinessException.class)
-                .hasMessageContaining("bi hong")
+                .hasMessageContaining("bị hỏng")
                 .extracting("code").isEqualTo("IMPORT_FAILED");
     }
 

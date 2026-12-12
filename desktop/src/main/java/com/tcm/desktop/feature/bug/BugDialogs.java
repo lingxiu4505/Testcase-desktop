@@ -43,12 +43,12 @@ final class BugDialogs {
      */
     static Optional<BugDto> edit(BugDto existing, List<Choice> testCases, String linkedTestCase) {
         Dialog<BugDto> dialog = new Dialog<>();
-        dialog.setTitle(existing == null ? "Bao loi moi" : "Sua loi " + existing.code());
+        dialog.setTitle(existing == null ? "Báo lỗi mới" : "Sửa lỗi " + existing.code());
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
         dialog.setResizable(true);
 
         TextField title = new TextField(existing == null ? "" : existing.title());
-        title.setPromptText(existing == null ? "De trong neu chon Test Case (tu dat theo Test Case)" : "");
+        title.setPromptText(existing == null ? "Để trống nếu chọn Test Case (tự đặt theo Test Case)" : "");
         ChoiceBox<Severity> severity = new ChoiceBox<>();
         severity.getItems().setAll(Severity.values());
         severity.setValue(existing == null ? Severity.MAJOR : existing.severity());
@@ -63,21 +63,21 @@ final class BugDialogs {
             testCase.setValue(testCases.get(0));
         }
         Node testCaseNode = existing == null ? testCase
-                : new Label(linkedTestCase == null ? "(Khong gan Test Case)" : linkedTestCase);
+                : new Label(linkedTestCase == null ? "(Không gắn Test Case)" : linkedTestCase);
 
         TextArea description = area(existing == null ? "" : existing.description(), 4);
         TextArea steps = area(existing == null ? "" : existing.stepsToReproduce(), 8);
         if (existing == null) {
-            steps.setPromptText("De trong de tu lay cac buoc tu Test Case da chon");
+            steps.setPromptText("Để trống để tự lấy các bước từ Test Case đã chọn");
         }
 
         GridPane grid = form();
-        grid.addRow(0, new Label("Tieu de" + (existing == null ? "" : " *")), title);
+        grid.addRow(0, new Label("Tiêu đề" + (existing == null ? "" : " *")), title);
         grid.addRow(1, new Label("Test Case"), testCaseNode);
         grid.addRow(2, new Label("Severity"), severity);
         grid.addRow(3, new Label("Priority"), priority);
-        grid.addRow(4, new Label("Mo ta"), description);
-        grid.addRow(5, new Label("Buoc tai hien"), steps);
+        grid.addRow(4, new Label("Mô tả"), description);
+        grid.addRow(5, new Label("Bước tái hiện"), steps);
         GridPane.setVgrow(steps, Priority.ALWAYS);
         dialog.getDialogPane().setContent(grid);
         dialog.getDialogPane().setPrefWidth(680);
@@ -110,7 +110,7 @@ final class BugDialogs {
     /** Chon Developer xu ly loi. */
     static Optional<UserDto> chooseDeveloper(String bugCode, List<UserDto> developers, Long currentAssigneeId) {
         Dialog<UserDto> dialog = new Dialog<>();
-        dialog.setTitle("Phan cong xu ly loi " + bugCode);
+        dialog.setTitle("Phân công xử lý lỗi " + bugCode);
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
         ComboBox<UserDto> combo = new ComboBox<>();
         combo.getItems().setAll(developers);
@@ -132,7 +132,7 @@ final class BugDialogs {
                         combo.setValue(developers.get(0));
                     }
                 });
-        VBox box = new VBox(8, new Label("Developer (thanh vien du an):"), combo);
+        VBox box = new VBox(8, new Label("Developer (thành viên dự án):"), combo);
         box.setPadding(new Insets(12));
         box.setPrefWidth(380);
         dialog.getDialogPane().setContent(box);
@@ -147,8 +147,8 @@ final class BugDialogs {
         dialog.setTitle(bugCode + ": " + BugLabels.action(target));
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
         TextArea text = area("", 4);
-        text.setPromptText(target == BugStatus.REOPENED ? "Ly do mo lai (loi van con o dau?)" : "Ghi chu (tuy chon)");
-        VBox box = new VBox(8, new Label("Chuyen sang: " + BugLabels.status(target)), text);
+        text.setPromptText(target == BugStatus.REOPENED ? "Lý do mở lại (lỗi vẫn còn ở đâu?)" : "Ghi chú (tùy chọn)");
+        VBox box = new VBox(8, new Label("Chuyển sang: " + BugLabels.status(target)), text);
         box.setPadding(new Insets(12));
         box.setPrefWidth(420);
         dialog.getDialogPane().setContent(box);

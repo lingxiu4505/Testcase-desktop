@@ -25,19 +25,19 @@ public class AiResponseParser {
 
     public List<TestCaseDto> parse(String raw, Long requirementId, String requirementCode) {
         if (raw == null || raw.isBlank()) {
-            throw AiException.badResponse("phan hoi rong");
+            throw AiException.badResponse("phản hồi rỗng");
         }
         JsonNode root;
         try {
             root = objectMapper.readTree(stripCodeFence(raw));
         } catch (JsonProcessingException e) {
-            throw AiException.badResponse("JSON khong hop le");
+            throw AiException.badResponse("JSON không hợp lệ");
         }
         if (root.isObject() && root.has("testCases")) {
             root = root.get("testCases");
         }
         if (!root.isArray()) {
-            throw AiException.badResponse("can mot mang JSON");
+            throw AiException.badResponse("cần một mảng JSON");
         }
         List<TestCaseDto> drafts = new ArrayList<>();
         for (JsonNode n : root) {
@@ -63,7 +63,7 @@ public class AiResponseParser {
                     null));
         }
         if (drafts.isEmpty()) {
-            throw AiException.badResponse("khong co Test Case nao hop le");
+            throw AiException.badResponse("không có Test Case nào hợp lệ");
         }
         return drafts;
     }

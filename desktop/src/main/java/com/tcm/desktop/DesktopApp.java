@@ -9,7 +9,7 @@ public class DesktopApp extends Application {
 
     @Override
     public void start(Stage stage) {
-        stage.setTitle("TCM - Quan ly kiem thu & sinh Test Case bang AI");
+        stage.setTitle("TCM - Quản lý kiểm thử & sinh Test Case bằng AI");
         stage.setMinWidth(1100);
         stage.setMinHeight(700);
         Navigator.init(stage);

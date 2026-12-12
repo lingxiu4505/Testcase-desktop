@@ -3,57 +3,57 @@
 <?import javafx.scene.layout.*?>
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.tcm.desktop.feature.testrun.TestRunsController" styleClass="page">
-    <Label fx:id="titleLabel" text="Thuc thi kiem thu" styleClass="page-title"/>
+    <Label fx:id="titleLabel" text="Thực thi kiểm thử" styleClass="page-title"/>
     <SplitPane dividerPositions="0.34" VBox.vgrow="ALWAYS">
         <!-- Trai: danh sach dot kiem thu -->
         <VBox spacing="8">
             <HBox spacing="8" alignment="CENTER_LEFT">
-                <Button fx:id="createButton" text="Tao dot..." styleClass="primary" onAction="#onCreate"/>
-                <Button fx:id="startButton" text="Bat dau" onAction="#onStart"/>
-                <Button fx:id="completeButton" text="Hoan thanh" onAction="#onComplete"/>
-                <Button fx:id="deleteRunButton" text="Xoa" onAction="#onDeleteRun"/>
-                <Button text="Lam moi" onAction="#reloadAll"/>
+                <Button fx:id="createButton" text="Tạo đợt..." styleClass="primary" onAction="#onCreate"/>
+                <Button fx:id="startButton" text="Bắt đầu" onAction="#onStart"/>
+                <Button fx:id="completeButton" text="Hoàn thành" onAction="#onComplete"/>
+                <Button fx:id="deleteRunButton" text="Xóa" onAction="#onDeleteRun"/>
+                <Button text="Làm mới" onAction="#reloadAll"/>
             </HBox>
             <TableView fx:id="runTable" VBox.vgrow="ALWAYS">
                 <columns>
-                    <TableColumn fx:id="runNameCol" text="Dot kiem thu" prefWidth="170"/>
-                    <TableColumn fx:id="runStatusCol" text="Trang thai" prefWidth="105"/>
-                    <TableColumn fx:id="runDatesCol" text="Thoi gian" prefWidth="150"/>
-                    <TableColumn fx:id="runCountCol" text="So TC" prefWidth="55"/>
+                    <TableColumn fx:id="runNameCol" text="Đợt kiểm thử" prefWidth="170"/>
+                    <TableColumn fx:id="runStatusCol" text="Trạng thái" prefWidth="105"/>
+                    <TableColumn fx:id="runDatesCol" text="Thời gian" prefWidth="150"/>
+                    <TableColumn fx:id="runCountCol" text="Số TC" prefWidth="55"/>
                 </columns>
                 <placeholder>
-                    <Label text="Chua co dot kiem thu. Bam &quot;Tao dot...&quot;"/>
+                    <Label text="Chưa có đợt kiểm thử. Bấm &quot;Tạo đợt...&quot;"/>
                 </placeholder>
             </TableView>
         </VBox>
         <!-- Phai: ket qua cua dot dang chon -->
         <VBox spacing="8">
-            <Label fx:id="runTitleLabel" text="Chon mot dot kiem thu" style="-fx-font-weight: bold;"/>
+            <Label fx:id="runTitleLabel" text="Chọn một đợt kiểm thử" style="-fx-font-weight: bold;"/>
             <HBox spacing="8" alignment="CENTER_LEFT">
                 <ProgressBar fx:id="progressBar" progress="0" prefWidth="180"/>
                 <Label fx:id="progressLabel"/>
             </HBox>
             <HBox spacing="8" alignment="CENTER_LEFT">
                 <ComboBox fx:id="resultFilter" prefWidth="140"/>
-                <Button fx:id="executeButton" text="Thuc thi..." styleClass="primary" onAction="#onExecute"/>
-                <Button fx:id="evidenceButton" text="Anh minh chung" onAction="#onEvidence"/>
-                <Button fx:id="bugButton" text="Tao Bug" onAction="#onCreateBug"/>
-                <Button fx:id="historyButton" text="Lich su TC" onAction="#onHistory"/>
+                <Button fx:id="executeButton" text="Thực thi..." styleClass="primary" onAction="#onExecute"/>
+                <Button fx:id="evidenceButton" text="Ảnh minh chứng" onAction="#onEvidence"/>
+                <Button fx:id="bugButton" text="Tạo Bug" onAction="#onCreateBug"/>
+                <Button fx:id="historyButton" text="Lịch sử TC" onAction="#onHistory"/>
             </HBox>
             <SplitPane orientation="VERTICAL" dividerPositions="0.65" VBox.vgrow="ALWAYS">
                 <TableView fx:id="resultTable">
                     <columns>
-                        <TableColumn fx:id="caseCodeCol" text="Ma TC" prefWidth="80"/>
+                        <TableColumn fx:id="caseCodeCol" text="Mã TC" prefWidth="80"/>
                         <TableColumn fx:id="caseNameCol" text="Test Case" prefWidth="220"/>
-                        <TableColumn fx:id="casePriorityCol" text="Uu tien" prefWidth="80"/>
-                        <TableColumn fx:id="resultStatusCol" text="Trang thai" prefWidth="75"/>
-                        <TableColumn fx:id="actualCol" text="Ket qua thuc te" prefWidth="200"/>
+                        <TableColumn fx:id="casePriorityCol" text="Ưu tiên" prefWidth="80"/>
+                        <TableColumn fx:id="resultStatusCol" text="Trạng thái" prefWidth="75"/>
+                        <TableColumn fx:id="actualCol" text="Kết quả thực tế" prefWidth="200"/>
                         <TableColumn fx:id="testerCol" text="Tester" prefWidth="120"/>
-                        <TableColumn fx:id="executedCol" text="Thoi gian" prefWidth="115"/>
-                        <TableColumn fx:id="imagesCol" text="Anh" prefWidth="40"/>
+                        <TableColumn fx:id="executedCol" text="Thời gian" prefWidth="115"/>
+                        <TableColumn fx:id="imagesCol" text="Ảnh" prefWidth="40"/>
                     </columns>
                     <placeholder>
-                        <Label text="Chon dot kiem thu ben trai de xem va nhap ket qua"/>
+                        <Label text="Chọn đợt kiểm thử bên trái để xem và nhập kết quả"/>
                     </placeholder>
                 </TableView>
                 <TextArea fx:id="detailArea" editable="false" wrapText="true"/>

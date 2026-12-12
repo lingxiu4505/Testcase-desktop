@@ -3,41 +3,41 @@
 <?import javafx.scene.layout.*?>
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.tcm.desktop.feature.auth.ProfileController" styleClass="page">
-    <Label text="Thong tin ca nhan" styleClass="page-title"/>
+    <Label text="Thông tin cá nhân" styleClass="page-title"/>
 
-    <TitledPane text="Tai khoan" collapsible="false" maxWidth="560">
+    <TitledPane text="Tài khoản" collapsible="false" maxWidth="560">
         <GridPane hgap="12" vgap="10">
             <columnConstraints>
                 <ColumnConstraints minWidth="130"/>
                 <ColumnConstraints hgrow="ALWAYS"/>
             </columnConstraints>
-            <Label text="Ten dang nhap" GridPane.rowIndex="0"/>
+            <Label text="Tên đăng nhập" GridPane.rowIndex="0"/>
             <Label fx:id="usernameLabel" style="-fx-font-weight: bold;" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-            <Label text="Vai tro" GridPane.rowIndex="1"/>
+            <Label text="Vai trò" GridPane.rowIndex="1"/>
             <Label fx:id="roleLabel" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-            <Label text="Ho ten" GridPane.rowIndex="2"/>
+            <Label text="Họ tên" GridPane.rowIndex="2"/>
             <TextField fx:id="fullNameField" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
             <Label text="Email" GridPane.rowIndex="3"/>
             <TextField fx:id="emailField" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
-            <Button text="Luu thong tin" styleClass="primary" onAction="#saveProfile"
+            <Button text="Lưu thông tin" styleClass="primary" onAction="#saveProfile"
                     GridPane.rowIndex="4" GridPane.columnIndex="1"/>
         </GridPane>
     </TitledPane>
 
-    <TitledPane text="Doi mat khau" collapsible="false" maxWidth="560">
+    <TitledPane text="Đổi mật khẩu" collapsible="false" maxWidth="560">
         <GridPane hgap="12" vgap="10">
             <columnConstraints>
                 <ColumnConstraints minWidth="130"/>
                 <ColumnConstraints hgrow="ALWAYS"/>
             </columnConstraints>
-            <Label text="Mat khau hien tai" GridPane.rowIndex="0"/>
+            <Label text="Mật khẩu hiện tại" GridPane.rowIndex="0"/>
             <PasswordField fx:id="oldPasswordField" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-            <Label text="Mat khau moi" GridPane.rowIndex="1"/>
+            <Label text="Mật khẩu mới" GridPane.rowIndex="1"/>
             <PasswordField fx:id="newPasswordField" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-            <Label text="Nhap lai" GridPane.rowIndex="2"/>
+            <Label text="Nhập lại" GridPane.rowIndex="2"/>
             <PasswordField fx:id="confirmPasswordField" onAction="#changePassword"
                            GridPane.rowIndex="2" GridPane.columnIndex="1"/>
-            <Button text="Doi mat khau" onAction="#changePassword" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+            <Button text="Đổi mật khẩu" onAction="#changePassword" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
         </GridPane>
     </TitledPane>
 </VBox>

@@ -28,9 +28,9 @@ public class AuthService {
         User user = userRepository.findByUsername(req.username())
                 .filter(u -> passwordEncoder.matches(req.password(), u.getPasswordHash()))
                 .orElseThrow(() -> new BusinessException(HttpStatus.UNAUTHORIZED, "BAD_CREDENTIALS",
-                        "Sai ten dang nhap hoac mat khau"));
+                        "Sai tên đăng nhập hoặc mật khẩu"));
         if (!user.isActive()) {
-            throw new BusinessException(HttpStatus.FORBIDDEN, "ACCOUNT_DISABLED", "Tai khoan da bi khoa");
+            throw new BusinessException(HttpStatus.FORBIDDEN, "ACCOUNT_DISABLED", "Tài khoản đã bị khóa");
         }
         return toResponse(user);
     }
@@ -38,10 +38,10 @@ public class AuthService {
     @Transactional
     public AuthResponse register(RegisterRequest req) {
         if (userRepository.existsByUsername(req.username())) {
-            throw BusinessException.badRequest("USERNAME_TAKEN", "Ten dang nhap da ton tai");
+            throw BusinessException.badRequest("USERNAME_TAKEN", "Tên đăng nhập đã tồn tại");
         }
         if (userRepository.existsByEmail(req.email())) {
-            throw BusinessException.badRequest("EMAIL_TAKEN", "Email da duoc su dung");
+            throw BusinessException.badRequest("EMAIL_TAKEN", "Email đã được sử dụng");
         }
         User user = new User();
         user.setUsername(req.username());

@@ -8,34 +8,34 @@
         <HBox spacing="8" alignment="CENTER_LEFT">
             <Label fx:id="titleLabel" text="Dashboard" styleClass="page-title"/>
             <Region HBox.hgrow="ALWAYS"/>
-            <Button text="Lam moi" onAction="#refresh"/>
-            <Button fx:id="exportButton" text="Xuat bao cao (Excel)" styleClass="primary" onAction="#onExport"/>
+            <Button text="Làm mới" onAction="#refresh"/>
+            <Button fx:id="exportButton" text="Xuất báo cáo (Excel)" styleClass="primary" onAction="#onExport"/>
         </HBox>
         <HBox spacing="12">
-            <VBox styleClass="kpi"><Label text="Tong Test Case"/><Label fx:id="totalLabel" styleClass="kpi-value" text="-"/></VBox>
-            <VBox styleClass="kpi"><Label text="Tien do thuc thi"/><Label fx:id="progressLabel" styleClass="kpi-value" text="-"/></VBox>
-            <VBox styleClass="kpi"><Label text="Ty le Pass"/><Label fx:id="passRateLabel" styleClass="kpi-value" text="-"/></VBox>
-            <VBox styleClass="kpi"><Label text="So loi"/><Label fx:id="bugLabel" styleClass="kpi-value" text="-"/></VBox>
-            <VBox styleClass="kpi"><Label text="Do bao phu yeu cau"/><Label fx:id="coverageLabel" styleClass="kpi-value" text="-"/></VBox>
+            <VBox styleClass="kpi"><Label text="Tổng Test Case"/><Label fx:id="totalLabel" styleClass="kpi-value" text="-"/></VBox>
+            <VBox styleClass="kpi"><Label text="Tiến độ thực thi"/><Label fx:id="progressLabel" styleClass="kpi-value" text="-"/></VBox>
+            <VBox styleClass="kpi"><Label text="Tỷ lệ Pass"/><Label fx:id="passRateLabel" styleClass="kpi-value" text="-"/></VBox>
+            <VBox styleClass="kpi"><Label text="Số lỗi"/><Label fx:id="bugLabel" styleClass="kpi-value" text="-"/></VBox>
+            <VBox styleClass="kpi"><Label text="Độ bao phủ yêu cầu"/><Label fx:id="coverageLabel" styleClass="kpi-value" text="-"/></VBox>
         </HBox>
         <HBox spacing="12">
             <PieChart fx:id="statusChart" title="Pass / Fail / Blocked / Not Run" HBox.hgrow="ALWAYS" prefHeight="320"/>
-            <BarChart fx:id="severityChart" title="Loi theo muc do nghiem trong" legendVisible="false"
+            <BarChart fx:id="severityChart" title="Lỗi theo mức độ nghiêm trọng" legendVisible="false"
                       HBox.hgrow="ALWAYS" prefHeight="320" animated="false">
                 <xAxis><CategoryAxis label="Severity"/></xAxis>
                 <yAxis><NumberAxis fx:id="severityAxis" label="So loi" minorTickVisible="false"/></yAxis>
             </BarChart>
         </HBox>
-        <Label text="Tien do kiem thu cua tung thanh vien" style="-fx-font-weight: bold;"/>
+        <Label text="Tiến độ kiểm thử của từng thành viên" style="-fx-font-weight: bold;"/>
         <TableView fx:id="memberTable" prefHeight="220">
             <columns>
-                <TableColumn fx:id="memberNameCol" text="Thanh vien" prefWidth="260"/>
-                <TableColumn fx:id="memberAssignedCol" text="Test Case duoc giao" prefWidth="150"/>
-                <TableColumn fx:id="memberExecutedCol" text="Da thuc thi" prefWidth="120"/>
-                <TableColumn fx:id="memberPercentCol" text="Tien do" prefWidth="120"/>
+                <TableColumn fx:id="memberNameCol" text="Thành viên" prefWidth="260"/>
+                <TableColumn fx:id="memberAssignedCol" text="Test Case được giao" prefWidth="150"/>
+                <TableColumn fx:id="memberExecutedCol" text="Đã thực thi" prefWidth="120"/>
+                <TableColumn fx:id="memberPercentCol" text="Tiến độ" prefWidth="120"/>
             </columns>
             <placeholder>
-                <Label text="Chua co Test Case nao duoc phan cong"/>
+                <Label text="Chưa có Test Case nào được phân công"/>
             </placeholder>
         </TableView>
         <Label fx:id="statusLabel"/>

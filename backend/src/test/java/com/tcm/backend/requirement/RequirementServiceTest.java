@@ -65,7 +65,7 @@ class RequirementServiceTest {
         ProductModule module = module(7L, project);
         when(moduleRepo.findById(7L)).thenReturn(Optional.of(module));
 
-        RequirementDto saved = service.create(1L, dto(7L, "REQ-01", "Dang nhap", "Noi dung"));
+        RequirementDto saved = service.create(1L, dto(7L, "REQ-01", "Đăng nhập", "Noi dung"));
 
         assertThat(saved.moduleId()).isEqualTo(7L);
         assertThat(saved.code()).isEqualTo("REQ-01");
@@ -104,9 +104,9 @@ class RequirementServiceTest {
     @Test
     void createValidatesTitleAndContent() {
         assertThatThrownBy(() -> service.create(1L, dto(null, "R1", " ", "C")))
-                .hasMessageContaining("Tieu de");
+                .hasMessageContaining("Tiêu đề");
         assertThatThrownBy(() -> service.create(1L, dto(null, "R1", "T", null)))
-                .hasMessageContaining("Noi dung");
+                .hasMessageContaining("Nội dung");
     }
 
     @Test
@@ -158,15 +158,15 @@ class RequirementServiceTest {
     void importSavesAllWithSourceAndUniqueGeneratedCodes() {
         when(repo.countByProjectId(1L)).thenReturn(0L);
         RequirementImportRequest req = new RequirementImportRequest(RequirementSource.PDF, "srs.pdf", List.of(
-                dto(null, null, "Dang nhap", "Noi dung 1"),
-                dto(null, "REQ-001", "Dang xuat", "Noi dung 2"),
+                dto(null, null, "Đăng nhập", "Noi dung 1"),
+                dto(null, "REQ-001", "Đăng xuất", "Noi dung 2"),
                 dto(null, "", "Tim kiem", "Noi dung 3")));
 
         List<RequirementDto> saved = service.importAll(1L, req);
 
         assertThat(saved).extracting(RequirementDto::code).doesNotHaveDuplicates().hasSize(3);
         assertThat(saved).extracting(RequirementDto::source).containsOnly(RequirementSource.PDF);
-        assertThat(saved).extracting(RequirementDto::title).containsExactly("Dang nhap", "Dang xuat", "Tim kiem");
+        assertThat(saved).extracting(RequirementDto::title).containsExactly("Đăng nhập", "Đăng xuất", "Tim kiem");
     }
 
     @Test

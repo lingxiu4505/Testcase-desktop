@@ -12,6 +12,6 @@ public final class CurrentUser {
         if (principal instanceof User user) {
             return user;
         }
-        throw new IllegalStateException("Chua dang nhap");
+        throw new IllegalStateException("Chưa đăng nhập");
     }
 }

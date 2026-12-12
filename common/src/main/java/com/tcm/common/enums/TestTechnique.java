@@ -4,8 +4,8 @@ package com.tcm.common.enums;
 public enum TestTechnique {
     EQUIVALENCE_PARTITIONING("EP"),
     BOUNDARY_VALUE_ANALYSIS("BVA"),
-    DECISION_TABLE("Decision Table"),
-    STATE_TRANSITION("State Transition");
+    DECISION_TABLE("Bảng quyết định"),
+    STATE_TRANSITION("Chuyển đổi trạng thái");
 
     private final String label;
 

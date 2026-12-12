@@ -26,7 +26,7 @@ class ReportExcelWriterTest {
                 Map.of(Severity.CRITICAL, 1L, Severity.MINOR, 1L),
                 List.of(new DashboardDto.MemberProgress(5L, "Tester A", 3, 2)));
         ReportData data = new ReportData("P01", "Shop", "Quan ly", Instant.parse("2026-01-02T03:04:05Z"), d, 66.7,
-                List.of(new ReportData.TestCaseRow("TC-0001", "Dang nhap", "REQ-001", "HIGH", "FAIL", "Tester A",
+                List.of(new ReportData.TestCaseRow("TC-0001", "Đăng nhập", "REQ-001", "HIGH", "FAIL", "Tester A",
                         "Bao loi")),
                 List.of(new ReportData.BugRow("BUG-0001", "Loi dang nhap", "CRITICAL", "HIGH", "NEW", "TC-0001",
                         "Tester A", null, Instant.parse("2026-01-02T03:04:05Z"))));
@@ -35,11 +35,11 @@ class ReportExcelWriterTest {
             assertThat(wb.getNumberOfSheets()).isEqualTo(3);
             Sheet overview = wb.getSheet(ReportExcelWriter.SHEET_OVERVIEW);
             List<String> labels = column0(overview);
-            assertThat(labels).contains("BAO CAO KIEM THU", "Tong so Test Case", "Tong so loi", "PASS", "CRITICAL",
+            assertThat(labels).contains("BÁO CÁO KIỂM THỬ", "Tổng số Test Case", "Tổng số lỗi", "PASS", "CRITICAL",
                     "Tester A");
-            assertThat(valueOf(overview, "Du an")).isEqualTo("P01 - Shop");
-            assertThat(numberOf(overview, "Tong so Test Case")).isEqualTo(4);
-            assertThat(numberOf(overview, "Ty le Pass tren so da thuc thi (%)")).isEqualTo(66.7);
+            assertThat(valueOf(overview, "Dự án")).isEqualTo("P01 - Shop");
+            assertThat(numberOf(overview, "Tổng số Test Case")).isEqualTo(4);
+            assertThat(numberOf(overview, "Tỷ lệ Pass trên số đã thực thi (%)")).isEqualTo(66.7);
             assertThat(numberOf(overview, "CRITICAL")).isEqualTo(1);
             assertThat(numberOf(overview, "BLOCKER")).isEqualTo(0);
             assertThat(numberOf(overview, "BLOCKED")).isEqualTo(0);
@@ -49,7 +49,7 @@ class ReportExcelWriterTest {
 
             Sheet tcs = wb.getSheet(ReportExcelWriter.SHEET_TEST_CASES);
             assertThat(tcs.getLastRowNum()).isEqualTo(1);
-            assertThat(tcs.getRow(0).getCell(0).getStringCellValue()).isEqualTo("Ma");
+            assertThat(tcs.getRow(0).getCell(0).getStringCellValue()).isEqualTo("Mã");
             assertThat(tcs.getRow(1).getCell(0).getStringCellValue()).isEqualTo("TC-0001");
             assertThat(tcs.getRow(1).getCell(4).getStringCellValue()).isEqualTo("FAIL");
 

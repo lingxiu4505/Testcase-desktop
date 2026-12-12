@@ -16,9 +16,9 @@ public final class RequirementSplitter {
 
     /** Cach tach. */
     public enum Mode {
-        WHOLE("Toan bo la 1 yeu cau"),
-        PARAGRAPH("Moi doan (cach nhau dong trong) la 1 yeu cau"),
-        HEADING("Tach theo dong bat dau bang ma yeu cau / so muc (REQ-01, FR1, 1., 2.3)...");
+        WHOLE("Toàn bộ là 1 yêu cầu"),
+        PARAGRAPH("Mỗi đoạn (cách nhau dòng trống) là 1 yêu cầu"),
+        HEADING("Tách theo dòng bắt đầu bằng mã yêu cầu / số mục (REQ-01, FR1, 1., 2.3)...");
 
         private final String label;
 

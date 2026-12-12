@@ -23,11 +23,11 @@ final class BugSteps {
             return null;
         }
         StringBuilder sb = new StringBuilder();
-        section(sb, "Dieu kien tien quyet", precondition);
-        section(sb, "Cac buoc thuc hien", steps);
-        section(sb, "Du lieu kiem thu", testData);
-        section(sb, "Ket qua mong doi", expectedResult);
-        section(sb, "Ket qua thuc te", actualResult);
+        section(sb, "Điều kiện tiên quyết", precondition);
+        section(sb, "Các bước thực hiện", steps);
+        section(sb, "Dữ liệu kiểm thử", testData);
+        section(sb, "Kết quả mong đợi", expectedResult);
+        section(sb, "Kết quả thực tế", actualResult);
         return sb.toString().stripTrailing();
     }
 

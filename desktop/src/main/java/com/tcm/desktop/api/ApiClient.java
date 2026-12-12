@@ -93,7 +93,7 @@ public final class ApiClient {
             }
             return JSON.readValue(res.body(), type);
         } catch (IOException e) {
-            throw new ApiException(res.statusCode(), "BAD_RESPONSE", "Phan hoi tu may chu khong hop le");
+            throw new ApiException(res.statusCode(), "BAD_RESPONSE", "Phản hồi từ máy chủ không hợp lệ");
         }
     }
 
@@ -108,9 +108,9 @@ public final class ApiClient {
             }
         }
         return switch (res.statusCode()) {
-            case 401 -> new ApiException(401, "UNAUTHORIZED", "Phien dang nhap da het han, vui long dang nhap lai");
-            case 403 -> new ApiException(403, "FORBIDDEN", "Ban khong co quyen thuc hien thao tac nay");
-            default -> new ApiException(res.statusCode(), "BAD_RESPONSE", "Phan hoi tu may chu khong hop le");
+            case 401 -> new ApiException(401, "UNAUTHORIZED", "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại");
+            case 403 -> new ApiException(403, "FORBIDDEN", "Bạn không có quyền thực hiện thao tác này");
+            default -> new ApiException(res.statusCode(), "BAD_RESPONSE", "Phản hồi từ máy chủ không hợp lệ");
         };
     }
 }

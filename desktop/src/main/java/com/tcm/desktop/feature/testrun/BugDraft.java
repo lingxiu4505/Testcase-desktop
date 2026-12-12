@@ -43,24 +43,24 @@ public final class BugDraft {
     }
 
     static String title(TestCaseDto tc) {
-        String t = "[" + tc.code() + "] " + tc.name() + " - that bai";
+        String t = "[" + tc.code() + "] " + tc.name() + " - thất bại";
         return t.length() > MAX_TITLE_LENGTH ? t.substring(0, MAX_TITLE_LENGTH - 3) + "..." : t;
     }
 
     static String description(TestCaseDto tc, TestResultDto result, String runName, int imageCount) {
         StringBuilder sb = new StringBuilder();
-        sb.append("Phat hien khi thuc thi Test Case ").append(tc.code());
+        sb.append("Phát hiện khi thực thi Test Case ").append(tc.code());
         if (runName != null && !runName.isBlank()) {
-            sb.append(" trong dot kiem thu \"").append(runName).append('"');
+            sb.append(" trong đợt kiểm thử \"").append(runName).append('"');
         }
-        sb.append(".\n\nKet qua mong doi:\n").append(nullToDash(tc.expectedResult()));
-        sb.append("\n\nKet qua thuc te:\n").append(nullToDash(result == null ? null : result.actualResult()));
+        sb.append(".\n\nKết quả mong đợi:\n").append(nullToDash(tc.expectedResult()));
+        sb.append("\n\nKết quả thực tế:\n").append(nullToDash(result == null ? null : result.actualResult()));
         if (result != null && result.note() != null && !result.note().isBlank()) {
-            sb.append("\n\nGhi chu cua Tester:\n").append(result.note().strip());
+            sb.append("\n\nGhi chú của Tester:\n").append(result.note().strip());
         }
         if (result != null && imageCount > 0) {
-            sb.append("\n\nAnh minh chung: ").append(imageCount)
-                    .append(" anh dinh kem o ket qua thuc thi #").append(result.id());
+            sb.append("\n\nẢnh minh chứng: ").append(imageCount)
+                    .append(" ảnh đính kèm ở kết quả thực thi #").append(result.id());
         }
         return sb.toString();
     }
@@ -68,11 +68,11 @@ public final class BugDraft {
     static String steps(TestCaseDto tc) {
         StringBuilder sb = new StringBuilder();
         if (tc.precondition() != null && !tc.precondition().isBlank()) {
-            sb.append("Dieu kien tien quyet:\n").append(tc.precondition().strip()).append("\n\n");
+            sb.append("Điều kiện tiên quyết:\n").append(tc.precondition().strip()).append("\n\n");
         }
-        sb.append("Cac buoc:\n").append(nullToDash(tc.steps()));
+        sb.append("Các bước:\n").append(nullToDash(tc.steps()));
         if (tc.testData() != null && !tc.testData().isBlank()) {
-            sb.append("\n\nDu lieu kiem thu:\n").append(tc.testData().strip());
+            sb.append("\n\nDữ liệu kiểm thử:\n").append(tc.testData().strip());
         }
         return sb.toString();
     }

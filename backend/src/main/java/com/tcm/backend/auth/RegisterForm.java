@@ -11,22 +11,22 @@ import jakarta.validation.constraints.Size;
  * khong phu thuoc jakarta.validation nen rang buoc dat o backend.
  */
 public record RegisterForm(
-        @NotBlank(message = "Ten dang nhap khong duoc de trong")
-        @Size(min = 3, max = 50, message = "Ten dang nhap dai 3-50 ky tu")
-        @Pattern(regexp = "^[A-Za-z0-9._-]*$", message = "Ten dang nhap chi gom chu, so, '.', '_' hoac '-'")
+        @NotBlank(message = "Tên đăng nhập không được để trống")
+        @Size(min = 3, max = 50, message = "Tên đăng nhập dài 3-50 ký tự")
+        @Pattern(regexp = "^[A-Za-z0-9._-]*$", message = "Tên đăng nhập chỉ gồm chữ, số, '.', '_' hoặc '-'")
         String username,
 
-        @NotBlank(message = "Email khong duoc de trong")
-        @Email(message = "Email khong hop le")
-        @Size(max = 120, message = "Email toi da 120 ky tu")
+        @NotBlank(message = "Email không được để trống")
+        @Email(message = "Email không hợp lệ")
+        @Size(max = 120, message = "Email tối đa 120 ký tự")
         String email,
 
-        @NotBlank(message = "Mat khau khong duoc de trong")
-        @Size(min = 6, max = 72, message = "Mat khau dai 6-72 ky tu")
+        @NotBlank(message = "Mật khẩu không được để trống")
+        @Size(min = 6, max = 72, message = "Mật khẩu dài 6-72 ký tự")
         String password,
 
-        @NotBlank(message = "Ho ten khong duoc de trong")
-        @Size(max = 120, message = "Ho ten toi da 120 ky tu")
+        @NotBlank(message = "Họ tên không được để trống")
+        @Size(max = 120, message = "Họ tên tối đa 120 ký tự")
         String fullName
 ) {
 

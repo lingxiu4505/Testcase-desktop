@@ -50,18 +50,18 @@ public class FileStorageService {
     public Attachment store(Attachment.OwnerType ownerType, Long ownerId, MultipartFile file) {
         checkOwnerAccess(ownerType, ownerId);
         if (file == null || file.isEmpty()) {
-            throw BusinessException.badRequest("EMPTY_FILE", "Tep rong");
+            throw BusinessException.badRequest("EMPTY_FILE", "Tệp rỗng");
         }
         String contentType = file.getContentType();
         if (contentType == null || !ALLOWED.contains(contentType)) {
-            throw BusinessException.badRequest("UNSUPPORTED_FILE", "Chi chap nhan anh PNG/JPEG/GIF/WEBP");
+            throw BusinessException.badRequest("UNSUPPORTED_FILE", "Chỉ chấp nhận ảnh PNG/JPEG/GIF/WEBP");
         }
         String originalName = displayName(file.getOriginalFilename());
         String stored = UUID.randomUUID() + "-" + safeName(originalName);
         try {
             file.transferTo(root.resolve(stored));
         } catch (IOException e) {
-            throw new IllegalStateException("Khong luu duoc tep", e);
+            throw new IllegalStateException("Không lưu được tệp", e);
         }
         Attachment a = new Attachment();
         a.setOwnerType(ownerType);
@@ -106,7 +106,7 @@ public class FileStorageService {
     /** Doi tuong chu phai ton tai va nguoi dung thuoc du an cua no; tra ve projectId. */
     private Long checkOwnerAccess(Attachment.OwnerType ownerType, Long ownerId) {
         if (ownerType == null || ownerId == null) {
-            throw BusinessException.badRequest("VALIDATION_ERROR", "Thieu doi tuong dinh kem");
+            throw BusinessException.badRequest("VALIDATION_ERROR", "Thiếu đối tượng đính kèm");
         }
         Long projectId = switch (ownerType) {
             case TEST_RESULT -> testResultRepository.findById(ownerId)

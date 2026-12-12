@@ -22,7 +22,7 @@ public final class FxAsync {
         task.setOnSucceeded(e -> onSuccess.accept(task.getValue()));
         task.setOnFailed(e -> {
             Throwable ex = task.getException();
-            String msg = ex instanceof ApiException api ? api.getMessage() : "Loi khong xac dinh: " + ex.getMessage();
+            String msg = ex instanceof ApiException api ? api.getMessage() : "Lỗi không xác định: " + ex.getMessage();
             Platform.runLater(() -> Alerts.error(msg));
         });
         Thread t = new Thread(task, "api-call");

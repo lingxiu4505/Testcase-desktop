@@ -26,7 +26,7 @@ public final class DialogSupport {
     public static void okCancel(Dialog<?> dialog, String okText) {
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
         ((Button) dialog.getDialogPane().lookupButton(ButtonType.OK)).setText(okText);
-        ((Button) dialog.getDialogPane().lookupButton(ButtonType.CANCEL)).setText("Huy");
+        ((Button) dialog.getDialogPane().lookupButton(ButtonType.CANCEL)).setText("Hủy");
     }
 
     /** Chan nut OK khi form loi va hien loi ngay tren hop thoai (khong dong hop thoai). */

@@ -34,31 +34,31 @@ public final class ExecutionHistoryDialog {
     public static void show(TestCaseDto tc, List<TestResultDto> history, Map<Long, String> runNames,
                             Map<Long, String> userNames) {
         Dialog<Void> dialog = new Dialog<>();
-        dialog.setTitle("Lich su thuc thi");
-        dialog.setHeaderText(TestCaseTexts.title(tc) + " - " + history.size() + " lan thuc thi");
+        dialog.setTitle("Lịch sử thực thi");
+        dialog.setHeaderText(TestCaseTexts.title(tc) + " - " + history.size() + " lần thực thi");
         dialog.setResizable(true);
         dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
 
         TableView<TestResultDto> table = new TableView<>();
-        table.getColumns().add(column("Thoi gian", 140, r -> TestRunTexts.time(r.executedAt())));
-        table.getColumns().add(column("Dot kiem thu", 180, r -> runNames.getOrDefault(r.testRunId(), "#" + r.testRunId())));
-        table.getColumns().add(column("Trang thai", 80, r -> TestCaseTexts.status(r.status())));
+        table.getColumns().add(column("Thời gian", 140, r -> TestRunTexts.time(r.executedAt())));
+        table.getColumns().add(column("Đợt kiểm thử", 180, r -> runNames.getOrDefault(r.testRunId(), "#" + r.testRunId())));
+        table.getColumns().add(column("Trạng thái", 80, r -> TestCaseTexts.status(r.status())));
         table.getColumns().add(column("Tester", 150, r -> r.testerId() == null ? ""
                 : userNames.getOrDefault(r.testerId(), "#" + r.testerId())));
-        table.getColumns().add(column("Ket qua thuc te", 260, r -> oneLine(r.actualResult())));
-        table.getColumns().add(column("Anh", 50, r -> r.attachmentIds() == null || r.attachmentIds().isEmpty()
+        table.getColumns().add(column("Kết quả thực tế", 260, r -> oneLine(r.actualResult())));
+        table.getColumns().add(column("Ảnh", 50, r -> r.attachmentIds() == null || r.attachmentIds().isEmpty()
                 ? "" : String.valueOf(r.attachmentIds().size())));
         table.getItems().setAll(history);
-        table.setPlaceholder(new Label("Test Case chua duoc thuc thi lan nao"));
+        table.setPlaceholder(new Label("Test Case chưa được thực thi lần nào"));
 
         TextArea detail = new TextArea();
         detail.setEditable(false);
         detail.setWrapText(true);
-        Button evidence = new Button("Xem anh minh chung");
+        Button evidence = new Button("Xem ảnh minh chứng");
         evidence.setDisable(true);
         table.getSelectionModel().selectedItemProperty().addListener((obs, o, r) -> {
-            detail.setText(r == null ? "" : "Ket qua thuc te:\n" + nvl(r.actualResult())
-                    + (r.note() == null ? "" : "\n\nGhi chu:\n" + r.note()));
+            detail.setText(r == null ? "" : "Kết quả thực tế:\n" + nvl(r.actualResult())
+                    + (r.note() == null ? "" : "\n\nGhi chú:\n" + r.note()));
             evidence.setDisable(r == null || r.attachmentIds() == null || r.attachmentIds().isEmpty());
         });
         evidence.setOnAction(e -> {
@@ -68,7 +68,7 @@ public final class ExecutionHistoryDialog {
             }
         });
 
-        VBox bottom = new VBox(6, new HBox(8, new Label("Chi tiet"), evidence), detail);
+        VBox bottom = new VBox(6, new HBox(8, new Label("Chi tiết"), evidence), detail);
         VBox.setVgrow(detail, Priority.ALWAYS);
         SplitPane split = new SplitPane(table, bottom);
         split.setOrientation(javafx.geometry.Orientation.VERTICAL);

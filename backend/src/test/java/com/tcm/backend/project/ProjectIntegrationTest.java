@@ -40,7 +40,7 @@ class ProjectIntegrationTest extends ApiTestSupport {
         mvc.perform(as(outsider, get(PROJECTS + "/" + projectId + "/members"))).andExpect(status().isForbidden());
 
         // PM khong thuoc du an cung khong sua/xoa/them module duoc
-        mvc.perform(as(otherPm, withJson(put(PROJECTS + "/" + projectId), projectJson(unique("C"), "Sua"))))
+        mvc.perform(as(otherPm, withJson(put(PROJECTS + "/" + projectId), projectJson(unique("C"), "Sửa"))))
                 .andExpect(status().isForbidden());
         mvc.perform(as(otherPm, delete(PROJECTS + "/" + projectId))).andExpect(status().isForbidden());
         mvc.perform(as(otherPm, withJson(post(modules(projectId)), "{\"name\":\"X\"}")))
@@ -72,7 +72,7 @@ class ProjectIntegrationTest extends ApiTestSupport {
 
     @Test
     void testerKhongTaoDuocDuAn() throws Exception {
-        mvc.perform(as(newUser(Role.TESTER), withJson(post(PROJECTS), projectJson(unique("C"), "Du an"))))
+        mvc.perform(as(newUser(Role.TESTER), withJson(post(PROJECTS), projectJson(unique("C"), "Dự án"))))
                 .andExpect(status().isForbidden());
     }
 
@@ -166,8 +166,8 @@ class ProjectIntegrationTest extends ApiTestSupport {
     void quanLyModule_suaXoaVaChongVongLap() throws Exception {
         TestUser pm = newUser(Role.PROJECT_MANAGER);
         long projectId = createProject(pm);
-        long parent = createModule(pm, projectId, "Dang nhap", null);
-        long child = createModule(pm, projectId, "Quen mat khau", parent);
+        long parent = createModule(pm, projectId, "Đăng nhập", null);
+        long child = createModule(pm, projectId, "Quên mật khẩu", parent);
 
         mvc.perform(as(pm, withJson(put(modules(projectId) + "/" + parent),
                         "{\"name\":\"Tai khoan\",\"description\":\"Mo ta\"}")))
@@ -220,7 +220,7 @@ class ProjectIntegrationTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.status").value("TODO"))
                 .andExpect(jsonPath("$.moduleName").value("Gio hang"))
                 .andExpect(jsonPath("$.assigneeId").value(tester.id()))
-                .andReturn().getResponse().getContentAsString();
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         long id = readJson(body).get("id").asLong();
 
         mvc.perform(as(pm, withJson(put(assignments(projectId) + "/" + id),
@@ -265,7 +265,7 @@ class ProjectIntegrationTest extends ApiTestSupport {
         addMember(pm, projectId, otherTester);
         String body = mvc.perform(as(pm, withJson(post(assignments(projectId)),
                         assignmentJson("Task", assignee.id(), null))))
-                .andReturn().getResponse().getContentAsString();
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         long id = readJson(body).get("id").asLong();
         String statusUrl = assignments(projectId) + "/" + id + "/status";
 
@@ -286,7 +286,7 @@ class ProjectIntegrationTest extends ApiTestSupport {
     private long createProject(TestUser owner) throws Exception {
         String body = mvc.perform(as(owner, withJson(post(PROJECTS), projectJson(unique("P"), "Du an test"))))
                 .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         return readJson(body).get("id").asLong();
     }
 
@@ -301,7 +301,7 @@ class ProjectIntegrationTest extends ApiTestSupport {
         m.put("parentId", parentId);
         String body = mvc.perform(as(manager, withJson(post(modules(projectId)), toJson(m))))
                 .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         return readJson(body).get("id").asLong();
     }
 

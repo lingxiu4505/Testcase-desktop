@@ -23,7 +23,7 @@ public class PromptBuilder {
     /** Gioi han do dai noi dung yeu cau gui sang AI (tranh vuot gioi han token / chi phi). */
     static final int MAX_REQUIREMENT_CHARS = 12_000;
     static final int MAX_EXTRA_INSTRUCTION_CHARS = 1_000;
-    static final String TRUNCATED_NOTE = "\n...(noi dung yeu cau da duoc cat bot do qua dai)";
+    static final String TRUNCATED_NOTE = "\n...(nội dung yêu cầu đã được cắt bớt do quá dài)";
 
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{\\{(\\w+)}}");
 
@@ -43,11 +43,11 @@ public class PromptBuilder {
                 .map(TestTechnique::name)
                 .collect(Collectors.joining(", "));
         String validity = options.includeInvalidCases()
-                ? "Sinh ca truong hop hop le (VALID) va khong hop le (INVALID)."
-                : "Chi sinh truong hop hop le (VALID).";
+                ? "Sinh cả trường hợp hợp lệ (VALID) và không hợp lệ (INVALID)."
+                : "Chỉ sinh trường hợp hợp lệ (VALID).";
         String extra = options.extraInstruction() == null || options.extraInstruction().isBlank()
                 ? ""
-                : "Gop y cua Tester cho lan sinh lai: "
+                : "Góp ý của Tester cho lần sinh lại: "
                         + truncate(options.extraInstruction().strip(), MAX_EXTRA_INSTRUCTION_CHARS, "...");
 
         return fill(Map.of(
@@ -63,8 +63,8 @@ public class PromptBuilder {
 
     /** Nhac lai AI khi lan truoc tra ve JSON hong (AiTestCaseService thu lai 1 lan). */
     public String buildRetry(String originalPrompt) {
-        return originalPrompt + "\n\nLUU Y: Phan hoi truoc cua ban KHONG phai JSON hop le. "
-                + "Hay tra loi lai CHI bang mot mang JSON dung dinh dang tren, khong kem bat ky van ban nao khac.";
+        return originalPrompt + "\n\nLƯU Ý: Phản hồi trước của bạn KHÔNG phải JSON hợp lệ. "
+                + "Hãy trả lời lại CHỈ bằng một mảng JSON đúng định dạng trên, không kèm bất kỳ văn bản nào khác.";
     }
 
     static int maxCases(Integer requested) {

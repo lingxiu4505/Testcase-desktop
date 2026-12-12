@@ -34,10 +34,10 @@ public class AiTestCaseService {
 
     public AiGenerationResultDto generate(Long projectId, AiGenerateRequest request) {
         if (request == null || request.requirementId() == null) {
-            throw BusinessException.badRequest("NO_REQUIREMENT", "Chon yeu cau can sinh Test Case");
+            throw BusinessException.badRequest("NO_REQUIREMENT", "Chọn yêu cầu cần sinh Test Case");
         }
         if (request.techniques() == null || request.techniques().isEmpty()) {
-            throw BusinessException.badRequest("NO_TECHNIQUE", "Chon it nhat mot ky thuat kiem thu");
+            throw BusinessException.badRequest("NO_TECHNIQUE", "Chọn ít nhất một kỹ thuật kiểm thử");
         }
         Requirement req = requirementService.get(projectId, request.requirementId());
         String prompt = promptBuilder.build(req, request);
@@ -67,7 +67,7 @@ public class AiTestCaseService {
     /** NFR08: chi nhung Test Case Tester da duyet moi duoc luu vao du an. */
     public List<TestCaseDto> approve(Long projectId, List<TestCaseDto> approvedDrafts) {
         if (approvedDrafts == null || approvedDrafts.isEmpty()) {
-            throw BusinessException.badRequest("NO_DRAFT", "Chon it nhat mot Test Case de duyet");
+            throw BusinessException.badRequest("NO_DRAFT", "Chọn ít nhất một Test Case để duyệt");
         }
         return testCaseService.saveApprovedAiDrafts(projectId, approvedDrafts);
     }
@@ -85,10 +85,10 @@ public class AiTestCaseService {
             if (!BAD_RESPONSE_CODE.equals(first.getCode())) {
                 throw first;
             }
-            log.warn("AI ({}) tra ve ket qua khong hop le cho yeu cau {}: {} -> thu lai 1 lan",
+            log.warn("AI ({}) trả về kết quả không hợp lệ cho yêu cầu {}: {} -> thử lại 1 lần",
                     aiProvider.name(), req.getCode(), first.getMessage());
             String retryRaw = aiProvider.complete(promptBuilder.buildRetry(prompt));
-            job.setRawResponse("--- LAN 1 ---\n" + raw + "\n--- LAN 2 (thu lai) ---\n" + retryRaw);
+            job.setRawResponse("--- LẦN 1 ---\n" + raw + "\n--- LẦN 2 (thử lại) ---\n" + retryRaw);
             return responseParser.parse(retryRaw, req.getId(), req.getCode());
         }
     }

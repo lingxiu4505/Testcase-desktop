@@ -40,7 +40,7 @@ public class OpenAiProvider extends AbstractHttpAiProvider {
 
         JsonNode text = res == null ? null : res.at("/choices/0/message/content");
         if (text == null || text.isMissingNode()) {
-            throw AiException.badResponse("khong co choices");
+            throw AiException.badResponse("không có choices");
         }
         return text.asText();
     }

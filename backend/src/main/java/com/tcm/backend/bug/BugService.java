@@ -93,9 +93,9 @@ public class BugService {
     public BugDto create(Long projectId, BugDto dto) {
         Project project = projectAccess.check(projectId);
         User me = CurrentUser.get();
-        requireQa(me, "Developer khong tao bao cao loi - hay de Tester/PM tao");
+        requireQa(me, "Developer không tạo báo cáo lỗi - hãy để Tester/PM tạo");
         if (dto == null) {
-            throw BusinessException.badRequest("VALIDATION_ERROR", "Thieu du lieu loi");
+            throw BusinessException.badRequest("VALIDATION_ERROR", "Thiếu dữ liệu lỗi");
         }
 
         TestResult result = dto.testResultId() == null ? null : loadResult(projectId, dto.testResultId());
@@ -104,7 +104,7 @@ public class BugService {
             testCase = loadTestCase(projectId, dto.testCaseId());
             if (result != null && !result.getTestCase().getId().equals(testCase.getId())) {
                 throw BusinessException.badRequest("TEST_RESULT_MISMATCH",
-                        "Ket qua thuc thi khong thuoc Test Case da chon");
+                        "Kết quả thực thi không thuộc Test Case đã chọn");
             }
         } else if (result != null) {
             testCase = result.getTestCase();
@@ -129,7 +129,7 @@ public class BugService {
         bug.setTestResult(result);
         bug.setReporter(me);
         bugRepository.save(bug);
-        log(bug, null, BugStatus.NEW, "Tao loi");
+        log(bug, null, BugStatus.NEW, "Tạo lỗi");
         return toDto(bug, List.of());
     }
 
@@ -141,10 +141,10 @@ public class BugService {
         User me = CurrentUser.get();
         boolean isReporter = bug.getReporter().getId().equals(me.getId());
         if (!isReporter && me.getRole() != Role.ADMIN && me.getRole() != Role.PROJECT_MANAGER) {
-            throw forbidden("Chi nguoi bao loi, Project Manager hoac Admin moi duoc sua loi");
+            throw forbidden("Chỉ người báo lỗi, Project Manager hoặc Admin mới được sửa lỗi");
         }
         if (dto == null) {
-            throw BusinessException.badRequest("VALIDATION_ERROR", "Thieu du lieu loi");
+            throw BusinessException.badRequest("VALIDATION_ERROR", "Thiếu dữ liệu lỗi");
         }
         bug.setTitle(requireTitle(dto.title(), null));
         bug.setDescription(blankToNull(dto.description()));
@@ -165,32 +165,32 @@ public class BugService {
     public BugDto assign(Long projectId, Long bugId, Long developerId) {
         projectAccess.check(projectId);
         Bug bug = load(projectId, bugId);
-        requireQa(CurrentUser.get(), "Chi Tester, Project Manager hoac Admin moi duoc phan cong xu ly loi");
+        requireQa(CurrentUser.get(), "Chỉ Tester, Project Manager hoặc Admin mới được phân công xử lý lỗi");
         if (bug.getStatus() == BugStatus.CLOSED) {
-            throw BusinessException.badRequest("BUG_CLOSED", "Loi da dong, khong the phan cong lai");
+            throw BusinessException.badRequest("BUG_CLOSED", "Lỗi đã đóng, không thể phân công lại");
         }
         if (developerId == null) {
-            throw BusinessException.badRequest("ASSIGNEE_REQUIRED", "Chua chon Developer xu ly loi");
+            throw BusinessException.badRequest("ASSIGNEE_REQUIRED", "Chưa chọn Developer xử lý lỗi");
         }
         User dev = userRepository.findById(developerId)
                 .orElseThrow(() -> BusinessException.notFound("User", developerId));
         if (dev.getRole() != Role.DEVELOPER) {
-            throw BusinessException.badRequest("ASSIGNEE_NOT_DEVELOPER", "Chi phan cong loi cho Developer");
+            throw BusinessException.badRequest("ASSIGNEE_NOT_DEVELOPER", "Chỉ phân công lỗi cho Developer");
         }
         if (!dev.isActive()) {
-            throw BusinessException.badRequest("USER_DISABLED", "Tai khoan '" + dev.getUsername() + "' dang bi khoa");
+            throw BusinessException.badRequest("USER_DISABLED", "Tài khoản '" + dev.getUsername() + "' đang bị khóa");
         }
         if (!projectRepository.isOwnerOrMember(projectId, developerId)) {
-            throw BusinessException.badRequest("ASSIGNEE_NOT_MEMBER", "Developer phai la thanh vien du an");
+            throw BusinessException.badRequest("ASSIGNEE_NOT_MEMBER", "Developer phải là thành viên dự án");
         }
         boolean reassign = bug.getAssignee() != null;
         bug.setAssignee(dev);
         if (bug.getStatus() == BugStatus.NEW) {
-            changeStatus(bug, BugStatus.ASSIGNED, "Phan cong cho " + dev.getFullName());
+            changeStatus(bug, BugStatus.ASSIGNED, "Phân công cho " + dev.getFullName());
         } else {
             // giu nguyen trang thai, van ghi lai lich su chuyen giao
             log(bug, bug.getStatus(), bug.getStatus(),
-                    (reassign ? "Chuyen giao cho " : "Phan cong cho ") + dev.getFullName());
+                    (reassign ? "Chuyển giao cho " : "Phân công cho ") + dev.getFullName());
         }
         return toDto(bug);
     }
@@ -201,7 +201,7 @@ public class BugService {
         projectAccess.check(projectId);
         Bug bug = load(projectId, bugId);
         if (target == null) {
-            throw BusinessException.badRequest("STATUS_REQUIRED", "Chua chon trang thai moi");
+            throw BusinessException.badRequest("STATUS_REQUIRED", "Chưa chọn trạng thái mới");
         }
         BugStatus current = bug.getStatus();
         if (!current.canTransitionTo(target)) {
@@ -209,14 +209,14 @@ public class BugService {
         }
         if (target == BugStatus.ASSIGNED && bug.getAssignee() == null) {
             throw BusinessException.badRequest("ASSIGNEE_REQUIRED",
-                    "Hay phan cong Developer (chuc nang Phan cong) truoc khi chuyen sang ASSIGNED");
+                    "Hãy phân công Developer (chức năng Phân công) trước khi chuyển sang trạng thái Đã phân công");
         }
         User me = CurrentUser.get();
         boolean isAssignee = bug.getAssignee() != null && bug.getAssignee().getId().equals(me.getId());
         if (!BugActor.canMoveTo(target, me.getRole(), isAssignee)) {
             throw forbidden(BugActor.forTarget(target) == BugActor.ASSIGNEE
-                    ? "Chi Developer duoc giao loi nay moi duoc chuyen sang " + target
-                    : "Chi Tester, Project Manager hoac Admin moi duoc chuyen loi sang " + target);
+                    ? "Chỉ Developer được giao lỗi này mới được chuyển sang " + target
+                    : "Chỉ Tester, Project Manager hoặc Admin mới được chuyển lỗi sang " + target);
         }
         changeStatus(bug, target, blankToNull(comment));
         return toDto(bug);
@@ -230,7 +230,7 @@ public class BugService {
         projectAccess.check(projectId);
         Bug bug = load(projectId, bugId);
         if (file == null || file.isEmpty()) {
-            throw BusinessException.badRequest("FILE_REQUIRED", "Chua chon tep anh");
+            throw BusinessException.badRequest("FILE_REQUIRED", "Chưa chọn tệp ảnh");
         }
         storageService.store(Attachment.OwnerType.BUG, bug.getId(), file);
         return toDto(bug);
@@ -288,10 +288,10 @@ public class BugService {
     private static String requireTitle(String title, TestCase testCase) {
         String t = blankToNull(title);
         if (t == null && testCase != null) {
-            t = "Test Case " + testCase.getCode() + " that bai: " + testCase.getName();
+            t = "Test Case " + testCase.getCode() + " thất bại: " + testCase.getName();
         }
         if (t == null) {
-            throw BusinessException.badRequest("VALIDATION_ERROR", "Tieu de loi khong duoc de trong");
+            throw BusinessException.badRequest("VALIDATION_ERROR", "Tiêu đề lỗi không được để trống");
         }
         t = t.strip();
         return t.length() <= MAX_TITLE_LENGTH ? t : t.substring(0, MAX_TITLE_LENGTH);
@@ -339,8 +339,8 @@ public class BugService {
 
     private static BusinessException invalidTransition(BugStatus from, BugStatus to) {
         return BusinessException.badRequest("INVALID_TRANSITION",
-                "Khong the chuyen loi tu " + from + " sang " + to
-                        + (from.nextStatuses().isEmpty() ? " (loi da dong)" : " - buoc hop le: " + from.nextStatuses()));
+                "Không thể chuyển lỗi từ " + from + " sang " + to
+                        + (from.nextStatuses().isEmpty() ? " (lỗi đã đóng)" : " - bước hợp lệ: " + from.nextStatuses()));
     }
 
     private static BusinessException forbidden(String message) {

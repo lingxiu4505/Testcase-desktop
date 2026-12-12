@@ -71,20 +71,20 @@ public class TestRunService {
     public TestRunDto create(Long projectId, TestRunDto dto) {
         Project project = testCaseService.checkEdit(projectId);
         if (dto == null) {
-            throw BusinessException.badRequest("VALIDATION_ERROR", "Thieu du lieu dot kiem thu");
+            throw BusinessException.badRequest("VALIDATION_ERROR", "Thiếu dữ liệu đợt kiểm thử");
         }
         String name = dto.name() == null ? "" : dto.name().strip();
         if (name.isEmpty()) {
-            throw BusinessException.badRequest("VALIDATION_ERROR", "Ten dot kiem thu khong duoc de trong");
+            throw BusinessException.badRequest("VALIDATION_ERROR", "Tên đợt kiểm thử không được để trống");
         }
         if (name.length() > MAX_NAME_LENGTH) {
-            throw BusinessException.badRequest("VALIDATION_ERROR", "Ten dot kiem thu toi da " + MAX_NAME_LENGTH + " ky tu");
+            throw BusinessException.badRequest("VALIDATION_ERROR", "Tên đợt kiểm thử tối đa " + MAX_NAME_LENGTH + " ký tự");
         }
         if (dto.startDate() != null && dto.endDate() != null && dto.endDate().isBefore(dto.startDate())) {
-            throw BusinessException.badRequest("VALIDATION_ERROR", "Ngay ket thuc phai sau ngay bat dau");
+            throw BusinessException.badRequest("VALIDATION_ERROR", "Ngày kết thúc phải sau ngày bắt đầu");
         }
         if (dto.testCaseIds() == null || dto.testCaseIds().isEmpty()) {
-            throw BusinessException.badRequest("NO_TEST_CASE", "Chon it nhat mot Test Case cho dot kiem thu");
+            throw BusinessException.badRequest("NO_TEST_CASE", "Chọn ít nhất một Test Case cho đợt kiểm thử");
         }
         Set<Long> caseIds = new LinkedHashSet<>(dto.testCaseIds());
         List<TestCase> cases = caseIds.stream().map(id -> testCaseService.get(projectId, id)).toList();
@@ -114,7 +114,7 @@ public class TestRunService {
         TestRun run = getRun(projectId, runId);
         if (!run.getStatus().canTransitionTo(target)) {
             throw BusinessException.badRequest("INVALID_TRANSITION",
-                    "Khong the chuyen dot kiem thu tu " + run.getStatus() + " sang " + target);
+                    "Không thể chuyển đợt kiểm thử từ " + run.getStatus() + " sang " + target);
         }
         applyStatus(run, target);
         return toDto(run, caseIds(resultRepository.findByTestRunIdOrderByIdAsc(runId)));
@@ -153,15 +153,15 @@ public class TestRunService {
                 .filter(r -> r.getTestRun().getProject().getId().equals(projectId))
                 .orElseThrow(() -> BusinessException.notFound("TestResult", resultId));
         if (status == null) {
-            throw BusinessException.badRequest("VALIDATION_ERROR", "Chon trang thai thuc thi (Pass/Fail/Blocked/Not Run)");
+            throw BusinessException.badRequest("VALIDATION_ERROR", "Chọn trạng thái thực thi (Pass/Fail/Blocked/Not Run)");
         }
         String actual = blankToNull(actualResult);
         if (status == TestStatus.FAIL && actual == null) {
-            throw BusinessException.badRequest("VALIDATION_ERROR", "Nhap ket qua thuc te khi Test Case bi Fail");
+            throw BusinessException.badRequest("VALIDATION_ERROR", "Nhập kết quả thực tế khi Test Case bị Fail");
         }
         TestRun run = current.getTestRun();
         if (run.getStatus() == TestRunStatus.COMPLETED) {
-            throw BusinessException.badRequest("RUN_COMPLETED", "Dot kiem thu da hoan thanh - khong nhap ket qua duoc nua");
+            throw BusinessException.badRequest("RUN_COMPLETED", "Đợt kiểm thử đã hoàn thành - không nhập kết quả được nữa");
         }
         if (run.getStatus() == TestRunStatus.PLANNED) {
             applyStatus(run, TestRunStatus.IN_PROGRESS);

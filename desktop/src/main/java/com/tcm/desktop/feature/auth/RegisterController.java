@@ -36,7 +36,7 @@ public class RegisterController {
             Session.start(res.accessToken(), res.user());
             Navigator.goTo(View.MAIN);
             Navigator.goTo(View.PROJECTS);
-            Alerts.info("Dang ky thanh cong. Chao mung " + res.user().fullName() + "!");
+            Alerts.info("Đăng ký thành công. Chào mừng " + res.user().fullName() + "!");
         });
     }
 

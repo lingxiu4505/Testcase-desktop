@@ -117,7 +117,7 @@ public class TestRunsController {
             return row;
         });
 
-        resultFilter.getItems().setAll(Choice.list("(Moi trang thai)", Arrays.asList(TestStatus.values()),
+        resultFilter.getItems().setAll(Choice.list("(Mọi trạng thái)", Arrays.asList(TestStatus.values()),
                 TestCaseTexts::status));
         resultFilter.getSelectionModel().selectFirst();
         resultFilter.valueProperty().addListener((obs, o, n) -> shownResults.setPredicate(
@@ -136,11 +136,11 @@ public class TestRunsController {
 
         ProjectDto project = Session.currentProject();
         if (project == null) {
-            titleLabel.setText("Thuc thi kiem thu - hay chon du an o man hinh Du an");
-            statusLabel.setText("Chua chon du an");
+            titleLabel.setText("Thực thi kiểm thử - hãy chọn dự án ở màn hình Dự án");
+            statusLabel.setText("Chưa chọn dự án");
             return;
         }
-        titleLabel.setText("Thuc thi kiem thu - " + project.name());
+        titleLabel.setText("Thực thi kiểm thử - " + project.name());
         reloadAll();
     }
 
@@ -164,10 +164,10 @@ public class TestRunsController {
 
     private void loadRuns(Long selectId) {
         Long projectId = projectId();
-        statusLabel.setText("Dang tai...");
+        statusLabel.setText("Đang tải...");
         FxAsync.run(() -> TestRunApi.list(projectId), runs -> {
             runTable.getItems().setAll(runs);
-            statusLabel.setText(runs.size() + " dot kiem thu");
+            statusLabel.setText(runs.size() + " đợt kiểm thử");
             runs.stream().filter(r -> r.id().equals(selectId)).findFirst()
                     .ifPresentOrElse(r -> runTable.getSelectionModel().select(r), () -> onRunSelected(null));
         });
@@ -184,12 +184,12 @@ public class TestRunsController {
         List<TestCaseDto> all = cases.values().stream()
                 .sorted((a, b) -> a.code().compareToIgnoreCase(b.code())).toList();
         if (all.isEmpty()) {
-            Alerts.error("Du an chua co Test Case nao - hay tao Test Case truoc");
+            Alerts.error("Dự án chưa có Test Case nào - hãy tạo Test Case trước");
             return;
         }
         TestRunDialogs.createRun(all).ifPresent(dto -> FxAsync.run(() -> TestRunApi.create(projectId, dto), saved -> {
             loadRuns(saved.id());
-            statusLabel.setText("Da tao dot " + saved.name() + " voi " + saved.testCaseIds().size() + " Test Case");
+            statusLabel.setText("Đã tạo đợt " + saved.name() + " với " + saved.testCaseIds().size() + " Test Case");
         }));
     }
 
@@ -205,8 +205,8 @@ public class TestRunsController {
             return;
         }
         RunProgress p = RunProgress.of(results);
-        String warn = p.count(TestStatus.NOT_RUN) > 0 ? "\nCon " + p.count(TestStatus.NOT_RUN) + " Test Case chua chay." : "";
-        if (Alerts.confirm("Hoan thanh dot \"" + run.name() + "\"? Sau do khong nhap ket qua duoc nua." + warn)) {
+        String warn = p.count(TestStatus.NOT_RUN) > 0 ? "\nCòn " + p.count(TestStatus.NOT_RUN) + " Test Case chưa chạy." : "";
+        if (Alerts.confirm("Hoàn thành đợt \"" + run.name() + "\"? Sau đó không nhập kết quả được nữa." + warn)) {
             changeStatus(TestRunStatus.COMPLETED);
         }
     }
@@ -219,7 +219,7 @@ public class TestRunsController {
         }
         FxAsync.run(() -> TestRunApi.changeStatus(projectId, run.id(), target), saved -> {
             loadRuns(saved.id());
-            statusLabel.setText("Dot " + saved.name() + ": " + TestRunTexts.runStatus(saved.status()));
+            statusLabel.setText("Đợt " + saved.name() + ": " + TestRunTexts.runStatus(saved.status()));
         });
     }
 
@@ -230,7 +230,7 @@ public class TestRunsController {
         if (projectId == null || run == null) {
             return;
         }
-        if (!Alerts.confirm("Xoa dot kiem thu \"" + run.name() + "\" va toan bo ket qua cua dot?")) {
+        if (!Alerts.confirm("Xóa đợt kiểm thử \"" + run.name() + "\" và toàn bộ kết quả của đợt?")) {
             return;
         }
         FxAsync.run(() -> {
@@ -238,7 +238,7 @@ public class TestRunsController {
             return run;
         }, deleted -> {
             loadRuns(null);
-            statusLabel.setText("Da xoa dot " + deleted.name());
+            statusLabel.setText("Đã xóa đợt " + deleted.name());
         });
     }
 
@@ -254,7 +254,7 @@ public class TestRunsController {
         }
         TestCaseDto tc = caseOf(result).orElse(null);
         if (tc == null) {
-            Alerts.error("Khong tim thay Test Case #" + result.testCaseId() + " - bam Lam moi");
+            Alerts.error("Không tìm thấy Test Case #" + result.testCaseId() + " - bấm Làm mới");
             return;
         }
         TestRunDialogs.execute(tc, result).ifPresent(input -> FxAsync.run(() -> {
@@ -263,10 +263,10 @@ public class TestRunsController {
             return saved;
         }, saved -> {
             statusLabel.setText(tc.code() + ": " + TestCaseTexts.status(saved.status())
-                    + (input.evidence().isEmpty() ? "" : " (" + input.evidence().size() + " anh)"));
+                    + (input.evidence().isEmpty() ? "" : " (" + input.evidence().size() + " ảnh)"));
             loadResults(run, saved.id());
             loadRuns(run.id());
-            if (saved.status() == TestStatus.FAIL && Alerts.confirm("Test Case bi Fail. Tao Bug ngay?")) {
+            if (saved.status() == TestStatus.FAIL && Alerts.confirm("Test Case bị Fail. Tạo Bug ngay?")) {
                 openBugForm(projectId, run, tc, saved, input.evidence().size());
             }
         }));
@@ -300,8 +300,8 @@ public class TestRunsController {
         BugDto draft = BugDraft.from(projectId, tc, result, run.name(), images);
         TestRunDialogs.bug(draft, TestCaseTexts.title(tc)).ifPresent(bug ->
                 FxAsync.run(() -> TestRunApi.createBug(projectId, bug),
-                        saved -> Alerts.info("Da tao Bug " + (saved == null || saved.code() == null ? "" : saved.code())
-                                + " cho " + tc.code() + ". Theo doi tai man hinh Bug.")));
+                        saved -> Alerts.info("Đã tạo Bug " + (saved == null || saved.code() == null ? "" : saved.code())
+                                + " cho " + tc.code() + ". Theo dõi tại màn hình Bug.")));
     }
 
     @FXML
@@ -330,7 +330,7 @@ public class TestRunsController {
         deleteRunButton.setDisable(!has);
         if (!has) {
             results.clear();
-            runTitleLabel.setText("Chon mot dot kiem thu");
+            runTitleLabel.setText("Chọn một đợt kiểm thử");
             updateProgress();
             onResultSelected(null);
             return;
@@ -371,15 +371,15 @@ public class TestRunsController {
         }
         TestCaseDto tc = caseOf(r).orElse(null);
         StringBuilder sb = new StringBuilder(TestCaseTexts.details(tc, null, null, null));
-        sb.append("\n\n--- Lan thuc thi nay ---\nTrang thai: ").append(TestCaseTexts.status(r.status()));
+        sb.append("\n\n--- Lần thực thi này ---\nTrạng thái: ").append(TestCaseTexts.status(r.status()));
         if (r.executedAt() != null) {
-            sb.append("\nThoi gian: ").append(TestRunTexts.time(r.executedAt()));
+            sb.append("\nThời gian: ").append(TestRunTexts.time(r.executedAt()));
         }
         if (r.actualResult() != null) {
-            sb.append("\nKet qua thuc te:\n").append(r.actualResult());
+            sb.append("\nKết quả thực tế:\n").append(r.actualResult());
         }
         if (r.note() != null) {
-            sb.append("\nGhi chu:\n").append(r.note());
+            sb.append("\nGhi chú:\n").append(r.note());
         }
         detailArea.setText(sb.toString());
     }
@@ -387,7 +387,7 @@ public class TestRunsController {
     private void updateProgress() {
         RunProgress p = RunProgress.of(results);
         progressBar.setProgress(p.ratio());
-        progressLabel.setText(results.isEmpty() ? "" : p.summary() + " - Ti le Pass " + p.passRate() + "%");
+        progressLabel.setText(results.isEmpty() ? "" : p.summary() + " - Tỉ lệ Pass " + p.passRate() + "%");
     }
 
     private java.util.Optional<TestCaseDto> caseOf(TestResultDto r) {
@@ -423,7 +423,7 @@ public class TestRunsController {
     private Long requireProject() {
         Long id = projectId();
         if (id == null) {
-            Alerts.error("Hay chon du an truoc (man hinh Du an)");
+            Alerts.error("Hãy chọn dự án trước (màn hình Dự án)");
         }
         return id;
     }

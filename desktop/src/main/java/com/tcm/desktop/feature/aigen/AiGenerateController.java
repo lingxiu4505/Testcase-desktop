@@ -121,7 +121,7 @@ public class AiGenerateController {
     private void loadRequirements() {
         ProjectDto project = Session.currentProject();
         if (project == null) {
-            statusLabel.setText("Hay chon du an o man hinh Du an");
+            statusLabel.setText("Hãy chọn dự án ở màn hình Dự án");
             return;
         }
         Long selectedId = requirementCombo.getValue() == null ? null : requirementCombo.getValue().id();
@@ -129,7 +129,7 @@ public class AiGenerateController {
             requirementCombo.getItems().setAll(list);
             list.stream().filter(r -> r.id().equals(selectedId)).findFirst().ifPresent(requirementCombo::setValue);
             if (list.isEmpty()) {
-                statusLabel.setText("Du an chua co yeu cau - them o man hinh Yeu cau");
+                statusLabel.setText("Dự án chưa có yêu cầu - thêm ở màn hình Yêu cầu");
             }
         });
     }
@@ -138,21 +138,21 @@ public class AiGenerateController {
     private void onGenerate() {
         ProjectDto project = Session.currentProject();
         if (project == null) {
-            Alerts.error("Hay chon du an truoc");
+            Alerts.error("Hãy chọn dự án trước");
             return;
         }
         RequirementDto requirement = requirementCombo.getValue();
         if (requirement == null) {
-            Alerts.error("Chon yeu cau can sinh Test Case");
+            Alerts.error("Chọn yêu cầu cần sinh Test Case");
             return;
         }
         Set<TestTechnique> techniques = selectedTechniques();
         if (techniques.isEmpty()) {
-            Alerts.error("Chon it nhat mot ky thuat kiem thu");
+            Alerts.error("Chọn ít nhất một kỹ thuật kiểm thử");
             return;
         }
         if (!draftTable.getItems().isEmpty()
-                && !Alerts.confirm("Cac ban nhap chua duyet hien tai se bi thay bang ket qua moi. Tiep tuc?")) {
+                && !Alerts.confirm("Các bản nháp chưa duyệt hiện tại sẽ bị thay bằng kết quả mới. Tiếp tục?")) {
             return;
         }
         AiGenerateRequest req = new AiGenerateRequest(
@@ -161,12 +161,12 @@ public class AiGenerateController {
                 invalidCheck.isSelected(),
                 maxCasesSpinner.getValue(),
                 feedbackArea.getText() == null || feedbackArea.getText().isBlank() ? null : feedbackArea.getText().strip());
-        runBusy("Dang cho AI sinh Test Case cho " + requirement.code() + "...",
+        runBusy("Đang chờ AI sinh Test Case cho " + requirement.code() + "...",
                 () -> AiApi.generate(project.id(), req),
                 res -> {
                     draftTable.getItems().setAll(res.drafts());
-                    statusLabel.setText(res.drafts().size() + " ban nhap tu " + res.provider() + " (" + res.model()
-                            + ") - hay xem lai, sua, tu choi hoac duyet");
+                    statusLabel.setText(res.drafts().size() + " bản nháp từ " + res.provider() + " (" + res.model()
+                            + ") - hãy xem lại, sửa, từ chối hoặc duyệt");
                 });
     }
 
@@ -186,7 +186,7 @@ public class AiGenerateController {
             return;
         }
         draftTable.getItems().removeAll(selected);
-        statusLabel.setText("Da tu choi " + selected.size() + " ban nhap");
+        statusLabel.setText("Đã từ chối " + selected.size() + " bản nháp");
     }
 
     /** NFR08: chi luu cac dong Tester da chon (duyet). */
@@ -195,16 +195,16 @@ public class AiGenerateController {
         ProjectDto project = Session.currentProject();
         List<TestCaseDto> selected = List.copyOf(draftTable.getSelectionModel().getSelectedItems());
         if (project == null || selected.isEmpty()) {
-            Alerts.error("Chon it nhat mot Test Case de duyet");
+            Alerts.error("Chọn ít nhất một Test Case để duyệt");
             return;
         }
-        runBusy("Dang luu " + selected.size() + " Test Case...",
+        runBusy("Đang lưu " + selected.size() + " Test Case...",
                 () -> AiApi.approve(project.id(), selected),
                 saved -> {
                     draftTable.getItems().removeAll(selected);
-                    statusLabel.setText("Da luu " + saved.size() + " Test Case vao du an");
+                    statusLabel.setText("Đã lưu " + saved.size() + " Test Case vào dự án");
                     loadRequirements();   // cap nhat so Test Case lien ket
-                    Alerts.info("Da luu " + saved.size() + " Test Case vao du an");
+                    Alerts.info("Đã lưu " + saved.size() + " Test Case vào dự án");
                 });
     }
 

@@ -17,16 +17,16 @@ class PromptBuilderTest {
 
     @Test
     void fillsAllPlaceholdersOfRealTemplate() {
-        String prompt = builder.build(requirement("REQ-01", "Dang nhap", "Mat khau 8-20 ky tu"),
+        String prompt = builder.build(requirement("REQ-01", "Đăng nhập", "Mat khau 8-20 ky tu"),
                 request(EnumSet.of(TestTechnique.BOUNDARY_VALUE_ANALYSIS, TestTechnique.EQUIVALENCE_PARTITIONING),
                         true, 10, null));
 
         assertThat(prompt)
                 .doesNotContain("{{")
                 .contains("EQUIVALENCE_PARTITIONING, BOUNDARY_VALUE_ANALYSIS")
-                .contains("hop le (VALID) va khong hop le (INVALID)")
-                .contains("So Test Case toi da: 10")
-                .contains("=== YEU CAU REQ-01: Dang nhap ===")
+                .contains("hợp lệ (VALID) và không hợp lệ (INVALID)")
+                .contains("Số Test Case tối đa: 10")
+                .contains("=== YÊU CẦU REQ-01: Đăng nhập ===")
                 .contains("Mat khau 8-20 ky tu")
                 .doesNotContain("Gop y cua Tester");
     }
@@ -36,7 +36,7 @@ class PromptBuilderTest {
         String prompt = builder.build(requirement("R", "T", "C"),
                 request(EnumSet.of(TestTechnique.DECISION_TABLE), false, null, null));
 
-        assertThat(prompt).contains("Chi sinh truong hop hop le (VALID).").doesNotContain("INVALID).");
+        assertThat(prompt).contains("Chỉ sinh trường hợp hợp lệ (VALID).").doesNotContain("INVALID).");
     }
 
     @Test
@@ -52,7 +52,7 @@ class PromptBuilderTest {
         String prompt = builder.build(requirement("R", "T", "C"),
                 request(EnumSet.of(TestTechnique.STATE_TRANSITION), true, null, "  Them TH het phien  "));
 
-        assertThat(prompt).contains("Gop y cua Tester cho lan sinh lai: Them TH het phien");
+        assertThat(prompt).contains("Góp ý của Tester cho lần sinh lại: Them TH het phien");
     }
 
     @Test
@@ -81,7 +81,7 @@ class PromptBuilderTest {
     void retryPromptKeepsOriginalAndAsksForJsonOnly() {
         String retry = builder.buildRetry("PROMPT GOC");
 
-        assertThat(retry).startsWith("PROMPT GOC").contains("KHONG phai JSON hop le");
+        assertThat(retry).startsWith("PROMPT GOC").contains("KHÔNG phải JSON hợp lệ");
     }
 
     private static Requirement requirement(String code, String title, String content) {

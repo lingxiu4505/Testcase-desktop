@@ -26,9 +26,9 @@ class RequirementAccessIntegrationTest extends ApiTestSupport {
         String ai = ApiPaths.AI_GENERATION.replace("{projectId}", String.valueOf(projectId));
 
         String created = mvc.perform(as(pm, withJson(post(reqs),
-                        toJson(Map.of("title", "Dang nhap", "content", "Mat khau 8-20 ky tu")))))
+                        toJson(Map.of("title", "Đăng nhập", "content", "Mat khau 8-20 ky tu")))))
                 .andExpect(status().is2xxSuccessful())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         long reqId = readJson(created).get("id").asLong();
 
         mvc.perform(as(outsider, get(reqs))).andExpect(status().isForbidden());
@@ -52,7 +52,7 @@ class RequirementAccessIntegrationTest extends ApiTestSupport {
         String body = mvc.perform(as(owner, withJson(post(ApiPaths.PROJECTS),
                         toJson(Map.of("code", unique("R"), "name", "Du an quyen yeu cau")))))
                 .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         return readJson(body).get("id").asLong();
     }
 }

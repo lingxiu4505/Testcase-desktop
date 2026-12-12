@@ -180,7 +180,7 @@ class BugIntegrationTest extends Tv4TestSupport {
                 .andExpect(jsonPath("$.assigneeId").value(otherDev.id()));
         mvc.perform(as(pm, get(bugs(projectId) + "/" + bugId + "/history")))
                 .andExpect(jsonPath("$", hasSize(3)))
-                .andExpect(jsonPath("$[2].comment", containsString("Chuyen giao")));
+                .andExpect(jsonPath("$[2].comment", containsString("Chuyển giao")));
         // Developer cu khong con quyen
         move(dev, projectId, bugId, BugStatus.IN_PROGRESS).andExpect(status().isForbidden());
         move(otherDev, projectId, bugId, BugStatus.IN_PROGRESS).andExpect(status().isOk());
@@ -227,11 +227,11 @@ class BugIntegrationTest extends Tv4TestSupport {
                 .andExpect(jsonPath("$.testCaseId").value(tcId))
                 .andExpect(jsonPath("$.testResultId").value(resultId))
                 .andExpect(jsonPath("$.severity").value("BLOCKER"))
-                .andExpect(jsonPath("$.title", containsString("that bai")))
+                .andExpect(jsonPath("$.title", containsString("thất bại")))
                 .andExpect(jsonPath("$.stepsToReproduce", containsString("2. Nhap sai mat khau")))
-                .andExpect(jsonPath("$.stepsToReproduce", containsString("Ket qua thuc te:\nMan hinh trang")))
-                .andExpect(jsonPath("$.stepsToReproduce", containsString("Ket qua mong doi")))
-                .andReturn().getResponse().getContentAsString();
+                .andExpect(jsonPath("$.stepsToReproduce", containsString("Kết quả thực tế:\nMan hinh trang")))
+                .andExpect(jsonPath("$.stepsToReproduce", containsString("Kết quả mong đợi")))
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         long bugId = readJson(body).get("id").asLong();
         mvc.perform(as(dev, get(bugs(projectId) + "/" + bugId))).andExpect(status().isOk());
 
@@ -267,7 +267,7 @@ class BugIntegrationTest extends Tv4TestSupport {
         long bugId = createBug(tester, projectId, "Tieu de cu", "MINOR");
         TestUser tester2 = newUser(Role.TESTER);
         addMember(pm, projectId, tester2);
-        String update = toJson(Map.of("title", "Tieu de moi", "description", "Mo ta", "severity", "CRITICAL"));
+        String update = toJson(Map.of("title", "Tieu de moi", "description", "Mô tả", "severity", "CRITICAL"));
 
         mvc.perform(as(tester2, withJson(put(bugs(projectId) + "/" + bugId), update))).andExpect(status().isForbidden());
         mvc.perform(as(dev, withJson(put(bugs(projectId) + "/" + bugId), update))).andExpect(status().isForbidden());
@@ -310,7 +310,7 @@ class BugIntegrationTest extends Tv4TestSupport {
         String body = mvc.perform(as(tester, multipart(bugs(projectId) + "/" + bugId + "/attachments").file(png)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.attachmentIds", hasSize(1)))
-                .andReturn().getResponse().getContentAsString();
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         long attachmentId = readJson(body).get("attachmentIds").get(0).asLong();
 
         mvc.perform(as(dev, get(bugs(projectId) + "/" + bugId)))

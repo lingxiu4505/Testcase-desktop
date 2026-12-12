@@ -87,9 +87,9 @@ class DashboardIntegrationTest extends Tv4TestSupport {
 
         try (Workbook wb = new XSSFWorkbook(new ByteArrayInputStream(file))) {
             assertThat(ReportExcelWriterTest.numberOf(wb.getSheet(ReportExcelWriter.SHEET_OVERVIEW),
-                    "Tong so Test Case")).isEqualTo(6);
+                    "Tổng số Test Case")).isEqualTo(6);
             assertThat(ReportExcelWriterTest.numberOf(wb.getSheet(ReportExcelWriter.SHEET_OVERVIEW),
-                    "Ty le Pass tren so da thuc thi (%)")).isEqualTo(50.0);   // 2 Pass / 4 da chay
+                    "Tỷ lệ Pass trên số đã thực thi (%)")).isEqualTo(50.0);   // 2 Pass / 4 da chay
             assertThat(wb.getSheet(ReportExcelWriter.SHEET_TEST_CASES).getLastRowNum()).isEqualTo(6);
             assertThat(wb.getSheet(ReportExcelWriter.SHEET_BUGS).getLastRowNum()).isEqualTo(3);
             assertThat(wb.getSheet(ReportExcelWriter.SHEET_BUGS).getRow(1).getCell(0).getStringCellValue())
@@ -133,9 +133,9 @@ class DashboardIntegrationTest extends Tv4TestSupport {
 
     private long createRequirement(TestUser who, long projectId) throws Exception {
         String body = mvc.perform(as(who, withJson(post(ApiPaths.REQUIREMENTS.replace("{projectId}",
-                        String.valueOf(projectId))), toJson(Map.of("title", "Yeu cau", "content", "Noi dung")))))
+                        String.valueOf(projectId))), toJson(Map.of("title", "Yêu cầu", "content", "Noi dung")))))
                 .andExpect(status().is2xxSuccessful())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         return readJson(body).get("id").asLong();
     }
 

@@ -96,7 +96,7 @@ public class BugsController {
     private Map<Long, String> userNames = Map.of();
     private List<UserDto> developers = List.of();
     private Map<Long, String> testCaseCodes = Map.of();
-    private List<Choice> testCaseChoices = List.of(new Choice(null, "(Khong gan Test Case)"));
+    private List<Choice> testCaseChoices = List.of(new Choice(null, "(Không gắn Test Case)"));
 
     @FXML
     private void initialize() {
@@ -130,20 +130,20 @@ public class BugsController {
             @Override
             protected void updateItem(Long id, boolean empty) {
                 super.updateItem(id, empty);
-                setText(empty || id == null ? null : "Anh #" + id);
+                setText(empty || id == null ? null : "Ảnh #" + id);
             }
         });
         attachmentList.getSelectionModel().selectedItemProperty().addListener((obs, o, id) -> showImage(id));
 
         List<FilterOption<BugStatus>> statuses = new ArrayList<>();
-        statuses.add(new FilterOption<>(null, "(Tat ca)"));
+        statuses.add(new FilterOption<>(null, "(Tất cả)"));
         for (BugStatus s : BugStatus.values()) {
             statuses.add(new FilterOption<>(s, BugLabels.status(s)));
         }
         statusFilter.getItems().setAll(statuses);
         statusFilter.getSelectionModel().selectFirst();
         List<FilterOption<Severity>> severities = new ArrayList<>();
-        severities.add(new FilterOption<>(null, "(Tat ca)"));
+        severities.add(new FilterOption<>(null, "(Tất cả)"));
         for (Severity s : Severity.values()) {
             severities.add(new FilterOption<>(s, s.name()));
         }
@@ -163,12 +163,12 @@ public class BugsController {
 
         ProjectDto project = Session.currentProject();
         if (project == null) {
-            titleLabel.setText("Quan ly loi - hay chon du an o man hinh Du an");
-            statusLabel.setText("Chua chon du an");
+            titleLabel.setText("Quản lý lỗi - hãy chọn dự án ở màn hình Dự án");
+            statusLabel.setText("Chưa chọn dự án");
             createButton.setDisable(true);
             return;
         }
-        titleLabel.setText("Quan ly loi - " + project.name());
+        titleLabel.setText("Quản lý lỗi - " + project.name());
         loadLookups(project.id());
         refresh();
     }
@@ -181,11 +181,11 @@ public class BugsController {
         if (projectId == null) {
             return;
         }
-        statusLabel.setText("Dang tai...");
+        statusLabel.setText("Đang tải...");
         FxAsync.run(() -> BugApi.list(projectId), list -> {
             Long selectedId = selectedId();
             items.setAll(list);
-            statusLabel.setText(list.size() + " loi");
+            statusLabel.setText(list.size() + " lỗi");
             reselect(selectedId);
         });
     }
@@ -210,7 +210,7 @@ public class BugsController {
         }, cases -> {
             Map<Long, String> codes = new HashMap<>();
             List<Choice> choices = new ArrayList<>();
-            choices.add(new Choice(null, "(Khong gan Test Case)"));
+            choices.add(new Choice(null, "(Không gắn Test Case)"));
             for (TestCaseDto tc : cases) {
                 codes.put(tc.id(), tc.code());
                 String status = tc.status() == null ? "" : " [" + tc.status() + "]";
@@ -234,7 +234,7 @@ public class BugsController {
                 FxAsync.run(() -> BugApi.create(projectId, dto), saved -> {
                     items.add(0, saved);
                     table.getSelectionModel().select(saved);
-                    statusLabel.setText("Da tao loi " + saved.code());
+                    statusLabel.setText("Đã tạo lỗi " + saved.code());
                 }));
     }
 
@@ -248,7 +248,7 @@ public class BugsController {
         BugDialogs.edit(bug, testCaseChoices, testCaseLabel(bug.testCaseId())).ifPresent(dto ->
                 FxAsync.run(() -> BugApi.update(projectId, bug.id(), dto), saved -> {
                     replace(saved);
-                    statusLabel.setText("Da cap nhat loi " + saved.code());
+                    statusLabel.setText("Đã cập nhật lỗi " + saved.code());
                 }));
     }
 
@@ -260,13 +260,13 @@ public class BugsController {
             return;
         }
         if (developers.isEmpty()) {
-            Alerts.error("Du an chua co Developer nao. Hay them Developer vao du an (man hinh Du an).");
+            Alerts.error("Dự án chưa có Developer nào. Hãy thêm Developer vào dự án (màn hình Dự án).");
             return;
         }
         BugDialogs.chooseDeveloper(bug.code(), developers, bug.assigneeId()).ifPresent(dev ->
                 FxAsync.run(() -> BugApi.assign(projectId, bug.id(), dev.id()), saved -> {
                     replace(saved);
-                    statusLabel.setText("Da phan cong " + saved.code() + " cho " + dev.fullName());
+                    statusLabel.setText("Đã phân công " + saved.code() + " cho " + dev.fullName());
                 }));
     }
 
@@ -290,19 +290,19 @@ public class BugsController {
             return;
         }
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Chon anh minh chung");
+        chooser.setTitle("Chọn ảnh minh chứng");
         chooser.getExtensionFilters().add(
-                new FileChooser.ExtensionFilter("Anh (*.png, *.jpg, *.gif, *.webp)",
+                new FileChooser.ExtensionFilter("Ảnh (*.png, *.jpg, *.gif, *.webp)",
                         "*.png", "*.jpg", "*.jpeg", "*.gif", "*.webp"));
         File file = chooser.showOpenDialog(table.getScene().getWindow());
         if (file == null) {
             return;
         }
-        statusLabel.setText("Dang tai anh " + file.getName() + "...");
+        statusLabel.setText("Đang tải ảnh " + file.getName() + "...");
         FxAsync.run(() -> BugApi.attach(projectId, bug.id(), file.toPath()), saved -> {
             replace(saved);
             attachmentList.getSelectionModel().selectLast();
-            statusLabel.setText("Da dinh kem " + file.getName() + " vao " + saved.code());
+            statusLabel.setText("Đã đính kèm " + file.getName() + " vào " + saved.code());
         });
     }
 
@@ -316,7 +316,7 @@ public class BugsController {
         transitionButtons.getChildren().clear();
         preview.setImage(null);
         if (bug == null) {
-            selectedLabel.setText("Chon mot loi de xem chi tiet");
+            selectedLabel.setText("Chọn một lỗi để xem chi tiết");
             detailArea.clear();
             historyTable.getItems().clear();
             attachmentList.getItems().clear();
@@ -367,24 +367,24 @@ public class BugsController {
     private String describe(BugDto b) {
         StringBuilder sb = new StringBuilder();
         sb.append(b.code()).append(" - ").append(b.title()).append('\n');
-        sb.append("Trang thai: ").append(BugLabels.status(b.status()))
-                .append("   Severity: ").append(name(b.severity()))
-                .append("   Priority: ").append(name(b.priority())).append('\n');
-        sb.append("Nguoi bao loi: ").append(userName(b.reporterId()))
-                .append("   Nguoi xu ly: ").append(b.assigneeId() == null ? "(chua phan cong)" : userName(b.assigneeId()))
+        sb.append("Trạng thái: ").append(BugLabels.status(b.status()))
+                .append("   Mức độ: ").append(name(b.severity()))
+                .append("   Ưu tiên: ").append(name(b.priority())).append('\n');
+        sb.append("Người báo lỗi: ").append(userName(b.reporterId()))
+                .append("   Người xử lý: ").append(b.assigneeId() == null ? "(chưa phân công)" : userName(b.assigneeId()))
                 .append('\n');
         if (b.testCaseId() != null) {
             sb.append("Test Case: ").append(testCaseLabel(b.testCaseId()));
             if (b.testResultId() != null) {
-                sb.append("   (ket qua thuc thi #").append(b.testResultId()).append(')');
+                sb.append("   (kết quả thực thi #").append(b.testResultId()).append(')');
             }
             sb.append('\n');
         }
         if (b.description() != null) {
-            sb.append("\nMo ta:\n").append(b.description()).append('\n');
+            sb.append("\nMô tả:\n").append(b.description()).append('\n');
         }
         if (b.stepsToReproduce() != null) {
-            sb.append("\nBuoc tai hien:\n").append(b.stepsToReproduce()).append('\n');
+            sb.append("\nBước tái hiện:\n").append(b.stepsToReproduce()).append('\n');
         }
         return sb.toString();
     }
@@ -392,9 +392,9 @@ public class BugsController {
     /** Goi y ai se thao tac tiep khi nguoi dung hien tai khong co nut nao. */
     private String waitingFor(BugDto bug) {
         return switch (bug.status()) {
-            case NEW -> "Cho phan cong Developer";
-            case ASSIGNED, IN_PROGRESS, REOPENED -> "Cho Developer " + userName(bug.assigneeId()) + " xu ly";
-            case FIXED, RETEST -> "Cho Tester kiem thu lai";
+            case NEW -> "Chờ phân công Developer";
+            case ASSIGNED, IN_PROGRESS, REOPENED -> "Chờ Developer " + userName(bug.assigneeId()) + " xử lý";
+            case FIXED, RETEST -> "Chờ Tester kiểm thử lại";
             case CLOSED -> "";
         };
     }
@@ -454,7 +454,7 @@ public class BugsController {
     private Long requireProject() {
         Long id = projectId();
         if (id == null) {
-            Alerts.error("Hay chon du an truoc (man hinh Du an)");
+            Alerts.error("Hãy chọn dự án trước (màn hình Dự án)");
         }
         return id;
     }

@@ -35,7 +35,7 @@ public class ProjectAccess {
         Project project = load(projectId);
         User me = CurrentUser.get();
         if (!isAdmin(me) && !isParticipant(projectId, me)) {
-            throw forbidden("Ban khong phai thanh vien cua du an nay");
+            throw forbidden("Bạn không phải thành viên của dự án này");
         }
         return project;
     }
@@ -45,7 +45,7 @@ public class ProjectAccess {
         Project project = check(projectId);
         User me = CurrentUser.get();
         if (!isAdmin(me) && me.getRole() != Role.PROJECT_MANAGER) {
-            throw forbidden("Chi Project Manager hoac Admin moi duoc quan ly du an");
+            throw forbidden("Chỉ Project Manager hoặc Admin mới được quản lý dự án");
         }
         return project;
     }
@@ -55,7 +55,7 @@ public class ProjectAccess {
         Project project = load(projectId);
         User me = CurrentUser.get();
         if (!isAdmin(me) && !project.getOwner().getId().equals(me.getId())) {
-            throw forbidden("Chi chu du an hoac Admin moi duoc thuc hien thao tac nay");
+            throw forbidden("Chỉ chủ dự án hoặc Admin mới được thực hiện thao tác này");
         }
         return project;
     }

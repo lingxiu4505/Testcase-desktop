@@ -69,7 +69,7 @@ public class DashboardController {
 
         ProjectDto project = Session.currentProject();
         if (project == null) {
-            titleLabel.setText("Dashboard - hay chon du an o man hinh Du an");
+            titleLabel.setText("Dashboard - hãy chọn dự án ở màn hình Dự án");
             exportButton.setDisable(true);
             return;
         }
@@ -83,7 +83,7 @@ public class DashboardController {
         if (project == null) {
             return;
         }
-        statusLabel.setText("Dang tai...");
+        statusLabel.setText("Đang tải...");
         FxAsync.run(() -> DashboardApi.get(project.id()), this::render);
     }
 
@@ -101,7 +101,7 @@ public class DashboardController {
         }
 
         XYChart.Series<String, Number> series = new XYChart.Series<>();
-        series.setName("So loi");
+        series.setName("Số lỗi");
         for (Map.Entry<Severity, Long> e : DashboardStats.bugsBySeverity(d.bugsBySeverity()).entrySet()) {
             series.getData().add(new XYChart.Data<>(e.getKey().name(), e.getValue()));
         }
@@ -116,11 +116,11 @@ public class DashboardController {
     private void onExport() {
         ProjectDto project = Session.currentProject();
         if (project == null) {
-            Alerts.error("Hay chon du an truoc (man hinh Du an)");
+            Alerts.error("Hãy chọn dự án trước (màn hình Dự án)");
             return;
         }
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Luu bao cao kiem thu");
+        chooser.setTitle("Lưu báo cáo kiểm thử");
         chooser.setInitialFileName(DashboardStats.defaultReportFileName(project.code(), LocalDate.now()));
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Excel (*.xlsx)", "*.xlsx"));
         File file = chooser.showSaveDialog(exportButton.getScene().getWindow());
@@ -128,20 +128,20 @@ public class DashboardController {
             return;
         }
         exportButton.setDisable(true);
-        statusLabel.setText("Dang xuat bao cao...");
+        statusLabel.setText("Đang xuất báo cáo...");
         FxAsync.run(() -> {
             try {
                 Files.write(file.toPath(), DashboardApi.exportReport(project.id()));
                 return file;
             } catch (IOException e) {
                 throw new ApiException(0, "FILE_WRITE_ERROR",
-                        "Khong ghi duoc file " + file.getName() + ": " + e.getMessage());
+                        "Không ghi được file " + file.getName() + ": " + e.getMessage());
             } finally {
                 Platform.runLater(() -> exportButton.setDisable(false));
             }
         }, saved -> {
-            statusLabel.setText("Da luu bao cao: " + saved.getAbsolutePath());
-            Alerts.info("Da xuat bao cao kiem thu ra file:\n" + saved.getAbsolutePath());
+            statusLabel.setText("Đã lưu báo cáo: " + saved.getAbsolutePath());
+            Alerts.info("Đã xuất báo cáo kiểm thử ra file:\n" + saved.getAbsolutePath());
         });
     }
 }

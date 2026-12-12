@@ -35,7 +35,7 @@ class TestRunLogicTest {
         assertEquals(0.6, p.ratio(), 1e-9);
         assertEquals(66.7, p.passRate(), 1e-9);
         assertEquals(2, p.count(TestStatus.NOT_RUN));
-        assertEquals("Da chay 3/5 (60%) - Pass 2, Fail 1, Blocked 0, Not Run 2", p.summary());
+        assertEquals("Đã chạy 3/5 (60%) - Pass 2, Fail 1, Blocked 0, Not Run 2", p.summary());
     }
 
     @Test
@@ -47,9 +47,9 @@ class TestRunLogicTest {
 
     @Test
     void ketQua_batBuocTrangThai_failCanKetQuaThucTe_chiNhanAnh() {
-        assertEquals(List.of("Chon trang thai: Pass, Fail, Blocked hoac Not Run"),
+        assertEquals(List.of("Chọn trạng thái: Pass, Fail, Blocked hoặc Not Run"),
                 ExecutionInput.validate(null, null, List.of(), null));
-        assertEquals(List.of("Nhap ket qua thuc te khi Test Case bi Fail"),
+        assertEquals(List.of("Nhập kết quả thực tế khi Test Case bị Fail"),
                 ExecutionInput.validate(TestStatus.FAIL, "  ", List.of(), null));
         assertTrue(ExecutionInput.validate(TestStatus.BLOCKED, null, List.of(Path.of("a.PNG")), List.of(10L)).isEmpty());
 
@@ -57,14 +57,14 @@ class TestRunLogicTest {
                 List.of(Path.of("bao-cao.pdf"), Path.of("to.jpg")), List.of(1L, ExecutionInput.MAX_IMAGE_BYTES + 1));
         assertEquals(2, errors.size());
         assertTrue(errors.get(0).contains("bao-cao.pdf"));
-        assertTrue(errors.get(1).contains("vuot qua 20MB"));
+        assertTrue(errors.get(1).contains("vượt quá 20MB"));
     }
 
     @Test
     void formDot() {
         assertTrue(RunForm.validate("Sprint 1", null, null, 3).isEmpty());
         assertEquals(3, RunForm.validate(" ", LocalDate.of(2026, 5, 2), LocalDate.of(2026, 5, 1), 0).size());
-        assertEquals(List.of("Ten dot kiem thu toi da 200 ky tu"), RunForm.validate("x".repeat(201), null, null, 1));
+        assertEquals(List.of("Tên đợt kiểm thử tối đa 200 ký tự"), RunForm.validate("x".repeat(201), null, null, 1));
     }
 
     @Test
@@ -77,19 +77,19 @@ class TestRunLogicTest {
 
         BugDto bug = BugDraft.from(1L, tc, r, "Sprint 1", 2);
 
-        assertEquals("[TC-0007] Dang nhap - that bai", bug.title());
+        assertEquals("[TC-0007] Dang nhap - thất bại", bug.title());
         assertEquals(1L, bug.projectId());
         assertEquals(7L, bug.testCaseId());
         assertEquals(70L, bug.testResultId());
         assertEquals(Severity.MAJOR, bug.severity());
         assertEquals(Priority.HIGH, bug.priority());
         assertNull(bug.status());
-        assertTrue(bug.description().contains("dot kiem thu \"Sprint 1\""));
-        assertTrue(bug.description().contains("Ket qua mong doi:\nVao trang chu"));
-        assertTrue(bug.description().contains("Ket qua thuc te:\nLoi 500"));
-        assertTrue(bug.description().contains("Ghi chu cua Tester:\nChi loi tren Chrome"));
-        assertTrue(bug.description().contains("2 anh"));
-        assertEquals("Dieu kien tien quyet:\nCo tai khoan\n\nCac buoc:\n1. Nhap\n2. Bam\n\nDu lieu kiem thu:\nadmin/123",
+        assertTrue(bug.description().contains("đợt kiểm thử \"Sprint 1\""));
+        assertTrue(bug.description().contains("Kết quả mong đợi:\nVao trang chu"));
+        assertTrue(bug.description().contains("Kết quả thực tế:\nLoi 500"));
+        assertTrue(bug.description().contains("Ghi chú của Tester:\nChi loi tren Chrome"));
+        assertTrue(bug.description().contains("2 ảnh"));
+        assertEquals("Điều kiện tiên quyết:\nCo tai khoan\n\nCác bước:\n1. Nhap\n2. Bam\n\nDữ liệu kiểm thử:\nadmin/123",
                 bug.stepsToReproduce());
     }
 
@@ -104,12 +104,12 @@ class TestRunLogicTest {
         assertTrue(bug.title().endsWith("..."));
         assertEquals(Priority.MEDIUM, bug.priority());
         assertNull(bug.testResultId());
-        assertFalse(bug.description().contains("Anh minh chung"));
+        assertFalse(bug.description().contains("Ảnh minh chứng"));
     }
 
     @Test
     void nhanHienThi() {
-        assertEquals("Dang thuc hien", TestRunTexts.runStatus(TestRunStatus.IN_PROGRESS));
+        assertEquals("Đang thực hiện", TestRunTexts.runStatus(TestRunStatus.IN_PROGRESS));
         assertEquals("", TestRunTexts.runStatus(null));
         assertEquals("02/01/2026 07:30", TestRunTexts.time(Instant.parse("2026-01-02T00:30:00Z"), ZoneId.of("Asia/Ho_Chi_Minh")));
         assertEquals("", TestRunTexts.time(null));

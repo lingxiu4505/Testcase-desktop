@@ -145,7 +145,7 @@ public final class TestCaseApi {
         try {
             content = Files.readAllBytes(file);
         } catch (IOException e) {
-            throw new ApiException(0, "FILE_READ_ERROR", "Khong doc duoc tep: " + file.getFileName());
+            throw new ApiException(0, "FILE_READ_ERROR", "Không đọc được tệp: " + file.getFileName());
         }
         String boundary = "----tcm" + UUID.randomUUID().toString().replace("-", "");
         HttpRequest req = request(path, Duration.ofSeconds(60))
@@ -198,7 +198,7 @@ public final class TestCaseApi {
         try {
             return res.body() == null || res.body().isBlank() ? null : ApiClient.JSON.readValue(res.body(), type);
         } catch (IOException e) {
-            throw new ApiException(res.statusCode(), "BAD_RESPONSE", "Phan hoi tu may chu khong hop le");
+            throw new ApiException(res.statusCode(), "BAD_RESPONSE", "Phản hồi từ máy chủ không hợp lệ");
         }
     }
 
@@ -212,10 +212,10 @@ public final class TestCaseApi {
             }
         }
         return switch (status) {
-            case 401 -> new ApiException(401, "UNAUTHORIZED", "Phien dang nhap da het han, vui long dang nhap lai");
-            case 403 -> new ApiException(403, "FORBIDDEN", "Ban khong co quyen thuc hien thao tac nay");
-            case 413 -> new ApiException(413, "FILE_TOO_LARGE", "Tep qua lon (toi da 20MB)");
-            default -> new ApiException(status, "BAD_RESPONSE", "Phan hoi tu may chu khong hop le");
+            case 401 -> new ApiException(401, "UNAUTHORIZED", "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại");
+            case 403 -> new ApiException(403, "FORBIDDEN", "Bạn không có quyền thực hiện thao tác này");
+            case 413 -> new ApiException(413, "FILE_TOO_LARGE", "Tệp quá lớn (tối đa 20MB)");
+            default -> new ApiException(status, "BAD_RESPONSE", "Phản hồi từ máy chủ không hợp lệ");
         };
     }
 

@@ -78,7 +78,7 @@ public final class RequirementApi {
         try {
             body = multipartBody(boundary, file.getFileName().toString(), Files.readAllBytes(file));
         } catch (IOException e) {
-            throw new ApiException(0, "FILE_READ_ERROR", "Khong doc duoc tep: " + file.getFileName());
+            throw new ApiException(0, "FILE_READ_ERROR", "Không đọc được tệp: " + file.getFileName());
         }
         HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(AppConfig.backendUrl() + base(projectId) + "/extract"))
                 .timeout(Duration.ofSeconds(60))
@@ -119,17 +119,17 @@ public final class RequirementApi {
         }
         try {
             if (res.statusCode() == 401) {
-                throw new ApiException(401, "UNAUTHORIZED", "Phien dang nhap da het han");
+                throw new ApiException(401, "UNAUTHORIZED", "Phiên đăng nhập đã hết hạn");
             }
             if (res.statusCode() == 413) {
-                throw new ApiException(413, "FILE_TOO_LARGE", "Tep qua lon (toi da 20MB)");
+                throw new ApiException(413, "FILE_TOO_LARGE", "Tệp quá lớn (tối đa 20MB)");
             }
             if (res.statusCode() >= 400) {
                 throw ApiException.from(ApiClient.JSON.readValue(res.body(), ApiError.class));
             }
             return ApiClient.JSON.readValue(res.body(), ExtractedDocument.class);
         } catch (IOException e) {
-            throw new ApiException(res.statusCode(), "BAD_RESPONSE", "Phan hoi tu may chu khong hop le");
+            throw new ApiException(res.statusCode(), "BAD_RESPONSE", "Phản hồi từ máy chủ không hợp lệ");
         }
     }
 

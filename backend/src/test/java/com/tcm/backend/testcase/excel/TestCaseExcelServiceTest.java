@@ -91,10 +91,10 @@ class TestCaseExcelServiceTest {
 
         assertThat(result.hasErrors()).isTrue();
         assertThat(result.errors()).hasSize(4);
-        assertThat(result.errors().get(0)).startsWith("Dong 2:").contains("thieu Test Case Name");
-        assertThat(result.errors().get(1)).startsWith("Dong 3:").contains("thieu Test Steps").contains("thieu Expected Result");
-        assertThat(result.errors().get(2)).startsWith("Dong 4:").contains("Priority 'gap' khong hop le");
-        assertThat(result.errors().get(3)).startsWith("Dong 5:").contains("bi trung trong file");
+        assertThat(result.errors().get(0)).startsWith("Dòng 2:").contains("thiếu Test Case Name");
+        assertThat(result.errors().get(1)).startsWith("Dòng 3:").contains("thiếu Test Steps").contains("thiếu Expected Result");
+        assertThat(result.errors().get(2)).startsWith("Dòng 4:").contains("Priority 'gap' không hợp lệ");
+        assertThat(result.errors().get(3)).startsWith("Dòng 5:").contains("bị trùng trong file");
         assertThat(result.rows()).extracting(ImportRow::name).containsExactly("Ca 5");
     }
 
@@ -106,7 +106,7 @@ class TestCaseExcelServiceTest {
 
         assertThat(result.rows()).isEmpty();
         assertThat(result.errors()).singleElement().asString()
-                .contains("Thieu cot bat buoc").contains("Test Steps").contains("Expected Result");
+                .contains("Thiếu cột bắt buộc").contains("Test Steps").contains("Expected Result");
     }
 
     @Test
@@ -114,7 +114,7 @@ class TestCaseExcelServiceTest {
         ParseResult result = excel.parse(new ByteArrayInputStream(
                 workbook(new String[]{"Test Case Name", "Test Steps", "Expected Result"})));
 
-        assertThat(result.errors()).containsExactly("File khong co Test Case nao");
+        assertThat(result.errors()).containsExactly("File không có Test Case nào");
     }
 
     @Test

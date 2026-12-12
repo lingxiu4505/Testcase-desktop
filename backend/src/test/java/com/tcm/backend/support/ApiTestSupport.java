@@ -50,7 +50,7 @@ public abstract class ApiTestSupport {
         String token = adminToken();
         String me = mvc.perform(get(ApiPaths.USERS + "/me").header("Authorization", bearer(token)))
                 .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         return new TestUser(json.readTree(me).get("id").asLong(), "admin", token);
     }
 
@@ -59,7 +59,7 @@ public abstract class ApiTestSupport {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(Map.of("username", username, "password", password))))
                 .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         return json.readTree(body).get("accessToken").asText();
     }
 
@@ -71,7 +71,7 @@ public abstract class ApiTestSupport {
                         .content(toJson(Map.of("username", username, "email", username + "@test.local",
                                 "password", "secret123", "fullName", "User " + username))))
                 .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         long id = json.readTree(body).get("user").get("id").asLong();
         if (role != Role.TESTER) {
             mvc.perform(patch(ApiPaths.USERS + "/" + id + "/role").param("role", role.name())

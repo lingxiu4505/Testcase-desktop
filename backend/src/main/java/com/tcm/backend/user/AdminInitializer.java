@@ -33,6 +33,6 @@ public class AdminInitializer implements ApplicationRunner {
         admin.setRole(Role.ADMIN);
         admin.setPasswordHash(passwordEncoder.encode(adminPassword));
         userRepository.save(admin);
-        log.warn("Da tao tai khoan admin mac dinh - hay doi mat khau ngay!");
+        log.warn("Đã tạo tài khoản admin mặc định - hãy đổi mật khẩu ngay!");
     }
 }

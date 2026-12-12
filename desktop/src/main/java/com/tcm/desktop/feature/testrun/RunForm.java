@@ -15,15 +15,15 @@ public final class RunForm {
     public static List<String> validate(String name, LocalDate start, LocalDate end, int selectedCases) {
         List<String> errors = new ArrayList<>();
         if (name == null || name.isBlank()) {
-            errors.add("Nhap ten dot kiem thu");
+            errors.add("Nhập tên đợt kiểm thử");
         } else if (name.strip().length() > MAX_NAME_LENGTH) {
-            errors.add("Ten dot kiem thu toi da " + MAX_NAME_LENGTH + " ky tu");
+            errors.add("Tên đợt kiểm thử tối đa " + MAX_NAME_LENGTH + " ký tự");
         }
         if (start != null && end != null && end.isBefore(start)) {
-            errors.add("Ngay ket thuc phai sau ngay bat dau");
+            errors.add("Ngày kết thúc phải sau ngày bắt đầu");
         }
         if (selectedCases <= 0) {
-            errors.add("Chon it nhat mot Test Case");
+            errors.add("Chọn ít nhất một Test Case");
         }
         return errors;
     }

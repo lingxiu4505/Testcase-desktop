@@ -36,8 +36,8 @@ class TestRunIntegrationTest extends TestCaseTestSupport {
         TestUser tester = newUser(Role.TESTER);
         long projectId = createProject(pm);
         addMember(pm, projectId, tester);
-        long tc1 = createTestCase(pm, projectId, "Dang nhap", Map.of());
-        long tc2 = createTestCase(pm, projectId, "Dang xuat", Map.of());
+        long tc1 = createTestCase(pm, projectId, "Đăng nhập", Map.of());
+        long tc2 = createTestCase(pm, projectId, "Đăng xuất", Map.of());
 
         long runId = createRun(tester, projectId, "Sprint 1", List.of(tc1, tc2, tc1))
                 .andExpect(status().isCreated())
@@ -62,7 +62,7 @@ class TestRunIntegrationTest extends TestCaseTestSupport {
         // thuc thi lai -> dong moi, dong cu giu nguyen
         long r1b = readJson(record(tester, projectId, r1, "FAIL", "Loi 500")
                 .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString()).get("id").asLong();
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8)).get("id").asLong();
         assertThat(r1b).isNotEqualTo(r1);
         mvc.perform(as(tester, get(testCases(projectId) + "/" + tc1)))
                 .andExpect(jsonPath("$.status").value("FAIL"))
@@ -71,7 +71,7 @@ class TestRunIntegrationTest extends TestCaseTestSupport {
         // anh minh chung gan voi lan thuc thi moi
         long attachmentId = Long.parseLong(upload(tester, r1b, "loi.png", "image/png", PNG)
                 .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString());
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
         mvc.perform(as(tester, get(testRuns(projectId) + "/" + runId + "/results")))
                 .andExpect(jsonPath("$", hasSize(2)))
                 .andExpect(jsonPath("$[?(@.testCaseId == " + tc1 + ")].id", contains((int) r1b)))
@@ -194,7 +194,7 @@ class TestRunIntegrationTest extends TestCaseTestSupport {
 
         long id = Long.parseLong(upload(pm, resultId, "..\\..\\a:b.png", "image/png", PNG)
                 .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString());
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
         mvc.perform(as(outsider, get(ApiPaths.ATTACHMENTS + "/" + id))).andExpect(status().isForbidden());
         mvc.perform(as(outsider, delete(ApiPaths.ATTACHMENTS + "/" + id))).andExpect(status().isForbidden());
         mvc.perform(as(pm, delete(ApiPaths.ATTACHMENTS + "/" + id))).andExpect(status().isNoContent());
@@ -219,7 +219,7 @@ class TestRunIntegrationTest extends TestCaseTestSupport {
         bug.put("testResultId", resultId);
         long bugId = readJson(mvc.perform(as(pm, withJson(post(path(ApiPaths.BUGS, projectId)), toJson(bug))))
                 .andExpect(status().is2xxSuccessful())
-                .andReturn().getResponse().getContentAsString()).get("id").asLong();
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8)).get("id").asLong();
 
         mvc.perform(as(outsider, multipart(ApiPaths.ATTACHMENTS)
                         .file(new MockMultipartFile("file", "a.png", "image/png", PNG))
@@ -229,7 +229,7 @@ class TestRunIntegrationTest extends TestCaseTestSupport {
                         .file(new MockMultipartFile("file", "a.png", "image/png", PNG))
                         .param("ownerType", "BUG").param("ownerId", String.valueOf(bugId))))
                 .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString());
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
         mvc.perform(as(outsider, get(ApiPaths.ATTACHMENTS + "/" + id))).andExpect(status().isForbidden());
         mvc.perform(as(pm, get(ApiPaths.ATTACHMENTS + "/" + id))).andExpect(status().isOk());
         // duong upload rieng cua Bug (BugService -> FileStorageService.store) van hoat dong
@@ -271,7 +271,7 @@ class TestRunIntegrationTest extends TestCaseTestSupport {
     private long resultIdOf(TestUser user, long projectId, long runId, long testCaseId) throws Exception {
         String body = mvc.perform(as(user, get(testRuns(projectId) + "/" + runId + "/results")))
                 .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         for (var node : readJson(body)) {
             if (node.get("testCaseId").asLong() == testCaseId) {
                 return node.get("id").asLong();
@@ -289,7 +289,7 @@ class TestRunIntegrationTest extends TestCaseTestSupport {
         }
 
         long andReturnId() throws Exception {
-            return readJson(delegate.andExpect(status().isCreated()).andReturn().getResponse().getContentAsString())
+            return readJson(delegate.andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8))
                     .get("id").asLong();
         }
 

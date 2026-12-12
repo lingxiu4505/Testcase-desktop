@@ -4,28 +4,28 @@
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.tcm.desktop.feature.auth.UsersController" styleClass="page">
     <HBox spacing="8" alignment="CENTER_LEFT">
-        <Label text="Quan ly tai khoan" styleClass="page-title"/>
+        <Label text="Quản lý tài khoản" styleClass="page-title"/>
         <Region HBox.hgrow="ALWAYS"/>
-        <TextField fx:id="searchField" promptText="Tim theo ten dang nhap, ho ten, email" prefWidth="300"/>
-        <Button text="Lam moi" onAction="#refresh"/>
+        <TextField fx:id="searchField" promptText="Tìm theo tên đăng nhập, họ tên, email" prefWidth="300"/>
+        <Button text="Làm mới" onAction="#refresh"/>
     </HBox>
     <TableView fx:id="table" VBox.vgrow="ALWAYS">
         <columns>
-            <TableColumn fx:id="usernameCol" text="Ten dang nhap" prefWidth="150"/>
-            <TableColumn fx:id="fullNameCol" text="Ho ten" prefWidth="220"/>
+            <TableColumn fx:id="usernameCol" text="Tên đăng nhập" prefWidth="150"/>
+            <TableColumn fx:id="fullNameCol" text="Họ tên" prefWidth="220"/>
             <TableColumn fx:id="emailCol" text="Email" prefWidth="240"/>
-            <TableColumn fx:id="roleCol" text="Vai tro" prefWidth="150"/>
-            <TableColumn fx:id="activeCol" text="Trang thai" prefWidth="110"/>
+            <TableColumn fx:id="roleCol" text="Vai trò" prefWidth="150"/>
+            <TableColumn fx:id="activeCol" text="Trạng thái" prefWidth="110"/>
         </columns>
         <placeholder>
-            <Label text="Chua co tai khoan"/>
+            <Label text="Chưa có tài khoản"/>
         </placeholder>
     </TableView>
     <HBox spacing="8" alignment="CENTER_LEFT">
-        <Label text="Vai tro:"/>
+        <Label text="Vai trò:"/>
         <ComboBox fx:id="roleCombo" prefWidth="180"/>
-        <Button fx:id="changeRoleButton" text="Doi vai tro" onAction="#changeRole"/>
+        <Button fx:id="changeRoleButton" text="Đổi vai trò" onAction="#changeRole"/>
         <Separator orientation="VERTICAL"/>
-        <Button fx:id="toggleActiveButton" text="Khoa tai khoan" onAction="#toggleActive"/>
+        <Button fx:id="toggleActiveButton" text="Khóa tài khoản" onAction="#toggleActive"/>
     </HBox>
 </VBox>

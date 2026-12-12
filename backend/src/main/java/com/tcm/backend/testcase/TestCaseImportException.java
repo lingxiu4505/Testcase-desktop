@@ -14,7 +14,7 @@ public class TestCaseImportException extends BusinessException {
 
     public TestCaseImportException(List<String> errors) {
         super(HttpStatus.BAD_REQUEST, "IMPORT_INVALID_ROWS",
-                "File Excel co " + errors.size() + " loi - chua luu Test Case nao. Sua file roi import lai.");
+                "File Excel có " + errors.size() + " lỗi - chưa lưu Test Case nào. Sửa file rồi import lại.");
         this.errors = List.copyOf(errors);
     }
 }

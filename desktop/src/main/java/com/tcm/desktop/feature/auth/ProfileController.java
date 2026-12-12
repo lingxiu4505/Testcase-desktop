@@ -45,7 +45,7 @@ public class ProfileController {
         String fullName = fullNameField.getText().trim();
         String email = emailField.getText().trim();
         if (fullName.isEmpty() || email.isEmpty()) {
-            Alerts.error("Ho ten va email khong duoc de trong");
+            Alerts.error("Họ tên và email không được để trống");
             return;
         }
         FxAsync.run(() -> UserApi.updateMe(fullName, email), updated -> {
@@ -53,7 +53,7 @@ public class ProfileController {
             // nap lai khung chinh de ten tren thanh tren cung cap nhat
             Navigator.goTo(View.MAIN);
             Navigator.goTo(View.PROFILE);
-            Alerts.info("Da cap nhat thong tin ca nhan");
+            Alerts.info("Đã cập nhật thông tin cá nhân");
         });
     }
 
@@ -62,7 +62,7 @@ public class ProfileController {
         String oldPassword = oldPasswordField.getText();
         String newPassword = newPasswordField.getText();
         if (oldPassword.isEmpty()) {
-            Alerts.error("Chua nhap mat khau hien tai");
+            Alerts.error("Chưa nhập mật khẩu hiện tại");
             return;
         }
         List<String> errors = RegisterValidator.validateNewPassword(newPassword, confirmPasswordField.getText());
@@ -77,7 +77,7 @@ public class ProfileController {
             oldPasswordField.clear();
             newPasswordField.clear();
             confirmPasswordField.clear();
-            Alerts.info("Doi mat khau thanh cong");
+            Alerts.info("Đổi mật khẩu thành công");
         });
     }
 }

@@ -31,10 +31,10 @@ public final class TestCaseTexts {
             return "";
         }
         return switch (p) {
-            case LOW -> "Thap";
-            case MEDIUM -> "Trung binh";
+            case LOW -> "Thấp";
+            case MEDIUM -> "Trung bình";
             case HIGH -> "Cao";
-            case CRITICAL -> "Khan cap";
+            case CRITICAL -> "Khẩn cấp";
         };
     }
 
@@ -43,7 +43,7 @@ public final class TestCaseTexts {
             return "";
         }
         return switch (o) {
-            case MANUAL -> "Thu cong";
+            case MANUAL -> "Thủ công";
             case AI_GENERATED -> "AI";
             case IMPORTED -> "Excel";
         };
@@ -70,16 +70,16 @@ public final class TestCaseTexts {
         }
         StringBuilder sb = new StringBuilder();
         line(sb, "Test Case", title(tc));
-        line(sb, "Yeu cau", requirementLabel);
+        line(sb, "Yêu cầu", requirementLabel);
         line(sb, "Module", moduleName);
-        line(sb, "Uu tien", priority(tc.priority()));
-        line(sb, "Trang thai", status(tc.status()));
-        line(sb, "Nguoi phu trach", assigneeName);
-        block(sb, "Dieu kien tien quyet", tc.precondition());
-        block(sb, "Cac buoc kiem thu", tc.steps());
-        block(sb, "Du lieu kiem thu", tc.testData());
-        block(sb, "Ket qua mong doi", tc.expectedResult());
-        block(sb, "Ket qua thuc te (lan chay gan nhat)", tc.actualResult());
+        line(sb, "Ưu tiên", priority(tc.priority()));
+        line(sb, "Trạng thái", status(tc.status()));
+        line(sb, "Người phụ trách", assigneeName);
+        block(sb, "Điều kiện tiên quyết", tc.precondition());
+        block(sb, "Các bước kiểm thử", tc.steps());
+        block(sb, "Dữ liệu kiểm thử", tc.testData());
+        block(sb, "Kết quả mong đợi", tc.expectedResult());
+        block(sb, "Kết quả thực tế (lần chạy gần nhất)", tc.actualResult());
         return sb.toString().stripTrailing();
     }
 

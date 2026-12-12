@@ -40,12 +40,12 @@ final class TestCaseDialogs {
     static Optional<TestCaseDto> edit(TestCaseDto existing, List<Choice<Long>> modules,
                                       List<Choice<Long>> requirements, Long defaultModuleId) {
         Dialog<TestCaseDto> dialog = new Dialog<>();
-        dialog.setTitle(existing == null ? "Them Test Case" : "Sua Test Case " + existing.code());
+        dialog.setTitle(existing == null ? "Thêm Test Case" : "Sửa Test Case " + existing.code());
         dialog.setResizable(true);
-        DialogSupport.okCancel(dialog, "Luu");
+        DialogSupport.okCancel(dialog, "Lưu");
 
         TextField code = new TextField(existing == null ? "" : existing.code());
-        code.setPromptText("De trong de he thong tu sinh (TC-0001...)");
+        code.setPromptText("Để trống để hệ thống tự sinh (TC-0001...)");
         TextField name = new TextField(existing == null ? "" : existing.name());
         ComboBox<Choice<Long>> requirement = combo(requirements, existing == null ? null : existing.requirementId());
         ComboBox<Choice<Long>> module = combo(modules, existing == null ? defaultModuleId : existing.moduleId());
@@ -53,11 +53,11 @@ final class TestCaseDialogs {
                 Choice.list(null, Arrays.asList(Priority.values()), TestCaseTexts::priority),
                 existing == null || existing.priority() == null ? Priority.MEDIUM : existing.priority());
         ComboBox<Choice<TestCaseType>> type = combo(
-                Choice.list("(Khong chon)", Arrays.asList(TestCaseType.values()),
-                        t -> t == TestCaseType.VALID ? "Hop le" : "Khong hop le"),
+                Choice.list("(Không chọn)", Arrays.asList(TestCaseType.values()),
+                        t -> t == TestCaseType.VALID ? "Hợp lệ" : "Không hợp lệ"),
                 existing == null ? null : existing.type());
         ComboBox<Choice<TestTechnique>> technique = combo(
-                Choice.list("(Khong chon)", Arrays.asList(TestTechnique.values()), TestTechnique::label),
+                Choice.list("(Không chọn)", Arrays.asList(TestTechnique.values()), TestTechnique::label),
                 existing == null ? null : existing.technique());
         TextArea precondition = area(existing == null ? "" : existing.precondition(), 2);
         TextArea steps = area(existing == null ? "" : existing.steps(), 6);
@@ -68,17 +68,17 @@ final class TestCaseDialogs {
 
         GridPane grid = DialogSupport.form();
         int r = 0;
-        grid.addRow(r++, new Label("Ma"), code);
-        grid.addRow(r++, new Label("Ten *"), name);
-        grid.addRow(r++, new Label("Yeu cau"), requirement);
+        grid.addRow(r++, new Label("Mã"), code);
+        grid.addRow(r++, new Label("Tên *"), name);
+        grid.addRow(r++, new Label("Yêu cầu"), requirement);
         grid.addRow(r++, new Label("Module"), module);
-        grid.addRow(r++, new Label("Uu tien"), priority);
-        grid.addRow(r++, new Label("Loai"), type);
-        grid.addRow(r++, new Label("Ky thuat"), technique);
-        grid.addRow(r++, new Label("Dieu kien tien quyet"), precondition);
-        grid.addRow(r++, new Label("Cac buoc *"), steps);
-        grid.addRow(r++, new Label("Du lieu kiem thu"), testData);
-        grid.addRow(r, new Label("Ket qua mong doi *"), expected);
+        grid.addRow(r++, new Label("Ưu tiên"), priority);
+        grid.addRow(r++, new Label("Loại"), type);
+        grid.addRow(r++, new Label("Kỹ thuật"), technique);
+        grid.addRow(r++, new Label("Điều kiện tiên quyết"), precondition);
+        grid.addRow(r++, new Label("Các bước *"), steps);
+        grid.addRow(r++, new Label("Dữ liệu kiểm thử"), testData);
+        grid.addRow(r, new Label("Kết quả mong đợi *"), expected);
         GridPane.setVgrow(steps, javafx.scene.layout.Priority.ALWAYS);
         dialog.getDialogPane().setContent(new VBox(8, grid, errors));
         dialog.getDialogPane().setPrefWidth(720);
@@ -113,14 +113,14 @@ final class TestCaseDialogs {
      */
     static Optional<Choice<Long>> assign(int count, List<UserDto> members, Long currentAssigneeId) {
         Dialog<Choice<Long>> dialog = new Dialog<>();
-        dialog.setTitle("Phan cong Test Case");
-        dialog.setHeaderText("Phan cong " + count + " Test Case cho Tester");
-        DialogSupport.okCancel(dialog, "Phan cong");
+        dialog.setTitle("Phân công Test Case");
+        dialog.setHeaderText("Phân công " + count + " Test Case cho Tester");
+        DialogSupport.okCancel(dialog, "Phân công");
 
         List<Choice<Long>> choices = assigneeChoices(members);
         ComboBox<Choice<Long>> combo = combo(choices, currentAssigneeId);
         combo.setPrefWidth(380);
-        VBox box = new VBox(8, new Label("Nguoi phu trach"), combo);
+        VBox box = new VBox(8, new Label("Người phụ trách"), combo);
         box.setPadding(new Insets(10));
         dialog.getDialogPane().setContent(box);
         dialog.setResultConverter(bt -> bt == javafx.scene.control.ButtonType.OK ? combo.getValue() : null);
@@ -132,7 +132,7 @@ final class TestCaseDialogs {
         List<UserDto> assignable = members.stream()
                 .filter(u -> u.active() && u.role() != Role.DEVELOPER)
                 .toList();
-        return Choice.list("(Bo phan cong)", assignable, u -> u.fullName() + " (" + u.username() + ")").stream()
+        return Choice.list("(Bỏ phân công)", assignable, u -> u.fullName() + " (" + u.username() + ")").stream()
                 .map(c -> new Choice<>(c.value() == null ? null : c.value().id(), c.label()))
                 .toList();
     }

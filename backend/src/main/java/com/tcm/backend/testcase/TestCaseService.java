@@ -52,7 +52,7 @@ public class TestCaseService {
 
     static final int MAX_CODE_LENGTH = TestCaseExcelService.MAX_CODE_LENGTH;
     static final int MAX_NAME_LENGTH = TestCaseExcelService.MAX_NAME_LENGTH;
-    private static final Pattern ROW_NUMBER = Pattern.compile("^Dong (\\d+):");
+    private static final Pattern ROW_NUMBER = Pattern.compile("^Dòng (\\d+):");
 
     private final TestCaseRepository testCaseRepository;
     private final ProjectAccess projectAccess;
@@ -128,7 +128,7 @@ public class TestCaseService {
     public List<TestCaseDto> assign(Long projectId, TestCaseAssignRequest request) {
         projectAccess.checkManage(projectId);
         if (request == null || request.testCaseIds() == null || request.testCaseIds().isEmpty()) {
-            throw BusinessException.badRequest("NO_TEST_CASE", "Chon it nhat mot Test Case de phan cong");
+            throw BusinessException.badRequest("NO_TEST_CASE", "Chọn ít nhất một Test Case để phân công");
         }
         Set<Long> ids = new LinkedHashSet<>(request.testCaseIds());
         List<TestCase> cases = testCaseRepository.findByProjectIdAndIdIn(projectId, ids);
@@ -171,14 +171,14 @@ public class TestCaseService {
             if (row.requirementCode() != null) {
                 requirementId = requirementIds.get(row.requirementCode().toUpperCase(Locale.ROOT));
                 if (requirementId == null) {
-                    problems.add("Requirement ID '" + row.requirementCode() + "' khong ton tai trong du an");
+                    problems.add("Requirement ID '" + row.requirementCode() + "' không tồn tại trong dự án");
                 }
             }
             if (row.code() != null && testCaseRepository.existsByProjectIdAndCode(projectId, row.code())) {
-                problems.add("Test Case ID '" + row.code() + "' da ton tai trong du an (de trong de he thong tu sinh ma)");
+                problems.add("Test Case ID '" + row.code() + "' đã tồn tại trong dự án (để trống để hệ thống tự sinh mã)");
             }
             if (!problems.isEmpty()) {
-                errors.add("Dong " + row.rowNumber() + ": " + String.join("; ", problems));
+                errors.add("Dòng " + row.rowNumber() + ": " + String.join("; ", problems));
                 continue;
             }
             dtos.add(new TestCaseDto(null, row.code(), row.name(), requirementId, null, null,
@@ -210,7 +210,7 @@ public class TestCaseService {
         Project project = projectAccess.check(projectId);
         if (CurrentUser.get().getRole() == Role.DEVELOPER) {
             throw new BusinessException(HttpStatus.FORBIDDEN, "TESTCASE_FORBIDDEN",
-                    "Developer chi duoc xem Test Case va ket qua kiem thu");
+                    "Developer chỉ được xem Test Case và kết quả kiểm thử");
         }
         return project;
     }
@@ -237,9 +237,9 @@ public class TestCaseService {
 
     /** Cac truong nguoi dung sua duoc. Trang thai/ket qua thuc te do Test Run cap nhat; nguoi phu trach qua assign. */
     private void apply(TestCase tc, Long projectId, TestCaseDto dto) {
-        tc.setName(requireText(dto.name(), MAX_NAME_LENGTH, "Ten Test Case"));
-        tc.setSteps(requireText(dto.steps(), Integer.MAX_VALUE, "Cac buoc kiem thu"));
-        tc.setExpectedResult(requireText(dto.expectedResult(), Integer.MAX_VALUE, "Ket qua mong doi"));
+        tc.setName(requireText(dto.name(), MAX_NAME_LENGTH, "Tên Test Case"));
+        tc.setSteps(requireText(dto.steps(), Integer.MAX_VALUE, "Các bước kiểm thử"));
+        tc.setExpectedResult(requireText(dto.expectedResult(), Integer.MAX_VALUE, "Kết quả mong đợi"));
         tc.setPrecondition(blankToNull(dto.precondition()));
         tc.setTestData(blankToNull(dto.testData()));
         tc.setPriority(dto.priority() == null ? Priority.MEDIUM : dto.priority());
@@ -284,39 +284,39 @@ public class TestCaseService {
     private User loadAssignee(Long projectId, Long userId) {
         User user = userRepository.findById(userId).orElseThrow(() -> BusinessException.notFound("User", userId));
         if (!projectRepository.isOwnerOrMember(projectId, userId)) {
-            throw BusinessException.badRequest("ASSIGNEE_NOT_MEMBER", "Nguoi duoc phan cong phai la thanh vien du an");
+            throw BusinessException.badRequest("ASSIGNEE_NOT_MEMBER", "Người được phân công phải là thành viên dự án");
         }
         if (!user.isActive()) {
-            throw BusinessException.badRequest("USER_DISABLED", "Tai khoan '" + user.getUsername() + "' dang bi khoa");
+            throw BusinessException.badRequest("USER_DISABLED", "Tài khoản '" + user.getUsername() + "' đang bị khóa");
         }
         if (user.getRole() == Role.DEVELOPER) {
-            throw BusinessException.badRequest("ASSIGNEE_NOT_TESTER", "Khong the phan cong Test Case cho Developer");
+            throw BusinessException.badRequest("ASSIGNEE_NOT_TESTER", "Không thể phân công Test Case cho Developer");
         }
         return user;
     }
 
     private void ensureCodeAvailable(Long projectId, String code) {
         if (code.length() > MAX_CODE_LENGTH) {
-            throw BusinessException.badRequest("VALIDATION_ERROR", "Ma Test Case toi da " + MAX_CODE_LENGTH + " ky tu");
+            throw BusinessException.badRequest("VALIDATION_ERROR", "Mã Test Case tối đa " + MAX_CODE_LENGTH + " ký tự");
         }
         if (testCaseRepository.existsByProjectIdAndCode(projectId, code)) {
-            throw new BusinessException(HttpStatus.CONFLICT, "DUPLICATE_CODE", "Ma Test Case '" + code + "' da ton tai");
+            throw new BusinessException(HttpStatus.CONFLICT, "DUPLICATE_CODE", "Mã Test Case '" + code + "' đã tồn tại");
         }
     }
 
     private static void requireDto(TestCaseDto dto) {
         if (dto == null) {
-            throw BusinessException.badRequest("VALIDATION_ERROR", "Thieu du lieu Test Case");
+            throw BusinessException.badRequest("VALIDATION_ERROR", "Thiếu dữ liệu Test Case");
         }
     }
 
     private static String requireText(String value, int maxLength, String field) {
         if (value == null || value.isBlank()) {
-            throw BusinessException.badRequest("VALIDATION_ERROR", field + " khong duoc de trong");
+            throw BusinessException.badRequest("VALIDATION_ERROR", field + " không được để trống");
         }
         String s = value.strip();
         if (s.length() > maxLength) {
-            throw BusinessException.badRequest("VALIDATION_ERROR", field + " toi da " + maxLength + " ky tu");
+            throw BusinessException.badRequest("VALIDATION_ERROR", field + " tối đa " + maxLength + " ký tự");
         }
         return s;
     }

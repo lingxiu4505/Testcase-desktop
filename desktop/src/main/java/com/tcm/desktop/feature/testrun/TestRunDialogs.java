@@ -58,12 +58,12 @@ final class TestRunDialogs {
     /** Tao dot kiem thu: ten, mo ta, ngay, chon Test Case (loc theo tu khoa, giu lua chon khi loc). */
     static Optional<TestRunDto> createRun(List<TestCaseDto> cases) {
         Dialog<TestRunDto> dialog = new Dialog<>();
-        dialog.setTitle("Tao dot kiem thu");
+        dialog.setTitle("Tạo đợt kiểm thử");
         dialog.setResizable(true);
-        okCancel(dialog, "Tao dot");
+        okCancel(dialog, "Tạo đợt");
 
         TextField name = new TextField();
-        name.setPromptText("Vd. Sprint 3 - Regression");
+        name.setPromptText("VD: Sprint 3 - Regression");
         TextArea description = new TextArea();
         description.setPrefRowCount(2);
         description.setWrapText(true);
@@ -73,9 +73,9 @@ final class TestRunDialogs {
         ObservableList<Pick> picks = FXCollections.observableArrayList(cases.stream().map(Pick::new).toList());
         FilteredList<Pick> shown = new FilteredList<>(picks);
         TextField search = new TextField();
-        search.setPromptText("Loc theo ma / ten");
+        search.setPromptText("Lọc theo mã / tên");
         ComboBox<String> statusFilter = new ComboBox<>();
-        statusFilter.getItems().setAll("(Moi trang thai)", "Not Run", "Pass", "Fail", "Blocked");
+        statusFilter.getItems().setAll("(Mọi trạng thái)", "Not Run", "Pass", "Fail", "Blocked");
         statusFilter.getSelectionModel().selectFirst();
         Runnable refilter = () -> shown.setPredicate(p -> TestCaseTexts.matches(p.tc, search.getText())
                 && (statusFilter.getSelectionModel().getSelectedIndex() <= 0
@@ -85,38 +85,38 @@ final class TestRunDialogs {
 
         TableView<Pick> table = new TableView<>(shown);
         table.setEditable(true);
-        TableColumn<Pick, Boolean> check = new TableColumn<>("Chon");
+        TableColumn<Pick, Boolean> check = new TableColumn<>("Chọn");
         check.setCellValueFactory(c -> c.getValue().selected);
         check.setCellFactory(CheckBoxTableCell.forTableColumn(check));
         check.setEditable(true);
         check.setPrefWidth(50);
         table.getColumns().add(check);
-        table.getColumns().add(ExecutionHistoryDialog.column("Ma", 90, (Pick p) -> p.tc.code()));
-        table.getColumns().add(ExecutionHistoryDialog.column("Ten", 330, (Pick p) -> p.tc.name()));
-        table.getColumns().add(ExecutionHistoryDialog.column("Uu tien", 90, (Pick p) -> TestCaseTexts.priority(p.tc.priority())));
-        table.getColumns().add(ExecutionHistoryDialog.column("Trang thai", 80, (Pick p) -> TestCaseTexts.status(p.tc.status())));
-        table.setPlaceholder(new Label("Du an chua co Test Case"));
+        table.getColumns().add(ExecutionHistoryDialog.column("Mã", 90, (Pick p) -> p.tc.code()));
+        table.getColumns().add(ExecutionHistoryDialog.column("Tên", 330, (Pick p) -> p.tc.name()));
+        table.getColumns().add(ExecutionHistoryDialog.column("Ưu tiên", 90, (Pick p) -> TestCaseTexts.priority(p.tc.priority())));
+        table.getColumns().add(ExecutionHistoryDialog.column("Trạng thái", 80, (Pick p) -> TestCaseTexts.status(p.tc.status())));
+        table.setPlaceholder(new Label("Dự án chưa có Test Case"));
         table.setPrefHeight(320);
 
-        Button all = new Button("Chon tat ca (dang hien)");
+        Button all = new Button("Chọn tất cả (đang hiện)");
         all.setOnAction(e -> shown.forEach(p -> p.selected.set(true)));
-        Button none = new Button("Bo chon tat ca");
+        Button none = new Button("Bỏ chọn tất cả");
         none.setOnAction(e -> picks.forEach(p -> p.selected.set(false)));
         Label count = new Label();
-        Runnable recount = () -> count.setText("Da chon " + picks.stream().filter(p -> p.selected.get()).count()
+        Runnable recount = () -> count.setText("Đã chọn " + picks.stream().filter(p -> p.selected.get()).count()
                 + "/" + picks.size() + " Test Case");
         picks.forEach(p -> p.selected.addListener((o, a, b) -> recount.run()));
         recount.run();
 
         GridPane grid = form();
-        grid.addRow(0, new Label("Ten dot *"), name);
-        grid.addRow(1, new Label("Mo ta"), description);
-        grid.addRow(2, new Label("Ngay bat dau"), start);
-        grid.addRow(3, new Label("Ngay ket thuc"), end);
+        grid.addRow(0, new Label("Tên đợt *"), name);
+        grid.addRow(1, new Label("Mô tả"), description);
+        grid.addRow(2, new Label("Ngày bắt đầu"), start);
+        grid.addRow(3, new Label("Ngày kết thúc"), end);
         HBox tools = new HBox(8, search, statusFilter, all, none, count);
         tools.setAlignment(Pos.CENTER_LEFT);
         Label errors = errorLabel();
-        VBox root = new VBox(8, grid, new Label("Test Case trong dot"), tools, table, errors);
+        VBox root = new VBox(8, grid, new Label("Test Case trong đợt"), tools, table, errors);
         VBox.setVgrow(table, Priority.ALWAYS);
         root.setPrefSize(860, 640);
         dialog.getDialogPane().setContent(root);
@@ -146,13 +146,13 @@ final class TestRunDialogs {
     /** Nhap ket qua thuc thi 1 Test Case: trang thai, ket qua thuc te, ghi chu, anh minh chung. */
     static Optional<ExecutionInput> execute(TestCaseDto tc, TestResultDto current) {
         Dialog<ExecutionInput> dialog = new Dialog<>();
-        dialog.setTitle("Thuc thi Test Case");
+        dialog.setTitle("Thực thi Test Case");
         dialog.setHeaderText(TestCaseTexts.title(tc)
                 + (current != null && current.executedAt() != null
-                ? "\nDa thuc thi luc " + TestRunTexts.time(current.executedAt()) + " (" + TestCaseTexts.status(current.status())
-                + ") - luu se tao lan thuc thi moi, giu lich su cu" : ""));
+                ? "\nĐã thực thi lúc " + TestRunTexts.time(current.executedAt()) + " (" + TestCaseTexts.status(current.status())
+                + ") - lưu sẽ tạo lần thực thi mới, giữ lịch sử cũ" : ""));
         dialog.setResizable(true);
-        okCancel(dialog, "Luu ket qua");
+        okCancel(dialog, "Lưu kết quả");
 
         TextArea info = new TextArea(TestCaseTexts.details(tc, null, null, null));
         info.setEditable(false);
@@ -168,7 +168,7 @@ final class TestRunDialogs {
             statuses.getChildren().add(rb);
         }
         TextArea actual = new TextArea();
-        actual.setPromptText("Mo ta ket qua thuc te quan sat duoc (bat buoc khi Fail)");
+        actual.setPromptText("Mô tả kết quả thực tế quan sát được (bắt buộc khi Fail)");
         actual.setWrapText(true);
         actual.setPrefRowCount(4);
         TextArea note = new TextArea();
@@ -177,20 +177,20 @@ final class TestRunDialogs {
 
         ListView<Path> evidence = new ListView<>();
         evidence.setPrefHeight(90);
-        evidence.setPlaceholder(new Label("Chua chon anh minh chung"));
-        Button addImage = new Button("Them anh...");
+        evidence.setPlaceholder(new Label("Chưa chọn ảnh minh chứng"));
+        Button addImage = new Button("Thêm ảnh...");
         addImage.setOnAction(e -> evidence.getItems().addAll(
                 EvidenceDialog.chooseImages(dialog.getDialogPane().getScene().getWindow()).stream()
                         .filter(p -> !evidence.getItems().contains(p)).toList()));
-        Button removeImage = new Button("Bo anh");
+        Button removeImage = new Button("Bỏ ảnh");
         removeImage.disableProperty().bind(evidence.getSelectionModel().selectedItemProperty().isNull());
         removeImage.setOnAction(e -> evidence.getItems().remove(evidence.getSelectionModel().getSelectedItem()));
 
         GridPane grid = form();
-        grid.addRow(0, new Label("Trang thai *"), statuses);
-        grid.addRow(1, new Label("Ket qua thuc te"), actual);
-        grid.addRow(2, new Label("Ghi chu"), note);
-        grid.addRow(3, new Label("Anh minh chung"), new VBox(6, new HBox(8, addImage, removeImage), evidence));
+        grid.addRow(0, new Label("Trạng thái *"), statuses);
+        grid.addRow(1, new Label("Kết quả thực tế"), actual);
+        grid.addRow(2, new Label("Ghi chú"), note);
+        grid.addRow(3, new Label("Ảnh minh chứng"), new VBox(6, new HBox(8, addImage, removeImage), evidence));
         Label errors = errorLabel();
         VBox root = new VBox(8, info, grid, errors);
         VBox.setVgrow(info, Priority.ALWAYS);
@@ -223,10 +223,10 @@ final class TestRunDialogs {
     /** Form Bug dien san tu ket qua Fail; nguoi dung chinh sua truoc khi gui. */
     static Optional<BugDto> bug(BugDto draft, String testCaseTitle) {
         Dialog<BugDto> dialog = new Dialog<>();
-        dialog.setTitle("Tao Bug tu ket qua Fail");
+        dialog.setTitle("Tạo Bug từ kết quả Fail");
         dialog.setHeaderText("Bug cho " + testCaseTitle);
         dialog.setResizable(true);
-        okCancel(dialog, "Tao Bug");
+        okCancel(dialog, "Tạo Bug");
 
         TextField title = new TextField(draft.title());
         TextArea description = new TextArea(draft.description());
@@ -243,11 +243,11 @@ final class TestRunDialogs {
         priority.setValue(draft.priority());
 
         GridPane grid = form();
-        grid.addRow(0, new Label("Tieu de *"), title);
+        grid.addRow(0, new Label("Tiêu đề *"), title);
         grid.addRow(1, new Label("Severity"), severity);
         grid.addRow(2, new Label("Priority"), priority);
-        grid.addRow(3, new Label("Mo ta"), description);
-        grid.addRow(4, new Label("Buoc tai hien"), steps);
+        grid.addRow(3, new Label("Mô tả"), description);
+        grid.addRow(4, new Label("Bước tái hiện"), steps);
         Label errors = errorLabel();
         VBox root = new VBox(8, grid, errors);
         root.setPrefWidth(720);
@@ -256,12 +256,12 @@ final class TestRunDialogs {
         blockOkWhenInvalid(dialog, errors, () -> {
             List<String> problems = new ArrayList<>();
             if (title.getText() == null || title.getText().isBlank()) {
-                problems.add("Nhap tieu de Bug");
+                problems.add("Nhập tiêu đề Bug");
             } else if (title.getText().strip().length() > BugDraft.MAX_TITLE_LENGTH) {
-                problems.add("Tieu de toi da " + BugDraft.MAX_TITLE_LENGTH + " ky tu");
+                problems.add("Tiêu đề tối đa " + BugDraft.MAX_TITLE_LENGTH + " ký tự");
             }
             if (severity.getValue() == null || priority.getValue() == null) {
-                problems.add("Chon Severity va Priority");
+                problems.add("Chọn mức độ nghiêm trọng và mức ưu tiên");
             }
             return problems;
         });

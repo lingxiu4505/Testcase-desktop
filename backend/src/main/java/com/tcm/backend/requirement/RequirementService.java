@@ -91,7 +91,7 @@ public class RequirementService {
         try (InputStream in = file.getInputStream()) {
             return parserRegistry.parse(file.getOriginalFilename(), in);
         } catch (IOException e) {
-            throw BusinessException.badRequest("IMPORT_FAILED", "Khong doc duoc tep: " + e.getMessage());
+            throw BusinessException.badRequest("IMPORT_FAILED", "Không đọc được tệp: " + e.getMessage());
         }
     }
 
@@ -99,11 +99,11 @@ public class RequirementService {
     @Transactional
     public List<RequirementDto> importAll(Long projectId, RequirementImportRequest request) {
         if (request == null || request.requirements() == null || request.requirements().isEmpty()) {
-            throw BusinessException.badRequest("IMPORT_EMPTY", "Khong co yeu cau nao de luu");
+            throw BusinessException.badRequest("IMPORT_EMPTY", "Không có yêu cầu nào để lưu");
         }
         if (request.requirements().size() > MAX_IMPORT_ITEMS) {
             throw BusinessException.badRequest("IMPORT_TOO_LARGE",
-                    "Moi lan import toi da " + MAX_IMPORT_ITEMS + " yeu cau");
+                    "Mỗi lần import tối đa " + MAX_IMPORT_ITEMS + " yêu cầu");
         }
         RequirementSource source = request.source() == null ? RequirementSource.MANUAL : request.source();
         String sourceFile = truncate(blankToNull(request.sourceFile()), MAX_SOURCE_FILE_LENGTH);
@@ -151,7 +151,7 @@ public class RequirementService {
     private Requirement newRequirement(Project project, RequirementDto dto, String code,
                                        RequirementSource source, String sourceFile) {
         if (dto == null) {
-            throw BusinessException.badRequest("VALIDATION_ERROR", "Thieu du lieu yeu cau");
+            throw BusinessException.badRequest("VALIDATION_ERROR", "Thiếu dữ liệu yêu cầu");
         }
         Long projectId = project.getId();
         Requirement r = new Requirement();
@@ -174,7 +174,7 @@ public class RequirementService {
         ProductModule module = moduleRepository.findById(moduleId)
                 .orElseThrow(() -> BusinessException.notFound("Module", moduleId));
         if (!module.getProject().getId().equals(projectId)) {
-            throw BusinessException.badRequest("MODULE_NOT_IN_PROJECT", "Module khong thuoc du an nay");
+            throw BusinessException.badRequest("MODULE_NOT_IN_PROJECT", "Module không thuộc dự án này");
         }
         return module;
     }
@@ -182,10 +182,10 @@ public class RequirementService {
     private void ensureCodeAvailable(Long projectId, String code, Set<String> usedInBatch) {
         if (code.length() > MAX_CODE_LENGTH) {
             throw BusinessException.badRequest("VALIDATION_ERROR",
-                    "Ma yeu cau toi da " + MAX_CODE_LENGTH + " ky tu");
+                    "Mã yêu cầu tối đa " + MAX_CODE_LENGTH + " ký tự");
         }
         if (usedInBatch.contains(code) || requirementRepository.existsByProjectIdAndCode(projectId, code)) {
-            throw new BusinessException(HttpStatus.CONFLICT, "DUPLICATE_CODE", "Ma yeu cau '" + code + "' da ton tai");
+            throw new BusinessException(HttpStatus.CONFLICT, "DUPLICATE_CODE", "Mã yêu cầu '" + code + "' đã tồn tại");
         }
     }
 
@@ -205,19 +205,19 @@ public class RequirementService {
 
     private static String requireTitle(String title) {
         if (blankToNull(title) == null) {
-            throw BusinessException.badRequest("VALIDATION_ERROR", "Tieu de yeu cau khong duoc de trong");
+            throw BusinessException.badRequest("VALIDATION_ERROR", "Tiêu đề yêu cầu không được để trống");
         }
         String t = title.strip();
         if (t.length() > MAX_TITLE_LENGTH) {
             throw BusinessException.badRequest("VALIDATION_ERROR",
-                    "Tieu de yeu cau toi da " + MAX_TITLE_LENGTH + " ky tu");
+                    "Tiêu đề yêu cầu tối đa " + MAX_TITLE_LENGTH + " ký tự");
         }
         return t;
     }
 
     private static String requireContent(String content) {
         if (blankToNull(content) == null) {
-            throw BusinessException.badRequest("VALIDATION_ERROR", "Noi dung yeu cau khong duoc de trong");
+            throw BusinessException.badRequest("VALIDATION_ERROR", "Nội dung yêu cầu không được để trống");
         }
         return content.strip();
     }
