@@ -2,25 +2,54 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
-            fx:controller="com.tcm.desktop.feature.MainController" prefWidth="1200" prefHeight="760">
+            fx:controller="com.tcm.desktop.feature.MainController" prefWidth="1280" prefHeight="800"
+            styleClass="app-shell">
     <left>
         <VBox styleClass="sidebar">
-            <Label text="TCM" styleClass="app-title"/>
-            <Button text="Dự án"            onAction="#openProjects"/>
-            <Button text="Yêu cầu"          onAction="#openRequirements"/>
-            <Button fx:id="aiGenerateButton" text="Sinh Test Case AI" onAction="#openAiGenerate"/>
-            <Button text="Test Case"        onAction="#openTestCases"/>
-            <Button fx:id="testRunsButton" text="Thực thi (Test Run)" onAction="#openTestRuns"/>
-            <Button text="Lỗi (Bug)"        onAction="#openBugs"/>
-            <Button text="Dashboard"        onAction="#openDashboard"/>
-            <Button fx:id="usersButton" text="Quản lý tài khoản" onAction="#openUsers"/>
+            <HBox styleClass="brand" alignment="CENTER_LEFT" spacing="10">
+                <Label text="T" styleClass="brand-logo"/>
+                <VBox>
+                    <Label text="TCM" styleClass="brand-name"/>
+                    <Label text="Quản lý kiểm thử" styleClass="brand-sub"/>
+                </VBox>
+            </HBox>
+
+            <Label text="QUẢN LÝ" styleClass="nav-section"/>
+            <Button fx:id="projectsButton" text="Dự án" styleClass="nav-item" onAction="#openProjects"/>
+            <Button fx:id="requirementsButton" text="Yêu cầu" styleClass="nav-item" onAction="#openRequirements"/>
+
+            <Label text="KIỂM THỬ" styleClass="nav-section"/>
+            <Button fx:id="aiGenerateButton" text="Sinh Test Case AI" styleClass="nav-item" onAction="#openAiGenerate"/>
+            <Button fx:id="testCasesButton" text="Test Case" styleClass="nav-item" onAction="#openTestCases"/>
+            <Button fx:id="testRunsButton" text="Thực thi (Test Run)" styleClass="nav-item" onAction="#openTestRuns"/>
+            <Button fx:id="bugsButton" text="Lỗi (Bug)" styleClass="nav-item" onAction="#openBugs"/>
+
+            <Label text="BÁO CÁO" styleClass="nav-section"/>
+            <Button fx:id="dashboardButton" text="Dashboard" styleClass="nav-item" onAction="#openDashboard"/>
+
+            <Label fx:id="systemSection" text="HỆ THỐNG" styleClass="nav-section"/>
+            <Button fx:id="usersButton" text="Quản lý tài khoản" styleClass="nav-item" onAction="#openUsers"/>
+
+            <Region VBox.vgrow="ALWAYS"/>
+            <Label text="Phiên bản 0.1" styleClass="sidebar-footer"/>
         </VBox>
     </left>
-    <top>
-        <HBox styleClass="topbar" alignment="CENTER_RIGHT">
-            <Label fx:id="userLabel"/>
-            <Button text="Thông tin cá nhân" onAction="#openProfile"/>
-            <Button text="Đăng xuất" onAction="#logout"/>
-        </HBox>
-    </top>
+    <center>
+        <BorderPane fx:id="content">
+            <!-- Navigator nap tung man hinh vao "center" cua khung nay -->
+            <top>
+                <HBox styleClass="topbar" alignment="CENTER_LEFT" spacing="12">
+                    <Label fx:id="projectChip" styleClass="project-chip"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="avatarLabel" styleClass="avatar"/>
+                    <VBox alignment="CENTER_LEFT">
+                        <Label fx:id="userLabel" styleClass="user-name"/>
+                        <Label fx:id="roleLabel" styleClass="user-role"/>
+                    </VBox>
+                    <Button fx:id="profileButton" text="Thông tin cá nhân" styleClass="ghost" onAction="#openProfile"/>
+                    <Button fx:id="logoutButton" text="Đăng xuất" styleClass="ghost" onAction="#logout"/>
+                </HBox>
+            </top>
+        </BorderPane>
+    </center>
 </BorderPane>

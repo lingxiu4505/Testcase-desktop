@@ -15,6 +15,7 @@ import com.tcm.desktop.feature.bug.BugDialogs.Choice;
 import com.tcm.desktop.session.Session;
 import com.tcm.desktop.util.Alerts;
 import com.tcm.desktop.util.FxAsync;
+import com.tcm.desktop.util.Vi;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -145,7 +146,7 @@ public class BugsController {
         List<FilterOption<Severity>> severities = new ArrayList<>();
         severities.add(new FilterOption<>(null, "(Tất cả)"));
         for (Severity s : Severity.values()) {
-            severities.add(new FilterOption<>(s, s.name()));
+            severities.add(new FilterOption<>(s, Vi.label(s)));
         }
         severityFilter.getItems().setAll(severities);
         severityFilter.getSelectionModel().selectFirst();
@@ -444,7 +445,7 @@ public class BugsController {
     }
 
     private static String name(Enum<?> e) {
-        return e == null ? "" : e.name();
+        return Vi.label(e);
     }
 
     private static Role role() {

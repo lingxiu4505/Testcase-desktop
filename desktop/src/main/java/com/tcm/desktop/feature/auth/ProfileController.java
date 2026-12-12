@@ -7,6 +7,7 @@ import com.tcm.desktop.navigation.View;
 import com.tcm.desktop.session.Session;
 import com.tcm.desktop.util.Alerts;
 import com.tcm.desktop.util.FxAsync;
+import com.tcm.desktop.util.Vi;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
@@ -35,7 +36,7 @@ public class ProfileController {
 
     private void show(UserDto user) {
         usernameLabel.setText(user.username());
-        roleLabel.setText(String.valueOf(user.role()));
+        roleLabel.setText(Vi.label(user.role()));
         fullNameField.setText(user.fullName());
         emailField.setText(user.email());
     }

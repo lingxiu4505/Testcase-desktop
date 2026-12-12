@@ -4,6 +4,7 @@ import com.tcm.common.dto.BugDto;
 import com.tcm.common.dto.UserDto;
 import com.tcm.common.enums.BugStatus;
 import com.tcm.common.enums.Severity;
+import com.tcm.desktop.util.Vi;
 import javafx.beans.binding.Bindings;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
@@ -51,9 +52,11 @@ final class BugDialogs {
         title.setPromptText(existing == null ? "Để trống nếu chọn Test Case (tự đặt theo Test Case)" : "");
         ChoiceBox<Severity> severity = new ChoiceBox<>();
         severity.getItems().setAll(Severity.values());
+        severity.setConverter(Vi.labels());
         severity.setValue(existing == null ? Severity.MAJOR : existing.severity());
         ChoiceBox<com.tcm.common.enums.Priority> priority = new ChoiceBox<>();
         priority.getItems().setAll(com.tcm.common.enums.Priority.values());
+        priority.setConverter(Vi.labels());
         priority.setValue(existing == null ? com.tcm.common.enums.Priority.MEDIUM : existing.priority());
 
         ComboBox<Choice> testCase = new ComboBox<>();

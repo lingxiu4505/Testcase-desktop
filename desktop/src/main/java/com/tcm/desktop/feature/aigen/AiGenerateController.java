@@ -10,6 +10,7 @@ import com.tcm.desktop.api.RequirementApi;
 import com.tcm.desktop.session.Session;
 import com.tcm.desktop.util.Alerts;
 import com.tcm.desktop.util.FxAsync;
+import com.tcm.desktop.util.Vi;
 import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
@@ -68,7 +69,7 @@ public class AiGenerateController {
     private void initialize() {
         nameCol.setCellValueFactory(c -> text(c.getValue().name()));
         techniqueCol.setCellValueFactory(c -> text(
-                c.getValue().technique() == null ? "" : c.getValue().technique().label()));
+                Vi.label(c.getValue().technique())));
         typeCol.setCellValueFactory(c -> text(c.getValue().type()));
         priorityCol.setCellValueFactory(c -> text(c.getValue().priority()));
         expectedCol.setCellValueFactory(c -> text(c.getValue().expectedResult()));
@@ -244,6 +245,6 @@ public class AiGenerateController {
     }
 
     private static ReadOnlyStringWrapper text(Object value) {
-        return new ReadOnlyStringWrapper(value == null ? "" : value.toString());
+        return new ReadOnlyStringWrapper(Vi.label(value));
     }
 }

@@ -22,8 +22,8 @@
             <PieChart fx:id="statusChart" title="Pass / Fail / Blocked / Not Run" HBox.hgrow="ALWAYS" prefHeight="320"/>
             <BarChart fx:id="severityChart" title="Lỗi theo mức độ nghiêm trọng" legendVisible="false"
                       HBox.hgrow="ALWAYS" prefHeight="320" animated="false">
-                <xAxis><CategoryAxis label="Severity"/></xAxis>
-                <yAxis><NumberAxis fx:id="severityAxis" label="So loi" minorTickVisible="false"/></yAxis>
+                <xAxis><CategoryAxis label="Mức độ nghiêm trọng"/></xAxis>
+                <yAxis><NumberAxis fx:id="severityAxis" label="Số lỗi" minorTickVisible="false"/></yAxis>
             </BarChart>
         </HBox>
         <Label text="Tiến độ kiểm thử của từng thành viên" style="-fx-font-weight: bold;"/>

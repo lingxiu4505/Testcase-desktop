@@ -5,6 +5,7 @@ import com.tcm.common.enums.Priority;
 import com.tcm.common.enums.TestCaseType;
 import com.tcm.common.enums.TestStatus;
 import com.tcm.common.enums.TestTechnique;
+import com.tcm.desktop.util.Vi;
 import javafx.beans.binding.Bindings;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
@@ -43,7 +44,7 @@ final class DraftDialog {
         TextArea expected = area(d.expectedResult(), 3);
         TextField actual = readOnly(d.actualResult() == null ? "(chưa thực thi)" : d.actualResult());
         ComboBox<Priority> priority = combo(Priority.values(), d.priority() == null ? Priority.MEDIUM : d.priority());
-        TextField status = readOnly(String.valueOf(d.status() == null ? TestStatus.NOT_RUN : d.status()));
+        TextField status = readOnly(Vi.label(d.status() == null ? TestStatus.NOT_RUN : d.status()));
         ComboBox<TestCaseType> type = combo(TestCaseType.values(), d.type());
         ComboBox<TestTechnique> technique = combo(TestTechnique.values(), d.technique());
 
@@ -115,6 +116,7 @@ final class DraftDialog {
     private static <E> ComboBox<E> combo(E[] values, E selected) {
         ComboBox<E> c = new ComboBox<>();
         c.getItems().setAll(values);
+        c.setConverter(Vi.labels());
         c.setValue(selected);
         return c;
     }

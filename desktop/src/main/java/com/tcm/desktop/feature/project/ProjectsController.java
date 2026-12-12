@@ -11,6 +11,7 @@ import com.tcm.desktop.feature.auth.MenuAccess;
 import com.tcm.desktop.session.Session;
 import com.tcm.desktop.util.Alerts;
 import com.tcm.desktop.util.FxAsync;
+import com.tcm.desktop.util.Vi;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -98,7 +99,11 @@ public class ProjectsController {
         show(assignmentActions, canManage);
 
         table.getSelectionModel().selectedItemProperty().addListener((obs, old, selected) -> onProjectSelected(selected));
+        // Dat lai giao dien chi tiet nhung GIU du an dang chon: refresh() se chon lai dong do.
+        // (Truoc day goi onProjectSelected(null) xoa luon du an trong Session moi khi mo man hinh nay.)
+        ProjectDto remembered = Session.currentProject();
         onProjectSelected(null);
+        Session.selectProject(remembered);
         if (canManage) {
             // GET /users chi danh cho Admin/PM - dung de chon thanh vien
             FxAsync.run(UserApi::list, users -> {
@@ -190,7 +195,7 @@ public class ProjectsController {
         memberNameCol.setCellValueFactory(c -> text(c.getValue().fullName()));
         memberEmailCol.setCellValueFactory(c -> text(c.getValue().email()));
         memberRoleCol.setCellValueFactory(c -> text(c.getValue().role()));
-        FormDialog.labelWith(userCombo, u -> u.fullName() + " (" + u.username() + ", " + u.role() + ")");
+        FormDialog.labelWith(userCombo, u -> u.fullName() + " (" + u.username() + ", " + Vi.label(u.role()) + ")");
         removeMemberButton.disableProperty().bind(memberTable.getSelectionModel().selectedItemProperty().isNull());
     }
 
@@ -338,7 +343,7 @@ public class ProjectsController {
         taModuleCol.setCellValueFactory(c -> text(c.getValue().moduleName()));
         taDueCol.setCellValueFactory(c -> text(c.getValue().dueDate()));
         taStatusCol.setCellValueFactory(c -> text(c.getValue().status()));
-        assignmentStatusCombo.getItems().setAll(AssignmentStatus.values());
+        Vi.fill(assignmentStatusCombo, AssignmentStatus.class);
 
         var none = assignmentTable.getSelectionModel().selectedItemProperty().isNull();
         editAssignmentButton.disableProperty().bind(none);
@@ -452,7 +457,7 @@ public class ProjectsController {
     }
 
     private static SimpleStringProperty text(Object value) {
-        return new SimpleStringProperty(value == null ? "" : value.toString());
+        return new SimpleStringProperty(Vi.label(value));
     }
 
     private static void show(Node node, boolean visible) {

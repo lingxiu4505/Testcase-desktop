@@ -1,15 +1,344 @@
-.root { -fx-font-family: "Segoe UI"; -fx-font-size: 13px; -fx-background-color: #f5f6f8; }
-.sidebar { -fx-background-color: #1f2937; -fx-padding: 16 8; -fx-spacing: 4; -fx-pref-width: 210; }
-.sidebar .button { -fx-background-color: transparent; -fx-text-fill: #e5e7eb; -fx-alignment: center-left;
-                   -fx-max-width: infinity; -fx-padding: 8 12; -fx-cursor: hand; }
-.sidebar .button:hover { -fx-background-color: #374151; }
+/* =====================================================================
+   TCM - giao dien ung dung. Mau sac khai bao 1 lan o .root (looked-up colors),
+   cac thanh phan ben duoi chi tham chieu toi bien mau.
+   ===================================================================== */
+
+.root {
+    -c-bg: #f4f6fb;
+    -c-surface: #ffffff;
+    -c-surface-2: #f8fafc;
+    -c-border: #e3e8f0;
+    -c-border-strong: #cbd5e1;
+    -c-text: #1e293b;
+    -c-muted: #64748b;
+    -c-primary: #4f46e5;
+    -c-primary-hover: #4338ca;
+    -c-primary-soft: #eef2ff;
+    -c-sidebar: #111827;
+    -c-sidebar-2: #1f2937;
+    -c-sidebar-text: #cbd5e1;
+    -c-danger: #dc2626;
+
+    -fx-font-family: "Segoe UI", "Segoe UI Variable", sans-serif;
+    -fx-font-size: 13.5px;
+    -fx-background-color: -c-bg;
+    -fx-text-fill: -c-text;
+    -fx-accent: -c-primary;
+    -fx-focus-color: -c-primary;
+    -fx-faint-focus-color: #4f46e522;
+    -fx-selection-bar: -c-primary;
+    -fx-selection-bar-non-focused: #c7d2fe;
+}
+
+.label { -fx-text-fill: -c-text; }
+.muted, .hint { -fx-text-fill: -c-muted; }
+.field-label { -fx-text-fill: -c-muted; -fx-font-weight: 600; -fx-font-size: 12.5px; }
+
+/* ---------- Bieu tuong (Segoe MDL2 Assets - co san tren Windows) ---------- */
+.icon {
+    -fx-font-family: "Segoe MDL2 Assets", "Segoe Fluent Icons";
+    -fx-font-size: 15px;
+    -fx-text-fill: inherit;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+    -fx-background-color: -c-sidebar;
+    -fx-padding: 18 12 14 12;
+    -fx-spacing: 2;
+    -fx-pref-width: 236;
+    -fx-min-width: 236;
+}
+.brand { -fx-padding: 0 6 18 6; }
+.brand-logo {
+    -fx-background-color: linear-gradient(to bottom right, #6366f1, #8b5cf6);
+    -fx-background-radius: 10;
+    -fx-text-fill: white;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-alignment: center;
+    -fx-min-width: 38; -fx-min-height: 38; -fx-pref-width: 38; -fx-pref-height: 38;
+}
+.brand-logo-lg {
+    -fx-font-size: 28px; -fx-background-radius: 16;
+    -fx-min-width: 60; -fx-min-height: 60; -fx-pref-width: 60; -fx-pref-height: 60;
+}
+.brand-name { -fx-text-fill: white; -fx-font-size: 17px; -fx-font-weight: bold; }
+.brand-sub { -fx-text-fill: #94a3b8; -fx-font-size: 11.5px; }
+.nav-section {
+    -fx-text-fill: #6b7280;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 14 10 6 10;
+}
+.nav-item, .sidebar .button {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-text-fill: -c-sidebar-text;
+    -fx-alignment: center-left;
+    -fx-max-width: infinity;
+    -fx-padding: 9 12;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+    -fx-font-size: 13.5px;
+}
+.nav-item .icon { -fx-text-fill: #94a3b8; }
+.nav-item:hover, .nav-item:focused { -fx-background-color: -c-sidebar-2; -fx-text-fill: white; -fx-border-color: transparent; }
+.nav-item:hover .icon { -fx-text-fill: white; }
+.nav-item.active {
+    -fx-background-color: #4f46e533;
+    -fx-text-fill: white;
+    -fx-font-weight: 600;
+    -fx-border-color: transparent transparent transparent #818cf8;
+    -fx-border-width: 0 0 0 3;
+    -fx-border-radius: 8;
+}
+.nav-item.active .icon { -fx-text-fill: #a5b4fc; }
+.sidebar-footer { -fx-text-fill: #4b5563; -fx-font-size: 11px; -fx-padding: 0 10; }
+/* tuong thich ten cu */
 .app-title { -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold; -fx-padding: 0 0 12 8; }
-.topbar { -fx-background-color: white; -fx-padding: 10 16; -fx-spacing: 12;
-          -fx-border-color: #e5e7eb; -fx-border-width: 0 0 1 0; }
-.page { -fx-padding: 16; -fx-spacing: 12; }
-.page-title { -fx-font-size: 18px; -fx-font-weight: bold; }
-.kpi { -fx-background-color: white; -fx-padding: 14; -fx-background-radius: 8; -fx-spacing: 4; -fx-pref-width: 180; }
-.kpi-value { -fx-font-size: 24px; -fx-font-weight: bold; }
-.primary { -fx-background-color: #2563eb; -fx-text-fill: white; }
-.login-card { -fx-background-color: white; -fx-padding: 32; -fx-spacing: 12; -fx-background-radius: 10;
-              -fx-max-width: 360; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.12), 16, 0, 0, 4); }
+
+/* ---------- Thanh tren cung ---------- */
+.topbar {
+    -fx-background-color: -c-surface;
+    -fx-padding: 10 20;
+    -fx-border-color: -c-border;
+    -fx-border-width: 0 0 1 0;
+    -fx-min-height: 60;
+}
+.project-chip {
+    -fx-background-color: -c-primary-soft;
+    -fx-text-fill: -c-primary;
+    -fx-background-radius: 999;
+    -fx-padding: 6 14;
+    -fx-font-weight: 600;
+}
+.project-chip .icon { -fx-text-fill: -c-primary; -fx-font-size: 13px; }
+.project-chip.empty { -fx-background-color: #fff7ed; -fx-text-fill: #c2410c; }
+.project-chip.empty .icon { -fx-text-fill: #c2410c; }
+.avatar {
+    -fx-background-color: linear-gradient(to bottom right, #6366f1, #a855f7);
+    -fx-background-radius: 999;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-alignment: center;
+    -fx-min-width: 36; -fx-min-height: 36; -fx-pref-width: 36; -fx-pref-height: 36;
+}
+.user-name { -fx-font-weight: 600; }
+.user-role { -fx-text-fill: -c-muted; -fx-font-size: 11.5px; }
+
+/* ---------- Trang noi dung ---------- */
+.page {
+    -fx-padding: 22 26;
+    -fx-spacing: 14;
+    -fx-background-color: -c-bg;
+}
+.page-title { -fx-font-size: 21px; -fx-font-weight: bold; -fx-text-fill: -c-text; }
+.section-title { -fx-font-size: 15px; -fx-font-weight: bold; }
+.card {
+    -fx-background-color: -c-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -c-border;
+    -fx-border-radius: 12;
+    -fx-padding: 16;
+}
+
+/* ---------- Nut ---------- */
+.button {
+    -fx-background-color: -c-surface;
+    -fx-border-color: -c-border-strong;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-text-fill: -c-text;
+    -fx-padding: 7 14;
+    -fx-cursor: hand;
+    -fx-font-weight: 500;
+}
+.button:hover { -fx-background-color: -c-surface-2; -fx-border-color: #94a3b8; }
+.button:pressed { -fx-background-color: #eef2f7; }
+.button:focused { -fx-border-color: -c-primary; }
+.button:disabled { -fx-opacity: 0.5; }
+.button.primary, .button:default {
+    -fx-background-color: -c-primary;
+    -fx-border-color: -c-primary;
+    -fx-text-fill: white;
+    -fx-font-weight: 600;
+}
+.button.primary:hover, .button:default:hover {
+    -fx-background-color: -c-primary-hover;
+    -fx-border-color: -c-primary-hover;
+}
+.button.danger { -fx-text-fill: -c-danger; -fx-border-color: #fecaca; }
+.button.danger:hover { -fx-background-color: #fef2f2; }
+.button.ghost { -fx-background-color: transparent; -fx-border-color: transparent; -fx-text-fill: -c-muted; }
+.button.ghost:hover { -fx-background-color: -c-surface-2; -fx-text-fill: -c-text; }
+.button.ghost .icon { -fx-text-fill: -c-muted; }
+.btn-lg { -fx-padding: 11 18; -fx-font-size: 14.5px; }
+.hyperlink { -fx-text-fill: -c-primary; -fx-border-color: transparent; -fx-font-weight: 600; }
+
+/* ---------- O nhap lieu ---------- */
+.text-field, .password-field, .text-area, .combo-box, .choice-box, .date-picker, .spinner {
+    -fx-background-color: -c-surface;
+    -fx-background-radius: 8;
+    -fx-border-color: -c-border-strong;
+    -fx-border-radius: 8;
+}
+.text-field, .password-field { -fx-padding: 8 10; }
+.text-area .content { -fx-background-color: -c-surface; -fx-background-radius: 8; -fx-padding: 6 8; }
+.text-field:focused, .password-field:focused, .text-area:focused,
+.combo-box:focused, .date-picker:focused, .choice-box:focused {
+    -fx-border-color: -c-primary;
+    -fx-border-width: 1.5;
+}
+.combo-box .list-cell { -fx-padding: 4 8; }
+.combo-box-popup .list-view, .context-menu {
+    -fx-background-color: -c-surface;
+    -fx-border-color: -c-border;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.14), 14, 0, 0, 4);
+}
+.combo-box-popup .list-view .list-cell:filled:hover { -fx-background-color: -c-primary-soft; -fx-text-fill: -c-text; }
+.check-box .box, .radio-button .radio { -fx-background-color: white; -fx-border-color: -c-border-strong; -fx-border-radius: 4; }
+.check-box:selected .box { -fx-background-color: -c-primary; -fx-border-color: -c-primary; }
+.check-box:selected .mark { -fx-background-color: white; }
+
+/* ---------- Bang ---------- */
+.table-view, .tree-table-view, .list-view, .tree-view {
+    -fx-background-color: -c-surface;
+    -fx-border-color: -c-border;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 0;
+}
+.table-view .column-header-background, .tree-table-view .column-header-background {
+    -fx-background-color: -c-surface-2;
+    -fx-background-radius: 10 10 0 0;
+}
+.table-view .column-header, .table-view .filler,
+.tree-table-view .column-header, .tree-table-view .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent -c-border transparent;
+    -fx-size: 40;
+}
+.table-view .column-header .label, .tree-table-view .column-header .label {
+    -fx-text-fill: -c-muted;
+    -fx-font-weight: bold;
+    -fx-font-size: 12.5px;
+    -fx-alignment: center-left;
+    -fx-padding: 0 8;
+}
+.table-row-cell, .tree-table-row-cell {
+    -fx-background-color: -c-surface;
+    -fx-border-color: transparent transparent #eef1f6 transparent;
+    -fx-cell-size: 38;
+}
+.table-row-cell:odd { -fx-background-color: #fbfcfe; }
+.table-row-cell:hover, .tree-table-row-cell:hover, .list-cell:filled:hover { -fx-background-color: #f1f5ff; }
+.table-row-cell:selected, .tree-table-row-cell:selected,
+.list-cell:filled:selected, .tree-cell:filled:selected {
+    -fx-background-color: -c-primary-soft;
+    -fx-border-color: transparent transparent #c7d2fe transparent;
+}
+.table-row-cell:selected .table-cell, .tree-table-row-cell:selected .tree-table-cell,
+.list-cell:filled:selected, .tree-cell:filled:selected { -fx-text-fill: -c-text; }
+.table-cell, .tree-table-cell { -fx-padding: 0 8; -fx-alignment: center-left; -fx-border-color: transparent; }
+.list-cell, .tree-cell { -fx-padding: 8 10; -fx-background-color: -c-surface; }
+.table-view .placeholder .label { -fx-text-fill: -c-muted; -fx-font-size: 13.5px; }
+
+/* ---------- Nhan mau (badge) ---------- */
+.badge {
+    -fx-background-radius: 999;
+    -fx-padding: 2 10;
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+}
+.badge-success { -fx-background-color: #dcfce7; -fx-text-fill: #15803d; }
+.badge-danger  { -fx-background-color: #fee2e2; -fx-text-fill: #b91c1c; }
+.badge-warning { -fx-background-color: #fef3c7; -fx-text-fill: #b45309; }
+.badge-info    { -fx-background-color: #dbeafe; -fx-text-fill: #1d4ed8; }
+.badge-accent  { -fx-background-color: #ede9fe; -fx-text-fill: #6d28d9; }
+.badge-neutral { -fx-background-color: #f1f5f9; -fx-text-fill: #475569; }
+
+/* ---------- Tab, chia khung, cuon ---------- */
+.tab-pane .tab-header-area .tab-header-background { -fx-background-color: transparent; }
+.tab-pane .tab {
+    -fx-background-color: transparent;
+    -fx-padding: 6 14;
+    -fx-border-color: transparent;
+}
+.tab-pane .tab .tab-label { -fx-text-fill: -c-muted; -fx-font-weight: 600; }
+.tab-pane .tab:selected { -fx-border-color: transparent transparent -c-primary transparent; -fx-border-width: 0 0 2 0; }
+.tab-pane .tab:selected .tab-label { -fx-text-fill: -c-primary; }
+.tab-pane .tab:selected .focus-indicator { -fx-border-color: transparent; }
+.tab-pane > .tab-content-area { -fx-background-color: transparent; -fx-padding: 10 0 0 0; }
+.split-pane { -fx-background-color: transparent; -fx-padding: 0; }
+.split-pane > .split-pane-divider { -fx-background-color: transparent; -fx-padding: 0 4; }
+.scroll-pane, .scroll-pane > .viewport { -fx-background-color: transparent; }
+.scroll-bar { -fx-background-color: transparent; }
+.scroll-bar .thumb { -fx-background-color: #cbd5e1; -fx-background-radius: 999; }
+.scroll-bar .thumb:hover { -fx-background-color: #94a3b8; }
+.scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-padding: 0; -fx-opacity: 0; }
+.titled-pane > .title { -fx-background-color: -c-surface-2; -fx-background-radius: 8; }
+.progress-bar > .bar { -fx-background-color: -c-primary; -fx-background-radius: 999; -fx-background-insets: 0; }
+.progress-bar > .track { -fx-background-color: #e2e8f0; -fx-background-radius: 999; }
+.separator .line { -fx-border-color: -c-border; }
+.tooltip { -fx-background-color: #1f2937; -fx-text-fill: white; -fx-background-radius: 6; -fx-font-size: 12px; }
+
+/* ---------- The so lieu (Dashboard) ---------- */
+.kpi {
+    -fx-background-color: -c-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -c-border;
+    -fx-border-radius: 12;
+    -fx-padding: 16 18;
+    -fx-spacing: 6;
+    -fx-pref-width: 190;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.05), 10, 0, 0, 2);
+}
+.kpi .label { -fx-text-fill: -c-muted; -fx-font-weight: 600; }
+.kpi .kpi-value, .kpi-value { -fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: -c-text; }
+.chart { -fx-background-color: -c-surface; -fx-background-radius: 12; -fx-padding: 12; }
+.chart-title { -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: -c-text; }
+.chart-plot-background { -fx-background-color: transparent; }
+.chart-vertical-grid-lines, .chart-horizontal-grid-lines { -fx-stroke: #eef1f6; }
+.chart-legend { -fx-background-color: transparent; }
+
+/* ---------- Man hinh dang nhap / dang ky ---------- */
+.auth-screen { -fx-background-color: -c-bg; }
+.auth-hero {
+    -fx-background-color: linear-gradient(to bottom right, #312e81, #4f46e5 55%, #7c3aed);
+    -fx-padding: 60 70;
+}
+.hero-title { -fx-text-fill: white; -fx-font-size: 40px; -fx-font-weight: bold; }
+.hero-sub { -fx-text-fill: #e0e7ff; -fx-font-size: 17px; -fx-max-width: 460; }
+.hero-points { -fx-padding: 18 0 0 0; }
+.hero-points .label { -fx-text-fill: #c7d2fe; -fx-font-size: 14px; }
+.auth-side { -fx-background-color: -c-bg; -fx-padding: 30; }
+.login-card {
+    -fx-background-color: -c-surface;
+    -fx-padding: 34 32;
+    -fx-spacing: 14;
+    -fx-background-radius: 16;
+    -fx-border-color: -c-border;
+    -fx-border-radius: 16;
+    -fx-max-width: 380;
+    -fx-max-height: 520;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.10), 30, 0, 0, 8);
+}
+
+/* ---------- Hop thoai ---------- */
+.dialog-pane { -fx-background-color: -c-surface; -fx-padding: 0; }
+.dialog-pane > .header-panel {
+    -fx-background-color: -c-surface;
+    -fx-padding: 18 22 10 22;
+    -fx-border-color: transparent transparent -c-border transparent;
+}
+.dialog-pane > .header-panel .label { -fx-font-size: 16px; -fx-font-weight: bold; }
+.dialog-pane > .content { -fx-padding: 18 22; }
+.dialog-pane > .content.label { -fx-font-size: 13.5px; }
+.dialog-pane > .button-bar > .container { -fx-padding: 12 22 18 22; }
+.dialog-pane .grid-pane { -fx-hgap: 14; -fx-vgap: 12; }
+.dialog-pane .grid-pane > .label { -fx-text-fill: -c-muted; -fx-font-weight: 600; }
+.alert.error.dialog-pane > .header-panel .label, .alert.error .graphic-container { -fx-text-fill: -c-danger; }

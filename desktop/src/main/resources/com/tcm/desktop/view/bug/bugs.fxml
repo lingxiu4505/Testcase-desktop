@@ -9,7 +9,7 @@
         <Label text="Trạng thái"/>
         <ComboBox fx:id="statusFilter" prefWidth="150"/>
         <Label text="Mức độ"/>
-        <ComboBox fx:id="severityFilter" prefWidth="130"/>
+        <ComboBox fx:id="severityFilter" prefWidth="170"/>
         <CheckBox fx:id="mineOnly" text="Lỗi giao cho tôi"/>
         <TextField fx:id="searchField" promptText="Tìm theo mã / tiêu đề" prefWidth="200"/>
         <Region HBox.hgrow="ALWAYS"/>
@@ -23,7 +23,7 @@
             <columns>
                 <TableColumn fx:id="codeCol" text="Mã" prefWidth="90"/>
                 <TableColumn fx:id="titleCol" text="Tiêu đề" prefWidth="330"/>
-                <TableColumn fx:id="severityCol" text="Mức độ" prefWidth="85"/>
+                <TableColumn fx:id="severityCol" text="Mức độ" prefWidth="140"/>
                 <TableColumn fx:id="priorityCol" text="Ưu tiên" prefWidth="80"/>
                 <TableColumn fx:id="statusCol" text="Trạng thái" prefWidth="110"/>
                 <TableColumn fx:id="assigneeCol" text="Người xử lý" prefWidth="150"/>

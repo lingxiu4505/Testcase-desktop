@@ -1,17 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<StackPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
-           fx:controller="com.tcm.desktop.feature.auth.LoginController" prefWidth="1100" prefHeight="700">
-    <VBox styleClass="login-card">
-        <Label text="Đăng nhập TCM" styleClass="page-title"/>
-        <TextField fx:id="usernameField" promptText="Tên đăng nhập"/>
-        <PasswordField fx:id="passwordField" promptText="Mật khẩu" onAction="#onLogin"/>
-        <Button text="Đăng nhập" styleClass="primary" maxWidth="Infinity" defaultButton="true"
-                onAction="#onLogin"/>
-        <HBox alignment="CENTER" spacing="4">
-            <Label text="Chưa có tài khoản?"/>
-            <Hyperlink text="Đăng ký" onAction="#openRegister"/>
-        </HBox>
+<HBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.tcm.desktop.feature.auth.LoginController" prefWidth="1100" prefHeight="700"
+      styleClass="auth-screen">
+    <VBox styleClass="auth-hero" HBox.hgrow="ALWAYS" alignment="CENTER_LEFT" spacing="14">
+        <Label text="T" styleClass="brand-logo, brand-logo-lg"/>
+        <Label text="TCM" styleClass="hero-title"/>
+        <Label text="Quản lý kiểm thử phần mềm &amp; sinh Test Case bằng AI" styleClass="hero-sub" wrapText="true"/>
+        <VBox spacing="8" styleClass="hero-points">
+            <Label text="✓  Sinh Test Case từ tài liệu yêu cầu bằng AI"/>
+            <Label text="✓  Quản lý Test Run, ghi kết quả và ảnh minh chứng"/>
+            <Label text="✓  Theo dõi lỗi và báo cáo tiến độ kiểm thử"/>
+        </VBox>
     </VBox>
-</StackPane>
+    <StackPane styleClass="auth-side" prefWidth="460" minWidth="420">
+        <VBox styleClass="login-card" spacing="14">
+            <Label text="Đăng nhập" styleClass="page-title"/>
+            <Label text="Chào mừng bạn quay lại! Nhập tài khoản để tiếp tục." styleClass="muted" wrapText="true"/>
+            <VBox spacing="6">
+                <Label text="Tên đăng nhập" styleClass="field-label"/>
+                <TextField fx:id="usernameField" promptText="Nhập tên đăng nhập"/>
+            </VBox>
+            <VBox spacing="6">
+                <Label text="Mật khẩu" styleClass="field-label"/>
+                <PasswordField fx:id="passwordField" promptText="Nhập mật khẩu" onAction="#onLogin"/>
+            </VBox>
+            <Button text="Đăng nhập" styleClass="primary, btn-lg" maxWidth="Infinity" defaultButton="true"
+                    onAction="#onLogin"/>
+            <HBox alignment="CENTER" spacing="4">
+                <Label text="Chưa có tài khoản?" styleClass="muted"/>
+                <Hyperlink text="Đăng ký" onAction="#openRegister"/>
+            </HBox>
+        </VBox>
+    </StackPane>
+</HBox>

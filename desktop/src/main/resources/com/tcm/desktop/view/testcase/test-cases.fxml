@@ -8,8 +8,8 @@
     <HBox spacing="8" alignment="CENTER_LEFT">
         <TextField fx:id="keywordField" promptText="Tìm theo mã / tên" prefWidth="200" onAction="#refresh"/>
         <ComboBox fx:id="moduleFilter" prefWidth="190"/>
-        <ComboBox fx:id="priorityFilter" prefWidth="130"/>
-        <ComboBox fx:id="statusFilter" prefWidth="130"/>
+        <ComboBox fx:id="priorityFilter" prefWidth="170"/>
+        <ComboBox fx:id="statusFilter" prefWidth="170"/>
         <ComboBox fx:id="assigneeFilter" prefWidth="190"/>
         <Button text="Tìm" onAction="#refresh"/>
         <Button text="Xóa lọc" onAction="#clearFilters"/>
@@ -33,7 +33,7 @@
                 <TableColumn fx:id="requirementCol" text="Yêu cầu" prefWidth="90"/>
                 <TableColumn fx:id="moduleCol" text="Module" prefWidth="170"/>
                 <TableColumn fx:id="priorityCol" text="Ưu tiên" prefWidth="90"/>
-                <TableColumn fx:id="statusCol" text="Trạng thái" prefWidth="80"/>
+                <TableColumn fx:id="statusCol" text="Trạng thái" prefWidth="105"/>
                 <TableColumn fx:id="assigneeCol" text="Người phụ trách" prefWidth="150"/>
                 <TableColumn fx:id="originCol" text="Nguồn" prefWidth="70"/>
             </columns>

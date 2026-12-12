@@ -6,6 +6,7 @@ import com.tcm.desktop.api.UserApi;
 import com.tcm.desktop.session.Session;
 import com.tcm.desktop.util.Alerts;
 import com.tcm.desktop.util.FxAsync;
+import com.tcm.desktop.util.Vi;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -41,14 +42,14 @@ public class UsersController {
         usernameCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().username()));
         fullNameCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().fullName()));
         emailCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().email()));
-        roleCol.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().role())));
+        roleCol.setCellValueFactory(c -> new SimpleStringProperty(Vi.label(c.getValue().role())));
         activeCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().active() ? "Hoạt động" : "Đã khóa"));
 
         FilteredList<UserDto> filtered = new FilteredList<>(users);
         searchField.textProperty().addListener((obs, old, text) -> filtered.setPredicate(u -> matches(u, text)));
         table.setItems(filtered);
 
-        roleCombo.getItems().setAll(Role.values());
+        Vi.fill(roleCombo, Role.class);
         table.getSelectionModel().selectedItemProperty().addListener((obs, old, selected) -> onSelect(selected));
         onSelect(null);
         refresh();

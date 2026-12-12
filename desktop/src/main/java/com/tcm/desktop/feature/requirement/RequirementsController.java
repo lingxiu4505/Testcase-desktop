@@ -8,6 +8,7 @@ import com.tcm.desktop.feature.requirement.ModuleLabels.Option;
 import com.tcm.desktop.session.Session;
 import com.tcm.desktop.util.Alerts;
 import com.tcm.desktop.util.FxAsync;
+import com.tcm.desktop.util.Vi;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
@@ -60,7 +61,7 @@ public class RequirementsController {
         moduleCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(
                 c.getValue().moduleId() == null ? "" : moduleNames.getOrDefault(c.getValue().moduleId(), "")));
         sourceCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(
-                c.getValue().source() == null ? "" : c.getValue().source().name()));
+                Vi.label(c.getValue().source())));
         linkedCol.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().linkedTestCaseCount()));
         table.setItems(filtered);
 

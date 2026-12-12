@@ -5,6 +5,7 @@ import com.tcm.common.dto.DashboardDto.MemberProgress;
 import com.tcm.common.dto.ProjectDto;
 import com.tcm.common.enums.Severity;
 import com.tcm.common.enums.TestStatus;
+import com.tcm.desktop.util.Vi;
 import com.tcm.desktop.api.ApiException;
 import com.tcm.desktop.api.DashboardApi;
 import com.tcm.desktop.session.Session;
@@ -40,6 +41,20 @@ public class DashboardController {
     @FXML private Label passRateLabel;
     @FXML private Label bugLabel;
     @FXML private Label coverageLabel;
+    private static final Map<TestStatus, String> STATUS_COLORS = Map.of(
+            TestStatus.PASS, "#22c55e", TestStatus.FAIL, "#ef4444",
+            TestStatus.BLOCKED, "#f59e0b", TestStatus.NOT_RUN, "#94a3b8");
+    private static final Map<Severity, String> SEVERITY_COLORS = Map.of(
+            Severity.TRIVIAL, "#94a3b8", Severity.MINOR, "#60a5fa", Severity.MAJOR, "#f59e0b",
+            Severity.CRITICAL, "#f97316", Severity.BLOCKER, "#dc2626");
+
+    /** To mau cho lat banh / cot (node duoc chart tao ngay khi them du lieu vao chart). */
+    private static void paint(javafx.scene.Node node, String color, String property) {
+        if (node != null) {
+            node.setStyle(property + ": " + color + ";");
+        }
+    }
+
     @FXML private PieChart statusChart;
     @FXML private BarChart<String, Number> severityChart;
     @FXML private NumberAxis severityAxis;
@@ -94,18 +109,28 @@ public class DashboardController {
         bugLabel.setText(String.valueOf(d.totalBugs()));
         coverageLabel.setText(DashboardStats.formatPercent(d.requirementCoverage()));
 
+        // Moi trang thai 1 mau co dinh (khong phu thuoc thu tu); an legend mac dinh vi no to theo thu tu
+        statusChart.setLegendVisible(false);
         statusChart.getData().clear();
-        for (TestStatus s : TestStatus.values()) {
+        for (TestStatus s : List.of(TestStatus.PASS, TestStatus.FAIL, TestStatus.BLOCKED, TestStatus.NOT_RUN)) {
             long count = d.statusCounts() == null ? 0 : d.statusCounts().getOrDefault(s, 0L);
-            statusChart.getData().add(new PieChart.Data(s.name() + " (" + count + ")", count));
+            if (count == 0) {
+                continue;
+            }
+            PieChart.Data slice = new PieChart.Data(Vi.label(s) + " (" + count + ")", count);
+            statusChart.getData().add(slice);
+            paint(slice.getNode(), STATUS_COLORS.get(s), "-fx-pie-color");
         }
 
+        severityChart.setLegendVisible(false);
         XYChart.Series<String, Number> series = new XYChart.Series<>();
         series.setName("Số lỗi");
-        for (Map.Entry<Severity, Long> e : DashboardStats.bugsBySeverity(d.bugsBySeverity()).entrySet()) {
-            series.getData().add(new XYChart.Data<>(e.getKey().name(), e.getValue()));
-        }
         severityChart.getData().setAll(series);
+        for (Map.Entry<Severity, Long> e : DashboardStats.bugsBySeverity(d.bugsBySeverity()).entrySet()) {
+            XYChart.Data<String, Number> bar = new XYChart.Data<>(Vi.label(e.getKey()), e.getValue());
+            series.getData().add(bar);
+            paint(bar.getNode(), SEVERITY_COLORS.get(e.getKey()), "-fx-bar-fill");
+        }
 
         memberTable.getItems().setAll(d.memberProgress() == null ? List.of() : d.memberProgress());
         statusLabel.setText("");

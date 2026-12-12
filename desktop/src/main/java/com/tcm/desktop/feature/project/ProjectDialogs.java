@@ -6,6 +6,7 @@ import com.tcm.common.dto.TestAssignmentDto;
 import com.tcm.common.dto.UserDto;
 import com.tcm.common.enums.AssignmentStatus;
 import com.tcm.common.enums.ProjectStatus;
+import com.tcm.desktop.util.Vi;
 import javafx.beans.binding.Bindings;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
@@ -36,7 +37,7 @@ final class ProjectDialogs {
         description.setPrefRowCount(3);
         description.setWrapText(true);
         ComboBox<ProjectStatus> status = new ComboBox<>();
-        status.getItems().setAll(ProjectStatus.values());
+        Vi.fill(status, ProjectStatus.class);
         status.setValue(current == null || current.status() == null ? ProjectStatus.ACTIVE : current.status());
         DatePicker start = new DatePicker(current == null ? null : current.startDate());
         DatePicker end = new DatePicker(current == null ? null : current.endDate());
@@ -129,7 +130,7 @@ final class ProjectDialogs {
 
         DatePicker due = new DatePicker(current == null ? null : current.dueDate());
         ComboBox<AssignmentStatus> status = new ComboBox<>();
-        status.getItems().setAll(AssignmentStatus.values());
+        Vi.fill(status, AssignmentStatus.class);
         status.setValue(current == null ? AssignmentStatus.TODO : current.status());
 
         var invalid = Bindings.createBooleanBinding(

@@ -7,6 +7,7 @@ import com.tcm.common.dto.TestRunDto;
 import com.tcm.common.enums.Severity;
 import com.tcm.common.enums.TestStatus;
 import com.tcm.desktop.feature.testcase.TestCaseTexts;
+import com.tcm.desktop.util.Vi;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.collections.FXCollections;
@@ -236,10 +237,10 @@ final class TestRunDialogs {
         steps.setWrapText(true);
         steps.setPrefRowCount(6);
         ComboBox<Severity> severity = new ComboBox<>();
-        severity.getItems().setAll(Severity.values());
+        Vi.fill(severity, Severity.class);
         severity.setValue(draft.severity());
         ComboBox<com.tcm.common.enums.Priority> priority = new ComboBox<>();
-        priority.getItems().setAll(Arrays.asList(com.tcm.common.enums.Priority.values()));
+        Vi.fill(priority, com.tcm.common.enums.Priority.class);
         priority.setValue(draft.priority());
 
         GridPane grid = form();
