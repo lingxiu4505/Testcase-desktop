@@ -325,6 +325,32 @@ class BugIntegrationTest extends Tv4TestSupport {
                 .andExpect(status().isForbidden());
     }
 
+    @Test
+    void xoaDuAn_xoaLuonAnhDinhKemCuaBug() throws Exception {
+        long bugId = createBug(tester, projectId, "Loi co anh", "MINOR");
+        MockMultipartFile png = new MockMultipartFile("file", "loi.png", "image/png", new byte[]{1, 2, 3});
+        String body = mvc.perform(as(tester, multipart(bugs(projectId) + "/" + bugId + "/attachments").file(png)))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        long attachmentId = readJson(body).get("attachmentIds").get(0).asLong();
+        java.nio.file.Path file = java.nio.file.Path.of(tcmProperties.storage().rootDir())
+                .resolve(attachmentRepository.findById(attachmentId).orElseThrow().getStoragePath());
+        org.junit.jupiter.api.Assertions.assertTrue(java.nio.file.Files.exists(file));
+
+        mvc.perform(as(admin(), org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .delete(com.tcm.common.api.ApiPaths.PROJECTS + "/" + projectId))).andExpect(status().isNoContent());
+
+        org.junit.jupiter.api.Assertions.assertTrue(attachmentRepository.findById(attachmentId).isEmpty(),
+                "dong attachments phai bi xoa theo du an");
+        org.junit.jupiter.api.Assertions.assertFalse(java.nio.file.Files.exists(file), "tep anh phai bi xoa khoi dia");
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.tcm.backend.storage.AttachmentRepository attachmentRepository;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.tcm.backend.config.TcmProperties tcmProperties;
+
     private long closedBug() throws Exception {
         long bugId = createBug(tester, projectId, "Se dong", "MINOR");
         assign(tester, projectId, bugId, dev).andExpect(status().isOk());

@@ -6,6 +6,7 @@ import com.tcm.backend.shared.BusinessException;
 import com.tcm.backend.shared.CurrentUser;
 import com.tcm.backend.storage.Attachment;
 import com.tcm.backend.storage.AttachmentRepository;
+import com.tcm.backend.storage.FileStorageService;
 import com.tcm.backend.testcase.TestCase;
 import com.tcm.backend.testcase.TestCaseService;
 import com.tcm.common.dto.TestResultDto;
@@ -44,6 +45,7 @@ public class TestRunService {
     private final AttachmentRepository attachmentRepository;
     private final ProjectAccess projectAccess;
     private final TestCaseService testCaseService;
+    private final FileStorageService fileStorageService;
 
     // ------------------------------------------------------------------ Dot kiem thu
 
@@ -125,6 +127,7 @@ public class TestRunService {
     public void delete(Long projectId, Long runId) {
         projectAccess.checkManage(projectId);
         runRepository.delete(getRun(projectId, runId));
+        fileStorageService.purgeOrphans();   // anh minh chung cua cac ket qua bi xoa theo
     }
 
     // ------------------------------------------------------------------ Ket qua

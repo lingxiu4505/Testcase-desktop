@@ -51,7 +51,8 @@ class TestRunServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new TestRunService(runRepo, resultRepo, attachmentRepo, projectAccess, testCaseService);
+        service = new TestRunService(runRepo, resultRepo, attachmentRepo, projectAccess, testCaseService,
+                mock(com.tcm.backend.storage.FileStorageService.class));
         tester = withId(new User(), 5L);
         tester.setRole(Role.TESTER);
         SecurityContextHolder.getContext()

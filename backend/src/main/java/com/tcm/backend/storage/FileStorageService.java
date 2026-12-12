@@ -11,11 +11,14 @@ import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -100,6 +103,42 @@ public class FileStorageService {
             Files.deleteIfExists(root.resolve(a.getStoragePath()));
         } catch (IOException ignored) {
             // tep mo coi tren dia khong anh huong du lieu
+        }
+    }
+
+    /**
+     * Xoa tep dinh kem "mo coi" sau khi xoa du an / Test Run / Test Case (Bug, Test Result bi xoa theo cascade
+     * cua CSDL nhung attachments thi khong). Goi trong cung transaction, SAU lenh xoa.
+     * Tep tren dia chi bi xoa khi transaction commit thanh cong.
+     */
+    @Transactional
+    public void purgeOrphans() {
+        attachmentRepository.flush();   // day lenh xoa dang cho xuong CSDL truoc khi tim mo coi
+        List<Attachment> orphans = attachmentRepository.findOrphans();
+        if (orphans.isEmpty()) {
+            return;
+        }
+        attachmentRepository.deleteAllInBatch(orphans);
+        List<Path> files = orphans.stream().map(a -> root.resolve(a.getStoragePath())).toList();
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    deleteFiles(files);
+                }
+            });
+        } else {
+            deleteFiles(files);
+        }
+    }
+
+    private static void deleteFiles(List<Path> files) {
+        for (Path f : files) {
+            try {
+                Files.deleteIfExists(f);
+            } catch (IOException ignored) {
+                // tep mo coi tren dia khong anh huong du lieu
+            }
         }
     }
 

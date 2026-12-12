@@ -8,6 +8,7 @@ import com.tcm.backend.project.ProjectRepository;
 import com.tcm.backend.requirement.RequirementService;
 import com.tcm.backend.shared.BusinessException;
 import com.tcm.backend.shared.CurrentUser;
+import com.tcm.backend.storage.FileStorageService;
 import com.tcm.backend.testcase.excel.TestCaseExcelService;
 import com.tcm.backend.testcase.excel.TestCaseExcelService.ImportRow;
 import com.tcm.backend.testcase.excel.TestCaseExcelService.ParseResult;
@@ -60,6 +61,7 @@ public class TestCaseService {
     private final ProductModuleRepository moduleRepository;
     private final RequirementService requirementService;
     private final UserRepository userRepository;
+    private final FileStorageService fileStorageService;
     private final TestCaseCodeGenerator codeGenerator;
     private final TestCaseExcelService excelService;
 
@@ -109,6 +111,7 @@ public class TestCaseService {
     public void delete(Long projectId, Long id) {
         checkEdit(projectId);
         testCaseRepository.delete(get(projectId, id));
+        fileStorageService.purgeOrphans();   // anh minh chung cua cac ket qua thuc thi bi xoa theo
     }
 
     @Transactional
