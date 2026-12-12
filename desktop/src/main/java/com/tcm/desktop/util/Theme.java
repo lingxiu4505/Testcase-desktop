@@ -2,7 +2,11 @@ package com.tcm.desktop.util;
 
 import javafx.collections.ListChangeListener;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Label;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.Region;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.DialogPane;
@@ -70,6 +74,26 @@ public final class Theme {
                 if (pane.lookupButton(bt) instanceof Button b) {
                     b.setText(viButton(b.getText()));
                 }
+            }
+            keepFormLabelsWhole(pane.getContent());
+        }
+    }
+
+    /**
+     * Nhan truong trong form hop thoai (GridPane) khong bi co thanh "Tiê..." khi cot nhan
+     * khong dat do rong toi thieu: nhan luon rong it nhat bang chu cua no.
+     */
+    private static void keepFormLabelsWhole(Node node) {
+        if (node instanceof GridPane grid) {
+            for (Node child : grid.getChildren()) {
+                if (child instanceof Label label) {
+                    label.setMinWidth(Region.USE_PREF_SIZE);
+                }
+            }
+        }
+        if (node instanceof Parent parent) {
+            for (Node child : parent.getChildrenUnmodifiable()) {
+                keepFormLabelsWhole(child);
             }
         }
     }

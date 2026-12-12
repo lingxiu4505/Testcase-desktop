@@ -433,19 +433,24 @@ public class TestRunsController {
         return p == null ? null : p.id();
     }
 
-    /** To mau trang thai: Pass xanh, Fail do, Blocked cam. */
+    /** To mau trang thai: Pass xanh, Fail do, Blocked cam (mau o app.css: .status-pass/fail/blocked). */
     private static final class StatusCell extends TableCell<TestResultDto, String> {
+        private static final List<String> STATUS_CLASSES = List.of("status-pass", "status-fail", "status-blocked");
+
         @Override
         protected void updateItem(String item, boolean empty) {
             super.updateItem(item, empty);
             setText(empty ? null : item);
-            String color = empty || item == null ? null : switch (item) {
-                case "Pass" -> "#15803d";
-                case "Fail" -> "#b91c1c";
-                case "Blocked" -> "#c2410c";
+            String styleClass = empty || item == null ? null : switch (item) {
+                case "Pass" -> "status-pass";
+                case "Fail" -> "status-fail";
+                case "Blocked" -> "status-blocked";
                 default -> null;
             };
-            setStyle(color == null ? "" : "-fx-text-fill: " + color + "; -fx-font-weight: bold;");
+            getStyleClass().removeAll(STATUS_CLASSES);
+            if (styleClass != null) {
+                getStyleClass().add(styleClass);
+            }
         }
     }
 }
