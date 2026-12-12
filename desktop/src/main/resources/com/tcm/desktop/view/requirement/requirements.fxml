@@ -9,10 +9,10 @@
         <ComboBox fx:id="moduleFilter" prefWidth="220"/>
         <TextField fx:id="searchField" promptText="Tìm theo mã / tiêu đề" prefWidth="220"/>
         <Region HBox.hgrow="ALWAYS"/>
-        <Button text="Thêm" styleClass="primary" onAction="#onAdd"/>
+        <Button fx:id="addButton" text="Thêm" styleClass="primary" onAction="#onAdd"/>
         <Button fx:id="editButton" text="Sửa" onAction="#onEdit"/>
         <Button fx:id="deleteButton" text="Xóa" onAction="#onDelete"/>
-        <Button text="Import tài liệu..." onAction="#onImport"/>
+        <Button fx:id="importButton" text="Import tài liệu..." onAction="#onImport"/>
         <Button text="Làm mới" onAction="#refresh"/>
     </HBox>
     <SplitPane orientation="VERTICAL" dividerPositions="0.65" VBox.vgrow="ALWAYS">

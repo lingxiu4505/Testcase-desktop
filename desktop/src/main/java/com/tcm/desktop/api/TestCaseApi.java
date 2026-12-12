@@ -104,6 +104,23 @@ public final class TestCaseApi {
                 new TypeReference<>() { });
     }
 
+    /** Tester tu nhan cac Test Case chua ai phu trach. */
+    public static List<TestCaseDto> claim(long projectId, List<Long> testCaseIds) {
+        return patchIds(base(projectId) + "/claim", testCaseIds);
+    }
+
+    /** Tester tra lai cac Test Case minh dang phu trach. */
+    public static List<TestCaseDto> release(long projectId, List<Long> testCaseIds) {
+        return patchIds(base(projectId) + "/release", testCaseIds);
+    }
+
+    private static List<TestCaseDto> patchIds(String path, List<Long> testCaseIds) {
+        return send(request(path, Duration.ofSeconds(15))
+                        .method("PATCH", HttpRequest.BodyPublishers.ofString(json(testCaseIds), StandardCharsets.UTF_8))
+                        .header("Content-Type", "application/json").build(),
+                new TypeReference<>() { });
+    }
+
     /** Lich su thuc thi cua Test Case qua cac dot (moi nhat truoc). */
     public static List<TestResultDto> history(long projectId, long testCaseId) {
         return ApiClient.get(base(projectId) + "/" + testCaseId + "/history", new TypeReference<>() { });

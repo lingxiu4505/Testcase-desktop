@@ -130,10 +130,55 @@ public class TestCaseService {
     @Transactional
     public List<TestCaseDto> assign(Long projectId, TestCaseAssignRequest request) {
         projectAccess.checkManage(projectId);
-        if (request == null || request.testCaseIds() == null || request.testCaseIds().isEmpty()) {
-            throw BusinessException.badRequest("NO_TEST_CASE", "Chọn ít nhất một Test Case để phân công");
+        List<TestCase> cases = loadCases(projectId, request == null ? null : request.testCaseIds(),
+                "Chọn ít nhất một Test Case để phân công");
+        User assignee = request.assigneeId() == null ? null : loadAssignee(projectId, request.assigneeId());
+        cases.forEach(c -> c.setAssignee(assignee));
+        return sortedDtos(cases);
+    }
+
+    /**
+     * Tester tu nhan Test Case ve minh. Chi nhan duoc Test Case chua ai phu trach (hoac da la cua minh);
+     * Test Case dang giao cho nguoi khac thi bao loi - PM/Admin moi doi nguoi phu trach duoc.
+     * Tat ca hoac khong: mot Test Case khong nhan duoc thi khong nhan Test Case nao.
+     */
+    @Transactional
+    public List<TestCaseDto> claim(Long projectId, List<Long> testCaseIds) {
+        projectAccess.check(projectId);
+        User me = CurrentUser.get();
+        List<TestCase> cases = loadCases(projectId, testCaseIds, "Chọn ít nhất một Test Case để nhận");
+        User assignee = loadAssignee(projectId, me.getId());   // thanh vien, dang hoat dong, khong phai Developer
+        for (TestCase c : cases) {
+            if (c.getAssignee() != null && !c.getAssignee().getId().equals(me.getId())) {
+                throw new BusinessException(HttpStatus.CONFLICT, "TEST_CASE_TAKEN", "Test Case " + c.getCode()
+                        + " đang do " + c.getAssignee().getFullName() + " phụ trách - nhờ PM phân công lại nếu cần");
+            }
         }
-        Set<Long> ids = new LinkedHashSet<>(request.testCaseIds());
+        cases.forEach(c -> c.setAssignee(assignee));
+        return sortedDtos(cases);
+    }
+
+    /** Tester tra lai Test Case minh dang phu trach (bo phan cong). Chi tra duoc Test Case cua chinh minh. */
+    @Transactional
+    public List<TestCaseDto> release(Long projectId, List<Long> testCaseIds) {
+        projectAccess.check(projectId);
+        User me = CurrentUser.get();
+        List<TestCase> cases = loadCases(projectId, testCaseIds, "Chọn ít nhất một Test Case để trả lại");
+        for (TestCase c : cases) {
+            if (c.getAssignee() == null || !c.getAssignee().getId().equals(me.getId())) {
+                throw new BusinessException(HttpStatus.CONFLICT, "NOT_YOUR_TEST_CASE",
+                        "Test Case " + c.getCode() + " không phải Test Case bạn đang phụ trách");
+            }
+        }
+        cases.forEach(c -> c.setAssignee(null));
+        return sortedDtos(cases);
+    }
+
+    private List<TestCase> loadCases(Long projectId, List<Long> testCaseIds, String emptyMessage) {
+        if (testCaseIds == null || testCaseIds.isEmpty()) {
+            throw BusinessException.badRequest("NO_TEST_CASE", emptyMessage);
+        }
+        Set<Long> ids = new LinkedHashSet<>(testCaseIds);
         List<TestCase> cases = testCaseRepository.findByProjectIdAndIdIn(projectId, ids);
         if (cases.size() != ids.size()) {
             Set<Long> found = new HashSet<>();
@@ -141,8 +186,10 @@ public class TestCaseService {
             ids.removeAll(found);
             throw BusinessException.notFound("TestCase", ids);
         }
-        User assignee = request.assigneeId() == null ? null : loadAssignee(projectId, request.assigneeId());
-        cases.forEach(c -> c.setAssignee(assignee));
+        return cases;
+    }
+
+    private static List<TestCaseDto> sortedDtos(List<TestCase> cases) {
         return cases.stream().sorted(Comparator.comparing(TestCase::getCode)).map(TestCaseMapper::toDto).toList();
     }
 

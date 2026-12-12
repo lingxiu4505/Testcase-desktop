@@ -12,6 +12,7 @@ import com.tcm.backend.testcase.TestCaseRepository;
 import com.tcm.common.dto.RequirementDto;
 import com.tcm.common.dto.RequirementImportRequest;
 import com.tcm.common.enums.RequirementSource;
+import com.tcm.common.enums.Role;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -58,6 +59,7 @@ public class RequirementService {
 
     @Transactional
     public RequirementDto create(Long projectId, RequirementDto dto) {
+        requireEditor();
         Project project = projectService.get(projectId);
         String code = normalizeCode(dto.code());
         if (code == null) {
@@ -71,6 +73,7 @@ public class RequirementService {
 
     @Transactional
     public RequirementDto update(Long projectId, Long id, RequirementDto dto) {
+        requireEditor();
         Requirement r = get(projectId, id);
         String code = normalizeCode(dto.code());
         if (code != null && !code.equals(r.getCode())) {
@@ -88,6 +91,7 @@ public class RequirementService {
      * va tach thanh tung yeu cau truoc khi luu.
      */
     public ParsedDocument extract(MultipartFile file) {
+        requireEditor();
         try (InputStream in = file.getInputStream()) {
             return parserRegistry.parse(file.getOriginalFilename(), in);
         } catch (IOException e) {
@@ -98,6 +102,7 @@ public class RequirementService {
     /** Luu cac yeu cau da tach tu tai lieu import (tat ca hoac khong yeu cau nao). */
     @Transactional
     public List<RequirementDto> importAll(Long projectId, RequirementImportRequest request) {
+        requireEditor();
         if (request == null || request.requirements() == null || request.requirements().isEmpty()) {
             throw BusinessException.badRequest("IMPORT_EMPTY", "Không có yêu cầu nào để lưu");
         }
@@ -133,7 +138,19 @@ public class RequirementService {
 
     @Transactional
     public void delete(Long projectId, Long id) {
+        requireEditor();
         requirementRepository.delete(get(projectId, id));
+    }
+
+    /**
+     * Them/sua/xoa/import yeu cau: PM, Admin, Tester. Developer chi xem - tai lieu yeu cau
+     * la co so de Tester thiet ke va thuc thi kiem thu.
+     */
+    private static void requireEditor() {
+        if (CurrentUser.get().getRole() == Role.DEVELOPER) {
+            throw new BusinessException(HttpStatus.FORBIDDEN, "REQUIREMENT_READ_ONLY",
+                    "Developer chỉ được xem yêu cầu, không được thêm, sửa, xóa hoặc import");
+        }
     }
 
     /** Dung cho mang khac (Test Case, AI) khi chi co id. */

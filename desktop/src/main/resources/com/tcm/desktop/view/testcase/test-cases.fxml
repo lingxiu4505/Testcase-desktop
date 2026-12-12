@@ -19,6 +19,8 @@
         <Button fx:id="editButton" text="Sửa" onAction="#onEdit"/>
         <Button fx:id="deleteButton" text="Xóa" onAction="#onDelete"/>
         <Button fx:id="assignButton" text="Phân công..." onAction="#onAssign"/>
+        <Button fx:id="claimButton" text="Nhận việc" onAction="#onClaim"/>
+        <Button fx:id="releaseButton" text="Trả lại" onAction="#onRelease"/>
         <Button fx:id="historyButton" text="Lịch sử thực thi" onAction="#onHistory"/>
         <Region HBox.hgrow="ALWAYS"/>
         <Button fx:id="importButton" text="Import Excel..." onAction="#onImport"/>

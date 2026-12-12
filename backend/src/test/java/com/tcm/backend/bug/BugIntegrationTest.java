@@ -24,6 +24,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** SRS 3.7 - vong doi Bug, quyen chuyen trang thai, tao loi tu Test Case, lich su, anh minh chung. */
 class BugIntegrationTest extends Tv4TestSupport {
 
+    /** Dau tep PNG that (8 byte chu ky + dau chunk IHDR) - upload kiem tra chu ky anh. */
+    private static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0x0D};
+
     private TestUser pm;
     private TestUser tester;
     private TestUser dev;
@@ -306,7 +309,7 @@ class BugIntegrationTest extends Tv4TestSupport {
     @Test
     void dinhKemAnh_hienTrongChiTietVaDanhSach() throws Exception {
         long bugId = createBug(tester, projectId, "Loi giao dien", "MINOR");
-        MockMultipartFile png = new MockMultipartFile("file", "loi.png", "image/png", new byte[]{1, 2, 3});
+        MockMultipartFile png = new MockMultipartFile("file", "loi.png", "image/png", PNG);
         String body = mvc.perform(as(tester, multipart(bugs(projectId) + "/" + bugId + "/attachments").file(png)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.attachmentIds", hasSize(1)))
@@ -320,6 +323,11 @@ class BugIntegrationTest extends Tv4TestSupport {
         MockMultipartFile txt = new MockMultipartFile("file", "a.txt", "text/plain", new byte[]{1});
         mvc.perform(as(tester, multipart(bugs(projectId) + "/" + bugId + "/attachments").file(txt)))
                 .andExpect(status().isBadRequest());
+        // gia mao: khai la image/png nhung noi dung khong phai anh (vd file zip doi duoi)
+        MockMultipartFile fake = new MockMultipartFile("file", "gia.png", "image/png", new byte[]{'P', 'K', 3, 4});
+        mvc.perform(as(tester, multipart(bugs(projectId) + "/" + bugId + "/attachments").file(fake)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message", containsString("không phải ảnh hợp lệ")));
         TestUser outsider = newUser(Role.TESTER);
         mvc.perform(as(outsider, multipart(bugs(projectId) + "/" + bugId + "/attachments").file(png)))
                 .andExpect(status().isForbidden());
@@ -328,7 +336,7 @@ class BugIntegrationTest extends Tv4TestSupport {
     @Test
     void xoaDuAn_xoaLuonAnhDinhKemCuaBug() throws Exception {
         long bugId = createBug(tester, projectId, "Loi co anh", "MINOR");
-        MockMultipartFile png = new MockMultipartFile("file", "loi.png", "image/png", new byte[]{1, 2, 3});
+        MockMultipartFile png = new MockMultipartFile("file", "loi.png", "image/png", PNG);
         String body = mvc.perform(as(tester, multipart(bugs(projectId) + "/" + bugId + "/attachments").file(png)))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);

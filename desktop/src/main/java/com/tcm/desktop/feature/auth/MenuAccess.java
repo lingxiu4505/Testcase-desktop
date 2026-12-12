@@ -30,4 +30,14 @@ public final class MenuAccess {
     public static boolean canManageProjects(Role role) {
         return role == Role.ADMIN || role == Role.PROJECT_MANAGER;
     }
+
+    /** Them/sua/xoa/import Yeu cau: PM, Admin, Tester. Developer chi xem. */
+    public static boolean canEditRequirements(Role role) {
+        return role == Role.ADMIN || role == Role.PROJECT_MANAGER || role == Role.TESTER;
+    }
+
+    /** Tu nhan / tra lai Test Case: Tester (PM/Admin dung nut Phan cong). */
+    public static boolean canClaimTestCases(Role role) {
+        return role == Role.TESTER;
+    }
 }

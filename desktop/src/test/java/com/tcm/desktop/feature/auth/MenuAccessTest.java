@@ -9,6 +9,23 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class MenuAccessTest {
 
     @Test
+    void suaYeuCau_tranhDeveloper() {
+        assertTrue(MenuAccess.canEditRequirements(Role.ADMIN));
+        assertTrue(MenuAccess.canEditRequirements(Role.PROJECT_MANAGER));
+        assertTrue(MenuAccess.canEditRequirements(Role.TESTER));
+        assertFalse(MenuAccess.canEditRequirements(Role.DEVELOPER));
+        assertFalse(MenuAccess.canEditRequirements(null));
+    }
+
+    @Test
+    void nhanTestCase_chiTester() {
+        assertTrue(MenuAccess.canClaimTestCases(Role.TESTER));
+        assertFalse(MenuAccess.canClaimTestCases(Role.PROJECT_MANAGER));
+        assertFalse(MenuAccess.canClaimTestCases(Role.ADMIN));
+        assertFalse(MenuAccess.canClaimTestCases(Role.DEVELOPER));
+    }
+
+    @Test
     void quanLyTaiKhoan_chiAdmin() {
         assertTrue(MenuAccess.canManageUsers(Role.ADMIN));
         assertFalse(MenuAccess.canManageUsers(Role.PROJECT_MANAGER));

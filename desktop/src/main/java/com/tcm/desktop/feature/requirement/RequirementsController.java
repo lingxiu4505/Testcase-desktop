@@ -4,6 +4,7 @@ import com.tcm.common.dto.ModuleDto;
 import com.tcm.common.dto.ProjectDto;
 import com.tcm.common.dto.RequirementDto;
 import com.tcm.desktop.api.RequirementApi;
+import com.tcm.desktop.feature.auth.MenuAccess;
 import com.tcm.desktop.feature.requirement.ModuleLabels.Option;
 import com.tcm.desktop.session.Session;
 import com.tcm.desktop.util.Alerts;
@@ -36,8 +37,12 @@ public class RequirementsController {
     @FXML private Label titleLabel;
     @FXML private ComboBox<Option> moduleFilter;
     @FXML private TextField searchField;
+    @FXML private Button addButton;
     @FXML private Button editButton;
     @FXML private Button deleteButton;
+    @FXML private Button importButton;
+    /** Developer chi xem yeu cau (backend cung chan). */
+    private boolean canEdit;
     @FXML private TableView<RequirementDto> table;
     @FXML private TableColumn<RequirementDto, String> codeCol;
     @FXML private TableColumn<RequirementDto, String> titleCol;
@@ -69,10 +74,15 @@ public class RequirementsController {
                 contentArea.setText(r == null ? "" : r.content()));
         editButton.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
         deleteButton.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
+        canEdit = MenuAccess.canEditRequirements(Session.user() == null ? null : Session.user().role());
+        for (Button b : new Button[]{addButton, editButton, deleteButton, importButton}) {
+            b.setVisible(canEdit);
+            b.setManaged(canEdit);
+        }
         table.setRowFactory(tv -> {
             TableRow<RequirementDto> row = new TableRow<>();
             row.setOnMouseClicked(e -> {
-                if (e.getClickCount() == 2 && !row.isEmpty()) {
+                if (e.getClickCount() == 2 && !row.isEmpty() && canEdit) {
                     onEdit();
                 }
             });

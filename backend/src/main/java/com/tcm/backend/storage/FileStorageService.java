@@ -55,9 +55,15 @@ public class FileStorageService {
         if (file == null || file.isEmpty()) {
             throw BusinessException.badRequest("EMPTY_FILE", "Tệp rỗng");
         }
-        String contentType = file.getContentType();
-        if (contentType == null || !ALLOWED.contains(contentType)) {
+        String declared = file.getContentType();
+        if (declared == null || !ALLOWED.contains(declared)) {
             throw BusinessException.badRequest("UNSUPPORTED_FILE", "Chỉ chấp nhận ảnh PNG/JPEG/GIF/WEBP");
+        }
+        // Content-Type do nguoi gui tu khai -> doc "chu ky" o dau tep de chac la anh that
+        String contentType = detectImageType(readHead(file));
+        if (contentType == null) {
+            throw BusinessException.badRequest("UNSUPPORTED_FILE",
+                    "Tệp không phải ảnh hợp lệ - chỉ chấp nhận ảnh PNG/JPEG/GIF/WEBP");
         }
         String originalName = displayName(file.getOriginalFilename());
         String stored = UUID.randomUUID() + "-" + safeName(originalName);
@@ -157,6 +163,46 @@ public class FileStorageService {
         };
         projectAccess.check(projectId);
         return projectId;
+    }
+
+    private static byte[] readHead(MultipartFile file) {
+        try (var in = file.getInputStream()) {
+            return in.readNBytes(12);
+        } catch (IOException e) {
+            throw BusinessException.badRequest("UNSUPPORTED_FILE", "Không đọc được tệp");
+        }
+    }
+
+    /** Nhan dien anh theo byte dau tep (magic number); null neu khong phai PNG/JPEG/GIF/WEBP. */
+    static String detectImageType(byte[] h) {
+        if (h == null) {
+            return null;
+        }
+        if (startsWith(h, 0, 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A)) {
+            return "image/png";
+        }
+        if (startsWith(h, 0, 0xFF, 0xD8, 0xFF)) {
+            return "image/jpeg";
+        }
+        if (startsWith(h, 0, 'G', 'I', 'F', '8', '7', 'a') || startsWith(h, 0, 'G', 'I', 'F', '8', '9', 'a')) {
+            return "image/gif";
+        }
+        if (startsWith(h, 0, 'R', 'I', 'F', 'F') && startsWith(h, 8, 'W', 'E', 'B', 'P')) {
+            return "image/webp";
+        }
+        return null;
+    }
+
+    private static boolean startsWith(byte[] data, int offset, int... expected) {
+        if (data.length < offset + expected.length) {
+            return false;
+        }
+        for (int i = 0; i < expected.length; i++) {
+            if ((data[offset + i] & 0xFF) != expected[i]) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Ten hien thi: bo phan thu muc, gioi han do dai. */

@@ -209,6 +209,53 @@ class TestCaseIntegrationTest extends TestCaseTestSupport {
     }
 
     @Test
+    void testerTuNhanVaTraLaiTestCase_pmThayNguoiPhuTrach() throws Exception {
+        TestUser pm = newUser(Role.PROJECT_MANAGER);
+        TestUser chi = newUser(Role.TESTER);
+        TestUser an = newUser(Role.TESTER);
+        TestUser dev = newUser(Role.DEVELOPER);
+        long projectId = createProject(pm);
+        addMember(pm, projectId, chi);
+        addMember(pm, projectId, an);
+        addMember(pm, projectId, dev);
+        long tc1 = createTestCase(pm, projectId, "A", Map.of());
+        long tc2 = createTestCase(pm, projectId, "B", Map.of());
+
+        // chi nhan 2 TC chua ai phu trach -> PM/Admin thay ten chi o nguoi phu trach va loc duoc theo chi
+        claim(chi, projectId, "claim", List.of(tc1, tc2))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].assigneeId").value(chi.id()))
+                .andExpect(jsonPath("$[1].assigneeId").value(chi.id()));
+        mvc.perform(as(pm, get(testCases(projectId)).param("assigneeId", String.valueOf(chi.id()))))
+                .andExpect(jsonPath("$", hasSize(2)));
+        // nhan lai TC da la cua minh: khong loi
+        claim(chi, projectId, "claim", List.of(tc1)).andExpect(status().isOk());
+
+        // an khong lay duoc TC dang cua chi, ca lo bi tu choi (khong nhan TC nao)
+        claim(an, projectId, "claim", List.of(tc1))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("TEST_CASE_TAKEN"));
+        // an khong tra lai TC cua chi duoc
+        claim(an, projectId, "release", List.of(tc2))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("NOT_YOUR_TEST_CASE"));
+        // Developer khong nhan Test Case
+        claim(dev, projectId, "claim", List.of(tc1)).andExpect(jsonPath("$.code").value("ASSIGNEE_NOT_TESTER"));
+
+        // chi tra lai tc2 -> an nhan duoc
+        claim(chi, projectId, "release", List.of(tc2))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].assigneeId").isEmpty());
+        claim(an, projectId, "claim", List.of(tc2))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].assigneeId").value(an.id()));
+
+        // PM van doi nguoi phu trach duoc nhu cu
+        assign(pm, projectId, List.of(tc1), an.id()).andExpect(status().isOk());
+        claim(chi, projectId, "claim", List.of()).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void quyenTheoDuAn_vaDeveloperChiXem() throws Exception {
         TestUser pm = newUser(Role.PROJECT_MANAGER);
         TestUser dev = newUser(Role.DEVELOPER);
@@ -313,6 +360,12 @@ class TestCaseIntegrationTest extends TestCaseTestSupport {
         body.put("testCaseIds", ids);
         body.put("assigneeId", assigneeId);
         return mvc.perform(as(user, withJson(patch(testCases(projectId) + "/assign"), toJson(body))));
+    }
+
+    /** action = "claim" (nhan) hoac "release" (tra lai). */
+    private org.springframework.test.web.servlet.ResultActions claim(TestUser user, long projectId, String action,
+                                                                     List<Long> ids) throws Exception {
+        return mvc.perform(as(user, withJson(patch(testCases(projectId) + "/" + action), toJson(ids))));
     }
 
     private static MockMultipartFile xlsx(byte[] content) {

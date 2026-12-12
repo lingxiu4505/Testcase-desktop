@@ -48,6 +48,42 @@ class RequirementAccessIntegrationTest extends ApiTestSupport {
         mvc.perform(as(admin(), get(reqs))).andExpect(status().isOk());
     }
 
+    @Test
+    void developer_chiXemYeuCau_testerVaPmSuaDuoc() throws Exception {
+        TestUser pm = newUser(Role.PROJECT_MANAGER);
+        TestUser tester = newUser(Role.TESTER);
+        TestUser dev = newUser(Role.DEVELOPER);
+        long projectId = createProject(pm);
+        for (TestUser u : List.of(tester, dev)) {
+            mvc.perform(as(pm, post(ApiPaths.PROJECTS + "/" + projectId + "/members/" + u.id())))
+                    .andExpect(status().isOk());
+        }
+        String reqs = ApiPaths.REQUIREMENTS.replace("{projectId}", String.valueOf(projectId));
+        String created = mvc.perform(as(tester, withJson(post(reqs),
+                        toJson(Map.of("title", "Đăng nhập", "content", "Mật khẩu 8-20 ký tự")))))
+                .andExpect(status().is2xxSuccessful())
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        long reqId = readJson(created).get("id").asLong();
+        String body = toJson(Map.of("title", "Đăng nhập (sửa)", "content", "Mật khẩu 8-32 ký tự"));
+
+        // Developer: xem duoc, khong them/sua/xoa/import duoc
+        mvc.perform(as(dev, get(reqs))).andExpect(status().isOk());
+        mvc.perform(as(dev, get(reqs + "/" + reqId))).andExpect(status().isOk());
+        mvc.perform(as(dev, withJson(post(reqs), body)))
+                .andExpect(status().isForbidden())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .jsonPath("$.code").value("REQUIREMENT_READ_ONLY"));
+        mvc.perform(as(dev, withJson(put(reqs + "/" + reqId), body))).andExpect(status().isForbidden());
+        mvc.perform(as(dev, delete(reqs + "/" + reqId))).andExpect(status().isForbidden());
+        mvc.perform(as(dev, withJson(post(reqs + "/import"),
+                        toJson(Map.of("requirements", List.of(Map.of("title", "X", "content", "Y")))))))
+                .andExpect(status().isForbidden());
+
+        // Tester va PM sua duoc
+        mvc.perform(as(tester, withJson(put(reqs + "/" + reqId), body))).andExpect(status().isOk());
+        mvc.perform(as(pm, delete(reqs + "/" + reqId))).andExpect(status().is2xxSuccessful());
+    }
+
     private long createProject(TestUser owner) throws Exception {
         String body = mvc.perform(as(owner, withJson(post(ApiPaths.PROJECTS),
                         toJson(Map.of("code", unique("R"), "name", "Du an quyen yeu cau")))))

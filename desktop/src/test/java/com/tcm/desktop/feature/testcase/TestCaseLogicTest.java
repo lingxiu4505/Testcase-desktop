@@ -121,6 +121,32 @@ class TestCaseLogicTest {
                 ReviewStatus.APPROVED, null);
     }
 
+    private static TestCaseDto ofAssignee(Long assigneeId) {
+        return new TestCaseDto(1L, "TC-0001", "Dang nhap", 5L, "REQ-01", 2L, null, "1. Mo", null,
+                "Vao trang chu", null, Priority.HIGH, TestStatus.NOT_RUN, null, null, TestCaseOrigin.MANUAL,
+                ReviewStatus.APPROVED, assigneeId);
+    }
+
+    @Test
+    void nutNhanViec_chiBatKhiChuaAiPhuTrach() {
+        Long me = 7L;
+        assertTrue(TestCasesController.canClaim(List.of(ofAssignee(null)), me));
+        assertTrue(TestCasesController.canClaim(List.of(ofAssignee(null), ofAssignee(me)), me));
+        assertFalse(TestCasesController.canClaim(List.of(ofAssignee(me)), me), "da la cua minh het -> khong can nhan");
+        assertFalse(TestCasesController.canClaim(List.of(ofAssignee(null), ofAssignee(9L)), me), "co dong cua nguoi khac");
+        assertFalse(TestCasesController.canClaim(List.of(), me));
+        assertFalse(TestCasesController.canClaim(List.of(ofAssignee(null)), null));
+    }
+
+    @Test
+    void nutTraLai_chiBatKhiTatCaLaCuaMinh() {
+        Long me = 7L;
+        assertTrue(TestCasesController.canRelease(List.of(ofAssignee(me), ofAssignee(me)), me));
+        assertFalse(TestCasesController.canRelease(List.of(ofAssignee(me), ofAssignee(null)), me));
+        assertFalse(TestCasesController.canRelease(List.of(ofAssignee(9L)), me));
+        assertFalse(TestCasesController.canRelease(List.of(), me));
+    }
+
     @Test
     void bangRong_dangLoc_nhacXoaLoc() {
         assertTrue(TestCasesController.emptyMessage(true).contains("Xóa lọc"));

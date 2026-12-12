@@ -86,6 +86,18 @@ public class TestCaseController {
         return testCaseService.assign(projectId, request);
     }
 
+    /** Tester tu nhan cac Test Case chua ai phu trach; body = danh sach id Test Case. */
+    @PatchMapping("/claim")
+    public List<TestCaseDto> claim(@PathVariable Long projectId, @RequestBody List<Long> testCaseIds) {
+        return testCaseService.claim(projectId, testCaseIds);
+    }
+
+    /** Tester tra lai cac Test Case minh dang phu trach; body = danh sach id Test Case. */
+    @PatchMapping("/release")
+    public List<TestCaseDto> release(@PathVariable Long projectId, @RequestBody List<Long> testCaseIds) {
+        return testCaseService.release(projectId, testCaseIds);
+    }
+
     @GetMapping("/export")
     public ResponseEntity<byte[]> export(@PathVariable Long projectId,
                                          @RequestParam(required = false) String keyword,

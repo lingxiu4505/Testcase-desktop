@@ -63,6 +63,8 @@ public class TestCasesController {
     @FXML private Button editButton;
     @FXML private Button deleteButton;
     @FXML private Button assignButton;
+    @FXML private Button claimButton;
+    @FXML private Button releaseButton;
     @FXML private Button historyButton;
     @FXML private Button importButton;
     @FXML private TableView<TestCaseDto> table;
@@ -121,6 +123,8 @@ public class TestCasesController {
         show(deleteButton, canEdit);
         show(importButton, canEdit);
         show(assignButton, MenuAccess.canManageProjects(role));
+        show(claimButton, MenuAccess.canClaimTestCases(role));
+        show(releaseButton, MenuAccess.canClaimTestCases(role));
         onSelectionChanged();
 
         priorityFilter.getItems().setAll(Choice.list("(Mọi mức ưu tiên)", Arrays.asList(Priority.values()),
@@ -249,6 +253,51 @@ public class TestCasesController {
     }
 
     // ------------------------------------------------------------------ Phan cong / lich su
+
+    /** Tester tu nhan cac Test Case dang chon (chua ai phu trach). */
+    @FXML
+    private void onClaim() {
+        Long projectId = requireProject();
+        List<Long> ids = table.getSelectionModel().getSelectedItems().stream().map(TestCaseDto::id).toList();
+        if (projectId == null || ids.isEmpty()) {
+            return;
+        }
+        FxAsync.run(() -> TestCaseApi.claim(projectId, ids), saved -> {
+            refresh();
+            statusLabel.setText("Đã nhận " + saved.size() + " Test Case");
+        });
+    }
+
+    /** Tester tra lai cac Test Case minh dang phu trach. */
+    @FXML
+    private void onRelease() {
+        Long projectId = requireProject();
+        List<Long> ids = table.getSelectionModel().getSelectedItems().stream().map(TestCaseDto::id).toList();
+        if (projectId == null || ids.isEmpty()
+                || !Alerts.confirm("Trả lại " + ids.size() + " Test Case? Test Case sẽ không còn người phụ trách.")) {
+            return;
+        }
+        FxAsync.run(() -> TestCaseApi.release(projectId, ids), saved -> {
+            refresh();
+            statusLabel.setText("Đã trả lại " + saved.size() + " Test Case");
+        });
+    }
+
+    /** Nhan duoc khi moi dong dang chon chua ai phu trach hoac da la cua minh, va co it nhat 1 dong chua ai nhan. */
+    static boolean canClaim(List<TestCaseDto> selected, Long me) {
+        return me != null && !selected.isEmpty()
+                && selected.stream().allMatch(tc -> tc.assigneeId() == null || tc.assigneeId().equals(me))
+                && selected.stream().anyMatch(tc -> tc.assigneeId() == null);
+    }
+
+    /** Tra lai duoc khi moi dong dang chon deu la cua minh. */
+    static boolean canRelease(List<TestCaseDto> selected, Long me) {
+        return me != null && !selected.isEmpty() && selected.stream().allMatch(tc -> me.equals(tc.assigneeId()));
+    }
+
+    private static Long myId() {
+        return Session.user() == null ? null : Session.user().id();
+    }
 
     @FXML
     private void onAssign() {
@@ -389,6 +438,9 @@ public class TestCasesController {
         historyButton.setDisable(one == null);
         deleteButton.setDisable(count == 0);
         assignButton.setDisable(count == 0);
+        List<TestCaseDto> sel = List.copyOf(table.getSelectionModel().getSelectedItems());
+        claimButton.setDisable(!canClaim(sel, myId()));
+        releaseButton.setDisable(!canRelease(sel, myId()));
         if (one == null) {
             detailArea.setText(count > 1 ? "Đang chọn " + count + " Test Case" : "");
             return;
