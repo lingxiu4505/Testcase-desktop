@@ -34,11 +34,13 @@ tcm:
   ai:
     # NFR06: doi nha cung cap AI chi bang cau hinh: gemini | openai
     provider: ${AI_PROVIDER:gemini}
-    # Sinh 15 TC voi model moi mat ~1-2 phut -> de du rong; desktop cho lau hon gia tri nay
+    # Ban Lite sinh 15 TC ~5-10 giay; ban Flash thuong co the 1-2 phut khi Google dong -> de du rong.
+    # Desktop cho lau hon gia tri nay.
     timeout-seconds: ${AI_TIMEOUT_SECONDS:180}
     gemini:
       api-key: ${GEMINI_API_KEY:}
-      model: ${GEMINI_MODEL:gemini-flash-latest}
+      # Lite nhanh hon ~10 lan, chat luong TC tuong duong. Muon ban Flash day du: GEMINI_MODEL=gemini-flash-latest
+      model: ${GEMINI_MODEL:gemini-flash-lite-latest}
       base-url: https://generativelanguage.googleapis.com/v1beta
     openai:
       api-key: ${OPENAI_API_KEY:}
