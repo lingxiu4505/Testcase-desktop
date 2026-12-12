@@ -1,0 +1,35 @@
+# Chu so huu code: moi PR cham vao cac thu muc duoi day se tu dong yeu cau nguoi nay review.
+# Hien du an chi co 1 thanh vien; khi co them nguoi, thay username tuong ung theo tung mang.
+
+# Dung chung - ca nhom review
+/pom.xml                                                @lingxiu4505
+/common/                                                @lingxiu4505
+/backend/src/main/resources/db/migration/               @lingxiu4505
+
+# TV1 - Tai khoan, phan quyen, du an
+/backend/src/main/java/com/tcm/backend/auth/            @lingxiu4505
+/backend/src/main/java/com/tcm/backend/user/            @lingxiu4505
+/backend/src/main/java/com/tcm/backend/project/         @lingxiu4505
+/backend/src/main/java/com/tcm/backend/config/          @lingxiu4505
+/desktop/src/main/java/com/tcm/desktop/feature/auth/    @lingxiu4505
+/desktop/src/main/java/com/tcm/desktop/feature/project/ @lingxiu4505
+
+# TV2 - Yeu cau, tich hop AI
+/backend/src/main/java/com/tcm/backend/requirement/     @lingxiu4505
+/backend/src/main/java/com/tcm/backend/ai/              @lingxiu4505
+/backend/src/main/resources/prompts/                    @lingxiu4505
+/desktop/src/main/java/com/tcm/desktop/feature/requirement/ @lingxiu4505
+/desktop/src/main/java/com/tcm/desktop/feature/aigen/   @lingxiu4505
+
+# TV3 - Test Case, thuc thi
+/backend/src/main/java/com/tcm/backend/testcase/        @lingxiu4505
+/backend/src/main/java/com/tcm/backend/testrun/         @lingxiu4505
+/backend/src/main/java/com/tcm/backend/storage/         @lingxiu4505
+/desktop/src/main/java/com/tcm/desktop/feature/testcase/ @lingxiu4505
+/desktop/src/main/java/com/tcm/desktop/feature/testrun/ @lingxiu4505
+
+# TV4 - Bug, Dashboard, bao cao
+/backend/src/main/java/com/tcm/backend/bug/             @lingxiu4505
+/backend/src/main/java/com/tcm/backend/report/          @lingxiu4505
+/desktop/src/main/java/com/tcm/desktop/feature/bug/     @lingxiu4505
+/desktop/src/main/java/com/tcm/desktop/feature/dashboard/ @lingxiu4505
