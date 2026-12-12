@@ -14,7 +14,7 @@
 ├── docs/                    # SRS, tài liệu thiết kế, báo cáo
 ├── .github/                 # CI (build trên Windows), PR template
 │
-├── common/                  # ★ Hợp đồng dùng chung backend ↔ desktop (không phụ thuộc Spring/JavaFX)
+├── common/                  # dùng chung backend ↔ desktop (không phụ thuộc Spring/JavaFX)
 │   └── com/tcm/common/
 │       ├── api/             # ApiPaths (URL REST), ApiError, PageResponse
 │       ├── dto/             # UserDto, ProjectDto, RequirementDto, TestCaseDto, BugDto, DashboardDto...
@@ -22,16 +22,16 @@
 │
 ├── backend/                 # Spring Boot REST API, tổ chức theo FEATURE
 │   ├── com/tcm/backend/
-│   │   ├── config/          # Security, JWT, TcmProperties                  (TV1)
+│   │   ├── config/          # Security, JWT, TcmProperties                  
 │   │   ├── shared/          # BaseEntity, BusinessException, xử lý lỗi chung
-│   │   ├── auth/  user/  project/                                          (TV1) SRS 3.1, 3.2
-│   │   ├── requirement/     # + parser/ Word (POI), PDF (PDFBox), TXT      (TV2) SRS 3.3
-│   │   ├── ai/              # AiProvider + provider/ Gemini, OpenAI        (TV2) SRS 3.4
-│   │   ├── testcase/        # + excel/ import/export                       (TV3) SRS 3.5
-│   │   ├── testrun/         # Test Run, kết quả, lịch sử                   (TV3) SRS 3.6
-│   │   ├── storage/         # Ảnh minh chứng                               (TV3)
-│   │   ├── bug/             # Bug + BugHistory, vòng đời trạng thái        (TV4) SRS 3.7
-│   │   └── report/          # Dashboard, xuất báo cáo                      (TV4) SRS 3.8
+│   │   ├── auth/  user/  project/                                          # SRS 3.1, 3.2
+│   │   ├── requirement/     # + parser/ Word (POI), PDF (PDFBox), TXT       SRS 3.3
+│   │   ├── ai/              # AiProvider + provider/ Gemini, OpenAI         SRS 3.4
+│   │   ├── testcase/        # + excel/ import/export                        SRS 3.5
+│   │   ├── testrun/         # Test Run, kết quả, lịch sử                    SRS 3.6
+│   │   ├── storage/         # Ảnh minh chứng                               
+│   │   ├── bug/             # Bug + BugHistory, vòng đời trạng thái         SRS 3.7
+│   │   └── report/          # Dashboard, xuất báo cáo                      ( SRS 3.8
 │   └── resources/
 │       ├── application.yml
 │       ├── db/migration/    # Flyway: V1__init_schema.sql, V2__..., ...
@@ -88,4 +88,4 @@ Lần chạy đầu tiên backend tự tạo tài khoản **admin / admin123** (
 - **API key AI** (NFR03) chỉ nằm ở backend (biến môi trường). Desktop không bao giờ giữ key.
 - **Test Case do AI sinh** (NFR08) chỉ là bản nháp `PENDING`. Chỉ được lưu vào dự án sau khi Tester duyệt (`/ai/approve`).
 - **Git**: nhánh `main` (ổn định) ← `develop` ← `feature/<tv>-<ten-chuc-nang>`. Mọi thay đổi đi qua PR, CI phải xanh.
-- Tìm `TODO(TVx)` để thấy phần việc còn lại của từng người.
+  
