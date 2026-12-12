@@ -35,7 +35,7 @@
         <columns>
             <TableColumn fx:id="nameCol" text="Tên Test Case" prefWidth="300"/>
             <TableColumn fx:id="techniqueCol" text="Kỹ thuật" prefWidth="170"/>
-            <TableColumn fx:id="typeCol" text="Loại" prefWidth="80"/>
+            <TableColumn fx:id="typeCol" text="Loại" prefWidth="120"/>
             <TableColumn fx:id="priorityCol" text="Ưu tiên" prefWidth="80"/>
             <TableColumn fx:id="expectedCol" text="Kết quả mong đợi" prefWidth="340"/>
         </columns>

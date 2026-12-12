@@ -76,6 +76,7 @@ public class TestCasesController {
     @FXML private TableColumn<TestCaseDto, String> originCol;
     @FXML private TextArea detailArea;
     @FXML private Label statusLabel;
+    @FXML private Label emptyLabel;
 
     /** Du lieu tra cuu: module, yeu cau, thanh vien du an. */
     private record Lookups(List<ModuleDto> modules, List<RequirementDto> requirements, List<UserDto> members) {
@@ -171,8 +172,17 @@ public class TestCasesController {
             Set<Long> selected = selectedIds();
             table.getItems().setAll(list);
             reselect(selected);
-            statusLabel.setText(list.size() + " Test Case" + (filter.equals(TestCaseApi.Filter.none()) ? "" : " (đang lọc)"));
+            boolean filtered = !filter.equals(TestCaseApi.Filter.none());
+            statusLabel.setText(list.size() + " Test Case" + (filtered ? " (đang lọc)" : ""));
+            emptyLabel.setText(emptyMessage(filtered));
         });
+    }
+
+    /** Bang rong: dang loc thi nhac bo loc (de khong tuong du an trong), khong loc thi goi y cach tao Test Case. */
+    static String emptyMessage(boolean filtered) {
+        return filtered
+                ? "Không có Test Case nào khớp bộ lọc. Bấm \"Xóa lọc\" để xem tất cả."
+                : "Không có Test Case nào. Bấm \"Thêm\", \"Import Excel...\" hoặc sinh bằng AI.";
     }
 
     @FXML

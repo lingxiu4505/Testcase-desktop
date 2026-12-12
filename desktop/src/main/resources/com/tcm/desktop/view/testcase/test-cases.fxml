@@ -38,7 +38,7 @@
                 <TableColumn fx:id="originCol" text="Nguồn" prefWidth="70"/>
             </columns>
             <placeholder>
-                <Label text="Không có Test Case nào. Bấm &quot;Thêm&quot;, &quot;Import Excel...&quot; hoặc sinh bằng AI."/>
+                <Label fx:id="emptyLabel" text="Không có Test Case nào. Bấm &quot;Thêm&quot;, &quot;Import Excel...&quot; hoặc sinh bằng AI."/>
             </placeholder>
         </TableView>
         <VBox spacing="4">

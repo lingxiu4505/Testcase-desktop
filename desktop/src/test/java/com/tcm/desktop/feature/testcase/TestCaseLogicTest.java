@@ -120,4 +120,11 @@ class TestCaseLogicTest {
                 "Vao trang chu", null, Priority.HIGH, TestStatus.NOT_RUN, null, null, TestCaseOrigin.MANUAL,
                 ReviewStatus.APPROVED, null);
     }
+
+    @Test
+    void bangRong_dangLoc_nhacXoaLoc() {
+        assertTrue(TestCasesController.emptyMessage(true).contains("Xóa lọc"));
+        assertFalse(TestCasesController.emptyMessage(false).contains("Xóa lọc"));
+        assertTrue(TestCasesController.emptyMessage(false).contains("sinh bằng AI"));
+    }
 }
