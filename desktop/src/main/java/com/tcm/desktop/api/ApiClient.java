@@ -56,9 +56,9 @@ public final class ApiClient {
     }
 
     private static HttpRequest.Builder builder(String path) {
-        // AI co the cham -> timeout dai hon
+        // AI co the cham -> timeout dai hon timeout goi AI cua backend (tcm.ai.timeout-seconds = 180)
         HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(AppConfig.backendUrl() + path))
-                .timeout(Duration.ofSeconds(path.contains("/ai/") ? 90 : 15))
+                .timeout(Duration.ofSeconds(path.contains("/ai/") ? 200 : 15))
                 .header("Accept", "application/json");
         if (Session.token() != null) {
             b.header("Authorization", "Bearer " + Session.token());

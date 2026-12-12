@@ -34,10 +34,11 @@ tcm:
   ai:
     # NFR06: doi nha cung cap AI chi bang cau hinh: gemini | openai
     provider: ${AI_PROVIDER:gemini}
-    timeout-seconds: 60
+    # Sinh 15 TC voi model moi mat ~1-2 phut -> de du rong; desktop cho lau hon gia tri nay
+    timeout-seconds: ${AI_TIMEOUT_SECONDS:180}
     gemini:
       api-key: ${GEMINI_API_KEY:}
-      model: ${GEMINI_MODEL:gemini-2.0-flash}
+      model: ${GEMINI_MODEL:gemini-flash-latest}
       base-url: https://generativelanguage.googleapis.com/v1beta
     openai:
       api-key: ${OPENAI_API_KEY:}
