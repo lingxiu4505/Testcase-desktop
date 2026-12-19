@@ -77,6 +77,14 @@ docker compose up -d              # MySQL
 
 Lần chạy đầu tiên backend tự tạo tài khoản **admin / admin123** (đổi bằng biến `ADMIN_PASSWORD`).
 
+> Model Gemini mặc định là `gemini-flash-lite-latest` (`gemini-2.0-flash` đã ngừng hoạt động). Đổi bằng biến `GEMINI_MODEL`.
+
+## Tài khoản và phân quyền
+
+- Không có tự đăng ký. **Admin cấp tài khoản** ở màn hình Quản lý tài khoản, hệ thống sinh mật khẩu tạm (hiện một lần). Người dùng phải đổi mật khẩu ở lần đăng nhập đầu, trước đó mọi API khác trả 403.
+- **Admin chỉ quản trị** (tài khoản, dự án). Với yêu cầu, Test Case, Test Run và Bug, Admin chỉ được xem. Việc chuyên môn do PM, Tester, Developer của dự án làm.
+- Bảng quyền đầy đủ và các hàm kiểm tra quyền phải dùng: [docs/phan-quyen.md](docs/phan-quyen.md).
+
 ## Quy ước
 
 - **Thay đổi DB**: tạo file migration mới `backend/src/main/resources/db/migration/V<n>__mo_ta.sql`. Không sửa migration đã merge. Hibernate chạy ở chế độ `validate`, không tự sinh bảng.
@@ -84,6 +92,7 @@ Lần chạy đầu tiên backend tự tạo tài khoản **admin / admin123** (
 - **URL REST**: khai báo trong `common/api/ApiPaths`. Không viết cứng chuỗi URL ở desktop.
 - **Đổi nhà cung cấp AI** (NFR06): đặt `AI_PROVIDER=gemini|openai`. Muốn thêm provider mới thì tạo class implements `AiProvider` trong `backend/.../ai/provider/`.
 - **API key AI** (NFR03) chỉ nằm ở backend (biến môi trường). Desktop không bao giờ giữ key.
-- **Test Case do AI sinh** (NFR08) chỉ là bản nháp `PENDING`. Chỉ được lưu vào dự án sau khi Tester duyệt (`/ai/approve`).
+- **Test Case do AI sinh** (NFR08) chỉ là bản nháp `PENDING`. Chỉ được lưu vào dự án sau khi Tester hoặc PM duyệt (`/ai/approve`).
+- **Phân quyền**: dùng `ProjectAccess` / `TestCaseService.checkEdit` theo [docs/phan-quyen.md](docs/phan-quyen.md), không tự viết lại.
 - **Git**: nhánh `main` (ổn định) ← `develop` ← `feature/<tv>-<ten-chuc-nang>`. Mọi thay đổi đi qua PR, CI phải xanh.
 - Tìm `TODO(TVx)` để thấy phần việc còn lại của từng người.

@@ -11,6 +11,8 @@
 ## Dùng lại từ đợt 1
 - Kiểm tra quyền theo dự án: inject `project.ProjectAccess` và gọi `check(projectId)` (xem) /
   `checkManage(projectId)` (PM/Admin) ở đầu mỗi method service – không tự viết lại.
+- *(Cập nhật)* Admin chỉ **xem** dữ liệu nghiệp vụ. Ghi Test Case/Test Run dùng `TestCaseService.checkEdit`
+  (PM, Tester); phân công/xóa Test Run dùng `ProjectAccess.checkProjectManager` (chỉ PM). Bảng đầy đủ: `docs/phan-quyen.md`.
 - Yêu cầu và module: dùng `RequirementService`, `ProjectService` sẵn có (chỉ gọi, không sửa).
 
 ## Việc cần làm

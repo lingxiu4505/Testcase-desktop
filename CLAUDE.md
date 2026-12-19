@@ -16,12 +16,15 @@
 - Migration mới đặt trong `backend/src/main/resources/db/migration/`, dùng đúng khoảng số được giao:
   TV1: V10–V19 · TV2: V20–V29 · TV3: V30–V39 · TV4: V40–V49.
 - Hibernate chạy `ddl-auto: validate` → entity phải khớp schema.
+- Ngoại lệ đã dùng: `V50__user_must_change_password.sql` (cờ bắt đổi mật khẩu, theo yêu cầu người điều phối).
 
 ## Quy ước code
 - Backend: mỗi feature gồm Entity, Repository, Service (`@Transactional`), Controller; lỗi nghiệp vụ ném `BusinessException`.
 - URL REST lấy từ `ApiPaths`, không viết cứng.
 - Desktop: gọi API qua lớp `*Api` + `FxAsync.run(...)`, không gọi HTTP trên UI thread.
 - AI: API key chỉ ở backend; Test Case do AI sinh phải qua bước duyệt (NFR08).
+- Phân quyền: theo `docs/phan-quyen.md`. Admin chỉ quản trị (tài khoản, dự án), chỉ **xem** dữ liệu nghiệp vụ.
+  Không có tự đăng ký; test tạo user bằng `ApiTestSupport.newUser(role)` (qua API Admin).
 - Comment/thông báo bằng tiếng Việt.
 
 ## Lệnh thường dùng

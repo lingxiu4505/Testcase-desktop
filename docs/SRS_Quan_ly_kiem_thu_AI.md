@@ -13,7 +13,7 @@
   ----------------------------------------------------------------------------------------------
   Tác nhân                            Vai trò
   ----------------------------------- ----------------------------------------------------------
-  Admin                               Quản lý tài khoản và hệ thống
+  Admin                               Quản lý tài khoản và hệ thống; chỉ xem dữ liệu kiểm thử
 
   Project Manager                     Quản lý dự án, thành viên, phân công và theo dõi tiến độ
 
@@ -26,7 +26,8 @@
 
 ### 3.1. Quản lý tài khoản
 
--   Đăng ký, đăng nhập, đăng xuất.
+-   Admin cấp tài khoản (hệ thống sinh mật khẩu tạm, người dùng phải đổi mật khẩu ở lần đăng nhập đầu); không có tự đăng ký.
+-   Đăng nhập, đăng xuất.
 -   Cập nhật thông tin cá nhân.
 -   Phân quyền người dùng.
 -   Quản lý danh sách tài khoản.
