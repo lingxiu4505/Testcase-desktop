@@ -22,6 +22,12 @@ class MenuAccessTest {
         assertFalse(MenuAccess.canGenerateTestCases(Role.DEVELOPER));
         assertFalse(MenuAccess.canRunTests(Role.DEVELOPER));
         assertTrue(MenuAccess.canGenerateTestCases(Role.TESTER));
+        assertTrue(MenuAccess.canGenerateTestCases(Role.PROJECT_MANAGER));
+        // Admin quan tri he thong, khong lam chuyen mon sinh Test Case
+        assertFalse(MenuAccess.canGenerateTestCases(Role.ADMIN));
+        // sua Test Case thu cong giu quy tac cu
+        assertTrue(MenuAccess.canEditTestCases(Role.ADMIN));
+        assertFalse(MenuAccess.canEditTestCases(Role.DEVELOPER));
         assertTrue(MenuAccess.canRunTests(Role.TESTER));
     }
 
@@ -34,14 +40,14 @@ class MenuAccessTest {
     }
 
     @Test
-    void yeuCau_developerChiXem_testerKhongXoa() {
-        assertTrue(MenuAccess.canEditRequirements(Role.ADMIN));
+    void yeuCau_adminVaDeveloperChiXem_testerKhongXoa() {
+        assertFalse(MenuAccess.canEditRequirements(Role.ADMIN));
         assertTrue(MenuAccess.canEditRequirements(Role.PROJECT_MANAGER));
         assertTrue(MenuAccess.canEditRequirements(Role.TESTER));
         assertFalse(MenuAccess.canEditRequirements(Role.DEVELOPER));
         assertFalse(MenuAccess.canEditRequirements(null));
 
-        assertTrue(MenuAccess.canDeleteRequirements(Role.ADMIN));
+        assertFalse(MenuAccess.canDeleteRequirements(Role.ADMIN));
         assertTrue(MenuAccess.canDeleteRequirements(Role.PROJECT_MANAGER));
         assertFalse(MenuAccess.canDeleteRequirements(Role.TESTER));
         assertFalse(MenuAccess.canDeleteRequirements(Role.DEVELOPER));

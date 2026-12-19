@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
@@ -21,7 +22,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * SRS 3.3 - phan quyen Yeu cau trong du an:
- * import/them/sua: Admin, PM, Tester; xoa: Admin, PM; Developer chi xem.
+ * import/them/sua: PM, Tester; xoa: PM; Admin va Developer chi xem.
+ * Sinh/duyet Test Case AI: PM, Tester.
  */
 class RequirementRoleIntegrationTest extends ApiTestSupport {
 
@@ -30,6 +32,7 @@ class RequirementRoleIntegrationTest extends ApiTestSupport {
     private TestUser tester;
     private TestUser developer;
     private String reqs;
+    private String ai;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -43,6 +46,7 @@ class RequirementRoleIntegrationTest extends ApiTestSupport {
                     .andExpect(status().is2xxSuccessful());
         }
         reqs = ApiPaths.REQUIREMENTS.replace("{projectId}", String.valueOf(projectId));
+        ai = ApiPaths.AI_GENERATION.replace("{projectId}", String.valueOf(projectId));
     }
 
     @Test
@@ -87,16 +91,50 @@ class RequirementRoleIntegrationTest extends ApiTestSupport {
     }
 
     @Test
-    void pmThanhVien_vaAdmin_xoaDuoc() throws Exception {
+    void pmThanhVien_vaChuDuAn_xoaDuoc() throws Exception {
         long byMemberPm = createRequirement(tester);
         mvc.perform(as(memberPm, delete(reqs + "/" + byMemberPm))).andExpect(status().is2xxSuccessful());
         mvc.perform(as(pm, get(reqs + "/" + byMemberPm))).andExpect(status().isNotFound());
 
         long byOwner = createRequirement(tester);
         mvc.perform(as(pm, delete(reqs + "/" + byOwner))).andExpect(status().is2xxSuccessful());
+    }
 
-        long byAdmin = createRequirement(pm);
-        mvc.perform(as(admin(), delete(reqs + "/" + byAdmin))).andExpect(status().is2xxSuccessful());
+    @Test
+    void admin_chiXem_khongImportThemSuaXoa() throws Exception {
+        TestUser admin = admin();
+        long id = createRequirement(pm);
+
+        mvc.perform(as(admin, get(reqs))).andExpect(status().isOk());
+        mvc.perform(as(admin, get(reqs + "/" + id))).andExpect(status().isOk());
+
+        mvc.perform(as(admin, withJson(post(reqs), body("Admin thêm")))).andExpect(status().isForbidden());
+        mvc.perform(as(admin, withJson(put(reqs + "/" + id), body("Admin sửa")))).andExpect(status().isForbidden());
+        mvc.perform(as(admin, multipart(reqs + "/extract").file(txtFile()))).andExpect(status().isForbidden());
+        mvc.perform(as(admin, withJson(post(reqs + "/import"), importBody()))).andExpect(status().isForbidden());
+        mvc.perform(as(admin, delete(reqs + "/" + id))).andExpect(status().isForbidden());
+
+        mvc.perform(as(pm, get(reqs + "/" + id)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Yêu cầu gốc"));
+    }
+
+    @Test
+    void sinhTestCaseAi_chiPmVaTester() throws Exception {
+        long id = createRequirement(pm);
+        String generate = toJson(Map.of("requirementId", id, "techniques", List.of("EQUIVALENCE_PARTITIONING")));
+        for (TestUser user : List.of(admin(), developer)) {
+            mvc.perform(as(user, withJson(post(ai + "/generate"), generate)))
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.code").value("FORBIDDEN"));
+            mvc.perform(as(user, withJson(post(ai + "/approve"), "[]")))
+                    .andExpect(status().isForbidden());
+        }
+        // PM/Tester qua duoc kiem tra quyen (ket qua nghiep vu khong phai 403)
+        for (TestUser user : List.of(pm, tester)) {
+            mvc.perform(as(user, withJson(post(ai + "/approve"), "[]")))
+                    .andExpect(result -> assertNotEquals(403, result.getResponse().getStatus()));
+        }
     }
 
     @Test

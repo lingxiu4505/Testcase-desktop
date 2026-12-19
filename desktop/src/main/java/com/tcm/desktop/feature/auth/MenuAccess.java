@@ -16,8 +16,16 @@ public final class MenuAccess {
         return role == Role.ADMIN;
     }
 
-    /** Sinh Test Case AI: Tester, PM, Admin (Developer khong thiet ke Test Case). */
+    /**
+     * Sinh Test Case AI: chi Tester, PM (nguoi lam chuyen mon). Admin quan tri he thong,
+     * Developer khong thiet ke Test Case. Backend: ProjectAccess.canUseAi.
+     */
     public static boolean canGenerateTestCases(Role role) {
+        return role == Role.PROJECT_MANAGER || role == Role.TESTER;
+    }
+
+    /** Them/sua Test Case thu cong: Tester, PM, Admin (giu nguyen quy tac cu cua man hinh Test Case). */
+    public static boolean canEditTestCases(Role role) {
         return role == Role.ADMIN || role == Role.PROJECT_MANAGER || role == Role.TESTER;
     }
 
@@ -31,13 +39,13 @@ public final class MenuAccess {
         return role == Role.ADMIN || role == Role.PROJECT_MANAGER;
     }
 
-    /** Yeu cau phan mem - import tai lieu, them, sua: Admin, PM, Tester. Developer chi xem. */
+    /** Yeu cau phan mem - import tai lieu, them, sua: PM, Tester. Admin va Developer chi xem. */
     public static boolean canEditRequirements(Role role) {
-        return role == Role.ADMIN || role == Role.PROJECT_MANAGER || role == Role.TESTER;
+        return role == Role.PROJECT_MANAGER || role == Role.TESTER;
     }
 
-    /** Xoa yeu cau (go lien ket Test Case): Admin, PM. */
+    /** Xoa yeu cau (go lien ket Test Case): chi PM. */
     public static boolean canDeleteRequirements(Role role) {
-        return role == Role.ADMIN || role == Role.PROJECT_MANAGER;
+        return role == Role.PROJECT_MANAGER;
     }
 }

@@ -14,8 +14,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** Moi API deu kiem tra nguoi dung la thanh vien du an (hoac Admin) - xem ProjectAccess. */
-@PreAuthorize("@projectAccess.canView(#projectId)")
+/**
+ * Sinh/duyet Test Case bang AI: chi PM/Tester thuoc du an (ProjectAccess.canUseAi).
+ * Admin (quan tri he thong) va Developer khong lam chuyen mon thiet ke Test Case.
+ */
+@PreAuthorize("@projectAccess.canUseAi(#projectId)")
 @RestController
 @RequestMapping(ApiPaths.AI_GENERATION)
 @RequiredArgsConstructor

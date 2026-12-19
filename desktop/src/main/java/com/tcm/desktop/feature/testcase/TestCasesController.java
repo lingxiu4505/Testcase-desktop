@@ -114,7 +114,7 @@ public class TestCasesController {
         });
 
         Role role = Session.user() == null ? null : Session.user().role();
-        boolean canEdit = MenuAccess.canGenerateTestCases(role);   // Tester/PM/Admin; Developer chi xem
+        boolean canEdit = MenuAccess.canEditTestCases(role);   // Tester/PM/Admin; Developer chi xem
         show(addButton, canEdit);
         show(editButton, canEdit);
         show(deleteButton, canEdit);

@@ -23,7 +23,7 @@ import java.util.List;
 /**
  * Moi API deu kiem tra nguoi dung la thanh vien du an (hoac Admin) - xem ProjectAccess.
  * Phan quyen ghi (annotation tren method thay the annotation cua lop):
- * import/them/sua: Admin, PM, Tester; xoa: Admin, PM; Developer chi xem.
+ * import/them/sua: PM, Tester; xoa: PM; Admin va Developer chi xem.
  */
 @PreAuthorize("@projectAccess.canView(#projectId)")
 @RestController

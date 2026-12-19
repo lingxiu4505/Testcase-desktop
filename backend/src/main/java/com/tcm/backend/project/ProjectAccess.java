@@ -67,19 +67,27 @@ public class ProjectAccess {
     }
 
     /**
-     * Yeu cau phan mem (SRS 3.3): import tai lieu, them, sua. Admin, hoac PM/Tester thuoc du an;
-     * Developer chi duoc xem.
+     * Yeu cau phan mem (SRS 3.3): import tai lieu, them, sua. Chi PM/Tester thuoc du an - nguoi lam
+     * chuyen mon kiem thu. Admin (quan tri he thong) va Developer chi duoc xem.
      */
     public boolean canEditRequirements(Long projectId) {
-        User me = CurrentUser.get();
-        return isAdmin(me)
-                || ((me.getRole() == Role.PROJECT_MANAGER || me.getRole() == Role.TESTER) && isParticipant(projectId, me));
+        return isTestDesignerIn(projectId);
     }
 
-    /** Xoa yeu cau (go lien ket Test Case cua nguoi khac): chi Admin, hoac PM thuoc du an. */
+    /** Xoa yeu cau (go lien ket Test Case cua nguoi khac): chi PM thuoc du an. */
     public boolean canDeleteRequirements(Long projectId) {
         User me = CurrentUser.get();
-        return isAdmin(me) || (me.getRole() == Role.PROJECT_MANAGER && isParticipant(projectId, me));
+        return me.getRole() == Role.PROJECT_MANAGER && isParticipant(projectId, me);
+    }
+
+    /** Sinh / duyet Test Case bang AI (SRS 3.4): chi PM/Tester thuoc du an; Admin, Developer khong. */
+    public boolean canUseAi(Long projectId) {
+        return isTestDesignerIn(projectId);
+    }
+
+    private boolean isTestDesignerIn(Long projectId) {
+        User me = CurrentUser.get();
+        return (me.getRole() == Role.PROJECT_MANAGER || me.getRole() == Role.TESTER) && isParticipant(projectId, me);
     }
 
     private Project load(Long projectId) {
