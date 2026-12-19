@@ -15,7 +15,21 @@ public class AiException extends BusinessException {
     }
 
     public static AiException api(int status, String body) {
-        return new AiException("AI_API_ERROR", "Dịch vụ AI trả về lỗi " + status);
+        return api(status, body, null);
+    }
+
+    /** Thong bao than thien theo ma loi cua nha cung cap AI (khong lo noi dung body ra ngoai). */
+    public static AiException api(int status, String body, String model) {
+        String message = switch (status) {
+            case 429 -> "Đã vượt giới hạn số lần gọi AI. Vui lòng đợi ít phút rồi thử lại.";
+            case 500, 502, 503, 504 -> "Dịch vụ AI đang quá tải hoặc tạm gián đoạn (lỗi " + status
+                    + "). Hệ thống đã thử lại nhưng chưa được, vui lòng thử lại sau ít phút.";
+            case 401, 403 -> "API key của dịch vụ AI không hợp lệ hoặc không có quyền (lỗi " + status + ").";
+            case 404 -> "Model AI" + (model == null ? "" : " '" + model + "'")
+                    + " không tồn tại hoặc đã ngừng hỗ trợ. Kiểm tra cấu hình GEMINI_MODEL / OPENAI_MODEL.";
+            default -> "Dịch vụ AI trả về lỗi " + status;
+        };
+        return new AiException("AI_API_ERROR", message);
     }
 
     public static AiException badResponse(String detail) {
