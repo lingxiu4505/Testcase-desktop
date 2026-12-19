@@ -22,8 +22,8 @@ public final class BugActions {
      * ASSIGNED khong nam o day vi di qua chuc nang "Phan cong".
      */
     public static List<BugStatus> allowedTargets(BugDto bug, Long userId, Role role) {
-        if (bug == null || bug.status() == null || role == null) {
-            return List.of();
+        if (bug == null || bug.status() == null || role == null || role == Role.ADMIN) {
+            return List.of();   // Admin chi xem
         }
         boolean isAssignee = isAssignee(bug, userId);
         return bug.status().nextStatuses().stream()
@@ -35,12 +35,12 @@ public final class BugActions {
 
     /** Phan cong / chuyen giao Developer: Tester, PM; loi chua dong. Admin chi xem. */
     public static boolean canAssign(BugDto bug, Role role) {
-        return bug != null && bug.status() != BugStatus.CLOSED && BugActor.QA.allows(role, false);
+        return bug != null && bug.status() != BugStatus.CLOSED && canCreate(role);
     }
 
     /** Tao loi: Tester, PM. */
     public static boolean canCreate(Role role) {
-        return BugActor.QA.allows(role, false);
+        return role != Role.ADMIN && BugActor.QA.allows(role, false);
     }
 
     /** Sua noi dung loi: nguoi bao loi, PM. Admin chi xem. */

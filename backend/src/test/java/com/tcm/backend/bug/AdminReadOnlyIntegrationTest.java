@@ -77,6 +77,16 @@ class AdminReadOnlyIntegrationTest extends Tv4TestSupport {
                 .andExpect(jsonPath("$.code").value("ATTACHMENT_FORBIDDEN"));
         mvc.perform(as(admin, delete(runs + "/" + runId))).andExpect(status().isForbidden());
 
+        // Tester tai minh chung; Admin khong xoa duoc
+        String attachment = mvc.perform(as(tester, multipart(ApiPaths.ATTACHMENTS).file(png())
+                        .param("ownerType", Attachment.OwnerType.TEST_RESULT.name())
+                        .param("ownerId", String.valueOf(resultId))))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        mvc.perform(as(admin, delete(ApiPaths.ATTACHMENTS + "/" + attachment)))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("ATTACHMENT_FORBIDDEN"));
+
         // Tester van chay va ghi ket qua; chi PM xoa Test Run
         mvc.perform(as(tester, patch(runs + "/" + runId + "/status").param("value", "IN_PROGRESS")))
                 .andExpect(status().isOk());

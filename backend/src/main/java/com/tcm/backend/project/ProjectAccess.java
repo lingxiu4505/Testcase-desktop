@@ -18,7 +18,8 @@ import org.springframework.stereotype.Component;
  * </pre>
  * Hoac trong controller: {@code @PreAuthorize("@projectAccess.canView(#projectId)")}.
  *
- * <p>Quy tac: Admin xem/sua moi du an; nguoi khac phai la chu du an hoac thanh vien.
+ * <p>Quy tac: Admin xem moi du an va quan ly du an (thanh vien, module); du lieu nghiep vu
+ * (yeu cau, Test Case, Test Run, Bug) Admin chi xem. Nguoi khac phai la chu du an hoac thanh vien.
  * Du an khong ton tai -> 404, khong thuoc du an -> 403.
  *
  * <p>Khong dat @Transactional o day: goi tu service se tham gia transaction cua service,

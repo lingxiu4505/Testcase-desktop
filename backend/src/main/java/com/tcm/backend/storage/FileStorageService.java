@@ -99,6 +99,10 @@ public class FileStorageService {
         Attachment a = attachmentRepository.findById(id).orElseThrow(() -> BusinessException.notFound("Attachment", id));
         Long projectId = checkOwnerAccess(a.getOwnerType(), a.getOwnerId());
         User me = CurrentUser.get();
+        if (me.getRole() == Role.ADMIN) {
+            throw new BusinessException(HttpStatus.FORBIDDEN, "ATTACHMENT_FORBIDDEN",
+                    "Admin chỉ được xem ảnh minh chứng, không xóa");
+        }
         if (!a.getUploadedBy().getId().equals(me.getId())) {
             projectAccess.checkProjectManager(projectId);
         }

@@ -44,7 +44,7 @@ import java.util.regex.Pattern;
 /**
  * TV3 - Quan ly Test Case (SRS 3.5): them/sua/xoa, tim kiem/loc, phan loai theo module,
  * phan cong cho Tester, import/export Excel.
- * Quyen: thanh vien du an xem duoc; Developer chi xem; phan cong chi PM/Admin.
+ * Quyen: thanh vien du an xem duoc; them/sua/xoa chi PM, Tester (Admin, Developer chi xem); phan cong chi PM.
  */
 @Service
 @RequiredArgsConstructor

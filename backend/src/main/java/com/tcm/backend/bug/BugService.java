@@ -213,7 +213,8 @@ public class BugService {
         }
         User me = CurrentUser.get();
         boolean isAssignee = bug.getAssignee() != null && bug.getAssignee().getId().equals(me.getId());
-        if (!BugActor.canMoveTo(target, me.getRole(), isAssignee)) {
+        // Admin quan tri he thong, chi xem Bug (BugActor dung chung van cho moi vai tro tru Developer)
+        if (me.getRole() == Role.ADMIN || !BugActor.canMoveTo(target, me.getRole(), isAssignee)) {
             throw forbidden(BugActor.forTarget(target) == BugActor.ASSIGNEE
                     ? "Chỉ Developer được giao lỗi này mới được chuyển sang " + target
                     : "Chỉ Tester hoặc Project Manager mới được chuyển lỗi sang " + target);
@@ -300,8 +301,9 @@ public class BugService {
         return t.length() <= MAX_TITLE_LENGTH ? t : t.substring(0, MAX_TITLE_LENGTH);
     }
 
+    /** Ben kiem thu cua du an: Tester, PM. Admin chi xem, Developer khong. */
     private static void requireQa(User me, String message) {
-        if (!BugActor.QA.allows(me.getRole(), false)) {
+        if (me.getRole() == Role.ADMIN || !BugActor.QA.allows(me.getRole(), false)) {
             throw forbidden(message);
         }
     }

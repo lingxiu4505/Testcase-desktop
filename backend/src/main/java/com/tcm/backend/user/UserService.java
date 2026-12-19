@@ -7,6 +7,7 @@ import com.tcm.common.dto.TemporaryPasswordResponse;
 import com.tcm.common.dto.UserDto;
 import com.tcm.common.enums.Role;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -49,7 +50,14 @@ public class UserService {
         user.setRole(Objects.requireNonNull(req.role()));
         user.setPasswordHash(passwordEncoder.encode(tempPassword));
         user.setMustChangePassword(true);
-        return new TemporaryPasswordResponse(UserMapper.toDto(userRepository.save(user)), tempPassword);
+        User saved;
+        try {
+            saved = userRepository.save(user);
+        } catch (DataIntegrityViolationException e) {
+            // 2 Admin tao cung luc vuot qua buoc kiem tra tren -> rang buoc UNIQUE cua DB chan lai
+            throw BusinessException.badRequest("ACCOUNT_TAKEN", "Tên đăng nhập hoặc email đã tồn tại");
+        }
+        return new TemporaryPasswordResponse(UserMapper.toDto(saved), tempPassword);
     }
 
     /** Admin dat lai mat khau: sinh mat khau tam moi, bat buoc doi o lan dang nhap ke tiep. */

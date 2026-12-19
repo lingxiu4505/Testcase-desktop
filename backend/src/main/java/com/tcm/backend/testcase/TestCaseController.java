@@ -80,7 +80,7 @@ public class TestCaseController {
         testCaseService.delete(projectId, id);
     }
 
-    /** Phan cong nhieu Test Case cho 1 Tester (PM/Admin); assigneeId null = bo phan cong. */
+    /** Phan cong nhieu Test Case cho 1 Tester (chi PM); assigneeId null = bo phan cong. */
     @PatchMapping("/assign")
     public List<TestCaseDto> assign(@PathVariable Long projectId, @RequestBody TestCaseAssignRequest request) {
         return testCaseService.assign(projectId, request);

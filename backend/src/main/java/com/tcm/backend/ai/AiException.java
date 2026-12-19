@@ -23,7 +23,7 @@ public class AiException extends BusinessException {
         String message = switch (status) {
             case 429 -> "Đã vượt giới hạn số lần gọi AI. Vui lòng đợi ít phút rồi thử lại.";
             case 500, 502, 503, 504 -> "Dịch vụ AI đang quá tải hoặc tạm gián đoạn (lỗi " + status
-                    + "). Hệ thống đã thử lại nhưng chưa được, vui lòng thử lại sau ít phút.";
+                    + "). Vui lòng thử lại sau ít phút.";
             case 401, 403 -> "API key của dịch vụ AI không hợp lệ hoặc không có quyền (lỗi " + status + ").";
             case 404 -> "Model AI" + (model == null ? "" : " '" + model + "'")
                     + " không tồn tại hoặc đã ngừng hỗ trợ. Kiểm tra cấu hình GEMINI_MODEL / OPENAI_MODEL.";

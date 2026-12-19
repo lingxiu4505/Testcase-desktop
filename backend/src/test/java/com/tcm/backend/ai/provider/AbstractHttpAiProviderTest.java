@@ -15,10 +15,12 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** Tu thu lai khi AI qua tai (503/429/5xx) va thong bao loi than thien. */
+/** Tu thu lai khi AI qua tai (5xx, trong ngan sach thoi gian) va thong bao loi than thien. */
 class AbstractHttpAiProviderTest {
 
     private final List<Duration> waits = new ArrayList<>();
+    /** Dong ho gia: chi tang khi "cho" hoac khi test tu cong them. */
+    private long clock;
 
     private final AbstractHttpAiProvider provider = new AbstractHttpAiProvider(
             new TcmProperties.ProviderConfig("key", "gemini-test", "http://localhost"), 5) {
@@ -35,6 +37,12 @@ class AbstractHttpAiProviderTest {
         @Override
         protected void sleep(Duration delay) {
             waits.add(delay);   // khong cho that
+            clock += delay.toMillis();
+        }
+
+        @Override
+        protected long nowMillis() {
+            return clock;
         }
     };
 
@@ -65,16 +73,27 @@ class AbstractHttpAiProviderTest {
     }
 
     @Test
-    void loi429_cungThuLai() {
+    void loi429_khongThuLai_baoVuotGioiHan() {
         AtomicInteger calls = new AtomicInteger();
-        String result = provider.call(() -> {
-            if (calls.incrementAndGet() == 1) {
-                throw HttpClientErrorException.create(HttpStatus.TOO_MANY_REQUESTS, "quota", null, null, null);
-            }
-            return "ok";
-        });
-        assertThat(result).isEqualTo("ok");
-        assertThat(waits).hasSize(1);
+        assertThatThrownBy(() -> provider.call(() -> {
+            calls.incrementAndGet();
+            throw HttpClientErrorException.create(HttpStatus.TOO_MANY_REQUESTS, "quota", null, null, null);
+        })).isInstanceOf(AiException.class).hasMessageContaining("giới hạn");
+        assertThat(calls).hasValue(1);
+        assertThat(waits).isEmpty();
+    }
+
+    @Test
+    void loi503Cham_vuotNganSachThoiGian_khongThuLaiNua() {
+        AtomicInteger calls = new AtomicInteger();
+        assertThatThrownBy(() -> provider.call(() -> {
+            calls.incrementAndGet();
+            clock += 19_000;   // moi lan goi mat 19s roi moi tra 503
+            throw HttpServerErrorException.create(HttpStatus.SERVICE_UNAVAILABLE, "overloaded", null, null, null);
+        })).isInstanceOf(AiException.class).hasMessageContaining("quá tải");
+        // 19s + cho 2s > ngan sach 20s -> khong goi lai, request khong keo dai qua thoi gian cho cua desktop
+        assertThat(calls).hasValue(1);
+        assertThat(waits).isEmpty();
     }
 
     @Test

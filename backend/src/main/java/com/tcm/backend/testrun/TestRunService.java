@@ -120,7 +120,7 @@ public class TestRunService {
         return toDto(run, caseIds(resultRepository.findByTestRunIdOrderByIdAsc(runId)));
     }
 
-    /** Xoa dot kiem thu (PM/Admin); ket qua cua dot bi xoa theo (ON DELETE CASCADE). */
+    /** Xoa dot kiem thu (chi PM; Admin chi xem); ket qua cua dot bi xoa theo (ON DELETE CASCADE). */
     @Transactional
     public void delete(Long projectId, Long runId) {
         projectAccess.checkProjectManager(projectId);   // chi PM; Admin chi xem
