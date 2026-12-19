@@ -3,7 +3,9 @@ package com.tcm.desktop.feature.requirement;
 import com.tcm.common.dto.ModuleDto;
 import com.tcm.common.dto.ProjectDto;
 import com.tcm.common.dto.RequirementDto;
+import com.tcm.common.enums.Role;
 import com.tcm.desktop.api.RequirementApi;
+import com.tcm.desktop.feature.auth.MenuAccess;
 import com.tcm.desktop.feature.requirement.ModuleLabels.Option;
 import com.tcm.desktop.session.Session;
 import com.tcm.desktop.util.Alerts;
@@ -36,8 +38,10 @@ public class RequirementsController {
     @FXML private Label titleLabel;
     @FXML private ComboBox<Option> moduleFilter;
     @FXML private TextField searchField;
+    @FXML private Button addButton;
     @FXML private Button editButton;
     @FXML private Button deleteButton;
+    @FXML private Button importButton;
     @FXML private TableView<RequirementDto> table;
     @FXML private TableColumn<RequirementDto, String> codeCol;
     @FXML private TableColumn<RequirementDto, String> titleCol;
@@ -69,10 +73,15 @@ public class RequirementsController {
                 contentArea.setText(r == null ? "" : r.content()));
         editButton.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
         deleteButton.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
+        // Phan quyen (SRS 3.3): Developer chi xem; Tester khong xoa. Backend van kiem tra lai.
+        Role role = Session.user() == null ? null : Session.user().role();
+        boolean canEdit = MenuAccess.canEditRequirements(role);
+        showIf(canEdit, addButton, editButton, importButton);
+        showIf(MenuAccess.canDeleteRequirements(role), deleteButton);
         table.setRowFactory(tv -> {
             TableRow<RequirementDto> row = new TableRow<>();
             row.setOnMouseClicked(e -> {
-                if (e.getClickCount() == 2 && !row.isEmpty()) {
+                if (canEdit && e.getClickCount() == 2 && !row.isEmpty()) {
                     onEdit();
                 }
             });
@@ -191,6 +200,13 @@ public class RequirementsController {
                         Alerts.info("Đã lưu " + saved.size() + " yêu cầu từ " + doc.fileName());
                     }));
         });
+    }
+
+    private static void showIf(boolean allowed, Button... buttons) {
+        for (Button b : buttons) {
+            b.setVisible(allowed);
+            b.setManaged(allowed);
+        }
     }
 
     private void loadModules() {

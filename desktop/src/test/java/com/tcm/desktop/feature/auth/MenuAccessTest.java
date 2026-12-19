@@ -32,4 +32,19 @@ class MenuAccessTest {
         assertFalse(MenuAccess.canManageProjects(Role.TESTER));
         assertFalse(MenuAccess.canManageProjects(Role.DEVELOPER));
     }
+
+    @Test
+    void yeuCau_developerChiXem_testerKhongXoa() {
+        assertTrue(MenuAccess.canEditRequirements(Role.ADMIN));
+        assertTrue(MenuAccess.canEditRequirements(Role.PROJECT_MANAGER));
+        assertTrue(MenuAccess.canEditRequirements(Role.TESTER));
+        assertFalse(MenuAccess.canEditRequirements(Role.DEVELOPER));
+        assertFalse(MenuAccess.canEditRequirements(null));
+
+        assertTrue(MenuAccess.canDeleteRequirements(Role.ADMIN));
+        assertTrue(MenuAccess.canDeleteRequirements(Role.PROJECT_MANAGER));
+        assertFalse(MenuAccess.canDeleteRequirements(Role.TESTER));
+        assertFalse(MenuAccess.canDeleteRequirements(Role.DEVELOPER));
+        assertFalse(MenuAccess.canDeleteRequirements(null));
+    }
 }

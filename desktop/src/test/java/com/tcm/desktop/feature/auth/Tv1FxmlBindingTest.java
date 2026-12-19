@@ -31,7 +31,8 @@ class Tv1FxmlBindingTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"/com/tcm/desktop/view/auth/login.fxml", "/com/tcm/desktop/view/auth/users.fxml",
-            "/com/tcm/desktop/view/auth/profile.fxml", "/com/tcm/desktop/view/auth/change-password.fxml"})
+            "/com/tcm/desktop/view/auth/profile.fxml", "/com/tcm/desktop/view/auth/change-password.fxml",
+            "/com/tcm/desktop/view/requirement/requirements.fxml"})
     void fxmlKhopVoiController(String resource) throws Exception {
         Document doc;
         try (InputStream in = getClass().getResourceAsStream(resource)) {

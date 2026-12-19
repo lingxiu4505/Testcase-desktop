@@ -20,7 +20,11 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
-/** Moi API deu kiem tra nguoi dung la thanh vien du an (hoac Admin) - xem ProjectAccess. */
+/**
+ * Moi API deu kiem tra nguoi dung la thanh vien du an (hoac Admin) - xem ProjectAccess.
+ * Phan quyen ghi (annotation tren method thay the annotation cua lop):
+ * import/them/sua: Admin, PM, Tester; xoa: Admin, PM; Developer chi xem.
+ */
 @PreAuthorize("@projectAccess.canView(#projectId)")
 @RestController
 @RequestMapping(ApiPaths.REQUIREMENTS)
@@ -41,11 +45,13 @@ public class RequirementController {
         return requirementService.find(projectId, id);
     }
 
+    @PreAuthorize("@projectAccess.canEditRequirements(#projectId)")
     @PostMapping
     public RequirementDto create(@PathVariable Long projectId, @RequestBody RequirementDto dto) {
         return requirementService.create(projectId, dto);
     }
 
+    @PreAuthorize("@projectAccess.canEditRequirements(#projectId)")
     @PutMapping("/{id}")
     public RequirementDto update(@PathVariable Long projectId, @PathVariable Long id,
                                  @RequestBody RequirementDto dto) {
@@ -53,18 +59,21 @@ public class RequirementController {
     }
 
     /** Buoc 1 cua import: trich xuat text tu .docx/.pdf/.txt de nguoi dung xem truoc. */
+    @PreAuthorize("@projectAccess.canEditRequirements(#projectId)")
     @PostMapping(value = "/extract", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ParsedDocument extract(@PathVariable Long projectId, @RequestParam("file") MultipartFile file) {
         return requirementService.extract(file);
     }
 
     /** Buoc 2 cua import: luu danh sach yeu cau da tach tu tai lieu. */
+    @PreAuthorize("@projectAccess.canEditRequirements(#projectId)")
     @PostMapping("/import")
     public List<RequirementDto> importAll(@PathVariable Long projectId,
                                           @RequestBody RequirementImportRequest request) {
         return requirementService.importAll(projectId, request);
     }
 
+    @PreAuthorize("@projectAccess.canDeleteRequirements(#projectId)")
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Long projectId, @PathVariable Long id) {
         requirementService.delete(projectId, id);

@@ -66,6 +66,22 @@ public class ProjectAccess {
         return isAdmin(me) || isParticipant(projectId, me);
     }
 
+    /**
+     * Yeu cau phan mem (SRS 3.3): import tai lieu, them, sua. Admin, hoac PM/Tester thuoc du an;
+     * Developer chi duoc xem.
+     */
+    public boolean canEditRequirements(Long projectId) {
+        User me = CurrentUser.get();
+        return isAdmin(me)
+                || ((me.getRole() == Role.PROJECT_MANAGER || me.getRole() == Role.TESTER) && isParticipant(projectId, me));
+    }
+
+    /** Xoa yeu cau (go lien ket Test Case cua nguoi khac): chi Admin, hoac PM thuoc du an. */
+    public boolean canDeleteRequirements(Long projectId) {
+        User me = CurrentUser.get();
+        return isAdmin(me) || (me.getRole() == Role.PROJECT_MANAGER && isParticipant(projectId, me));
+    }
+
     private Project load(Long projectId) {
         return projectRepository.findById(projectId)
                 .orElseThrow(() -> BusinessException.notFound("Project", projectId));
