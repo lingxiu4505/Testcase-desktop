@@ -106,7 +106,7 @@ public class TestCasesController {
         table.setRowFactory(tv -> {
             TableRow<TestCaseDto> row = new TableRow<>();
             row.setOnMouseClicked(e -> {
-                if (e.getClickCount() == 2 && !row.isEmpty() && !editButton.isDisabled()) {
+                if (e.getClickCount() == 2 && !row.isEmpty() && editButton.isVisible() && !editButton.isDisabled()) {
                     onEdit();
                 }
             });
@@ -114,12 +114,12 @@ public class TestCasesController {
         });
 
         Role role = Session.user() == null ? null : Session.user().role();
-        boolean canEdit = MenuAccess.canEditTestCases(role);   // Tester/PM/Admin; Developer chi xem
+        boolean canEdit = MenuAccess.canEditTestCases(role);   // Tester/PM; Admin, Developer chi xem
         show(addButton, canEdit);
         show(editButton, canEdit);
         show(deleteButton, canEdit);
         show(importButton, canEdit);
-        show(assignButton, MenuAccess.canManageProjects(role));
+        show(assignButton, MenuAccess.canAssignTestCases(role));
         onSelectionChanged();
 
         priorityFilter.getItems().setAll(Choice.list("(Mọi mức ưu tiên)", Arrays.asList(Priority.values()),
@@ -397,7 +397,7 @@ public class TestCasesController {
 
     private String userName(Long id) {
         if (id == null) {
-            return "";
+            return "Chưa phân công";
         }
         UserDto u = members.get(id);
         return u == null ? "#" + id : u.fullName();

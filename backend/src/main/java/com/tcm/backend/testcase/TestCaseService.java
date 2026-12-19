@@ -85,14 +85,14 @@ public class TestCaseService {
 
     @Transactional
     public TestCaseDto create(Long projectId, TestCaseDto dto) {
-        Project project = checkEdit(projectId);
+        Project project = checkEditTestCases(projectId);
         TestCase tc = newEntity(project, dto, TestCaseOrigin.MANUAL);
         return TestCaseMapper.toDto(testCaseRepository.save(tc));
     }
 
     @Transactional
     public TestCaseDto update(Long projectId, Long id, TestCaseDto dto) {
-        checkEdit(projectId);
+        checkEditTestCases(projectId);
         TestCase tc = get(projectId, id);
         requireDto(dto);
         String code = normalize(dto.code());
@@ -107,13 +107,13 @@ public class TestCaseService {
     /** Xoa Test Case; ket qua thuc thi lien quan bi xoa theo (ON DELETE CASCADE), Bug giu lai (SET NULL). */
     @Transactional
     public void delete(Long projectId, Long id) {
-        checkEdit(projectId);
+        checkEditTestCases(projectId);
         testCaseRepository.delete(get(projectId, id));
     }
 
     @Transactional
     public List<TestCaseDto> saveApprovedAiDrafts(Long projectId, List<TestCaseDto> drafts) {
-        Project project = checkEdit(projectId);
+        Project project = checkEditTestCases(projectId);
         return drafts.stream().map(d -> {
             TestCase tc = newEntity(project, d, TestCaseOrigin.AI_GENERATED);
             tc.setReviewStatus(ReviewStatus.APPROVED);
@@ -123,10 +123,10 @@ public class TestCaseService {
 
     // ------------------------------------------------------------------ Phan cong
 
-    /** PM/Admin phan cong nhieu Test Case cho 1 thanh vien du an; assigneeId null = bo phan cong. */
+    /** PM phan cong nhieu Test Case cho 1 thanh vien du an; assigneeId null = bo phan cong. */
     @Transactional
     public List<TestCaseDto> assign(Long projectId, TestCaseAssignRequest request) {
-        projectAccess.checkManage(projectId);
+        projectAccess.checkProjectManager(projectId);
         if (request == null || request.testCaseIds() == null || request.testCaseIds().isEmpty()) {
             throw BusinessException.badRequest("NO_TEST_CASE", "Chọn ít nhất một Test Case để phân công");
         }
@@ -156,7 +156,7 @@ public class TestCaseService {
      */
     @Transactional
     public List<TestCaseDto> importExcel(Long projectId, InputStream in) {
-        Project project = checkEdit(projectId);
+        Project project = checkEditTestCases(projectId);
         ParseResult parsed = excelService.parse(in);
         List<String> errors = new ArrayList<>(parsed.errors());
 
@@ -203,14 +203,33 @@ public class TestCaseService {
     }
 
     /**
-     * Quyen thay doi du lieu kiem thu (Test Case, Test Run): thanh vien du an tru Developer.
+     * Quyen thuc thi kiem thu (Test Run): thanh vien du an tru Developer.
      * Developer chi xem Test Case / ket qua va xu ly Bug.
+     * Thay doi chinh Test Case dung checkEditTestCases (Admin chi xem).
      */
     public Project checkEdit(Long projectId) {
         Project project = projectAccess.check(projectId);
         if (CurrentUser.get().getRole() == Role.DEVELOPER) {
             throw new BusinessException(HttpStatus.FORBIDDEN, "TESTCASE_FORBIDDEN",
                     "Developer chỉ được xem Test Case và kết quả kiểm thử");
+        }
+        return project;
+    }
+
+    /**
+     * Them/sua/xoa/import/duyet Test Case (SRS 3.5): chi PM, Tester thuoc du an.
+     * Admin (quan tri he thong) va Developer chi xem.
+     */
+    private Project checkEditTestCases(Long projectId) {
+        Project project = projectAccess.check(projectId);
+        Role role = CurrentUser.get().getRole();
+        if (role == Role.DEVELOPER) {
+            throw new BusinessException(HttpStatus.FORBIDDEN, "TESTCASE_FORBIDDEN",
+                    "Developer chỉ được xem Test Case và kết quả kiểm thử");
+        }
+        if (role != Role.PROJECT_MANAGER && role != Role.TESTER) {
+            throw new BusinessException(HttpStatus.FORBIDDEN, "TESTCASE_FORBIDDEN",
+                    "Admin chỉ được xem Test Case; việc thiết kế Test Case do PM/Tester của dự án thực hiện");
         }
         return project;
     }

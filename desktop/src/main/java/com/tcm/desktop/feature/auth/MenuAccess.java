@@ -24,9 +24,14 @@ public final class MenuAccess {
         return role == Role.PROJECT_MANAGER || role == Role.TESTER;
     }
 
-    /** Them/sua Test Case thu cong: Tester, PM, Admin (giu nguyen quy tac cu cua man hinh Test Case). */
+    /** Them/sua/xoa/import Test Case: Tester, PM. Admin va Developer chi xem. */
     public static boolean canEditTestCases(Role role) {
-        return role == Role.ADMIN || role == Role.PROJECT_MANAGER || role == Role.TESTER;
+        return role == Role.PROJECT_MANAGER || role == Role.TESTER;
+    }
+
+    /** Phan cong Test Case cho Tester: chi PM. */
+    public static boolean canAssignTestCases(Role role) {
+        return role == Role.PROJECT_MANAGER;
     }
 
     /** Thuc thi kiem thu (Test Run): Tester, PM, Admin. */

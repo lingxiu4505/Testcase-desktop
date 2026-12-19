@@ -85,6 +85,16 @@ public class ProjectAccess {
         return isTestDesignerIn(projectId);
     }
 
+    /** Phan cong Test Case cho Tester: chi PM thuoc du an (Admin khong dieu phoi cong viec kiem thu). */
+    public Project checkProjectManager(Long projectId) {
+        Project project = check(projectId);
+        User me = CurrentUser.get();
+        if (me.getRole() != Role.PROJECT_MANAGER) {
+            throw forbidden("Chỉ Project Manager của dự án mới được phân công Test Case");
+        }
+        return project;
+    }
+
     private boolean isTestDesignerIn(Long projectId) {
         User me = CurrentUser.get();
         return (me.getRole() == Role.PROJECT_MANAGER || me.getRole() == Role.TESTER) && isParticipant(projectId, me);

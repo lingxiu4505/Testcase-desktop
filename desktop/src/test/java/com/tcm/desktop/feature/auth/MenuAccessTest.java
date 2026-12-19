@@ -25,9 +25,14 @@ class MenuAccessTest {
         assertTrue(MenuAccess.canGenerateTestCases(Role.PROJECT_MANAGER));
         // Admin quan tri he thong, khong lam chuyen mon sinh Test Case
         assertFalse(MenuAccess.canGenerateTestCases(Role.ADMIN));
-        // sua Test Case thu cong giu quy tac cu
-        assertTrue(MenuAccess.canEditTestCases(Role.ADMIN));
+        // Test Case: Admin, Developer chi xem; phan cong chi PM
+        assertTrue(MenuAccess.canEditTestCases(Role.TESTER));
+        assertTrue(MenuAccess.canEditTestCases(Role.PROJECT_MANAGER));
+        assertFalse(MenuAccess.canEditTestCases(Role.ADMIN));
         assertFalse(MenuAccess.canEditTestCases(Role.DEVELOPER));
+        assertTrue(MenuAccess.canAssignTestCases(Role.PROJECT_MANAGER));
+        assertFalse(MenuAccess.canAssignTestCases(Role.ADMIN));
+        assertFalse(MenuAccess.canAssignTestCases(Role.TESTER));
         assertTrue(MenuAccess.canRunTests(Role.TESTER));
     }
 

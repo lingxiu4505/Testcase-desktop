@@ -28,15 +28,19 @@
     <SplitPane orientation="VERTICAL" dividerPositions="0.62" VBox.vgrow="ALWAYS">
         <TableView fx:id="table">
             <columns>
-                <TableColumn fx:id="codeCol" text="Mã" prefWidth="90"/>
-                <TableColumn fx:id="nameCol" text="Tên Test Case" prefWidth="330"/>
-                <TableColumn fx:id="requirementCol" text="Yêu cầu" prefWidth="90"/>
-                <TableColumn fx:id="moduleCol" text="Module" prefWidth="170"/>
-                <TableColumn fx:id="priorityCol" text="Ưu tiên" prefWidth="90"/>
-                <TableColumn fx:id="statusCol" text="Trạng thái" prefWidth="105"/>
+                <TableColumn fx:id="codeCol" text="Mã" prefWidth="80"/>
+                <TableColumn fx:id="nameCol" text="Tên Test Case" prefWidth="280"/>
                 <TableColumn fx:id="assigneeCol" text="Người phụ trách" prefWidth="150"/>
+                <TableColumn fx:id="statusCol" text="Trạng thái" prefWidth="105"/>
+                <TableColumn fx:id="priorityCol" text="Ưu tiên" prefWidth="90"/>
+                <TableColumn fx:id="requirementCol" text="Yêu cầu" prefWidth="80"/>
+                <TableColumn fx:id="moduleCol" text="Module" prefWidth="150"/>
                 <TableColumn fx:id="originCol" text="Nguồn" prefWidth="70"/>
             </columns>
+            <!-- co gian cot vua khung de cot "Người phụ trách" khong bi khuat ben phai -->
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
+            </columnResizePolicy>
             <placeholder>
                 <Label text="Không có Test Case nào. Bấm &quot;Thêm&quot;, &quot;Import Excel...&quot; hoặc sinh bằng AI."/>
             </placeholder>
