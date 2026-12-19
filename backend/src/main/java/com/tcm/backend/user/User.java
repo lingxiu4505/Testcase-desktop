@@ -40,6 +40,10 @@ public class User extends BaseEntity {
     @Column(nullable = false)
     private boolean active = true;
 
+    /** true = mat khau tam (Admin vua cap / dat lai): chi duoc goi API doi mat khau (V50). */
+    @Column(name = "must_change_password", nullable = false)
+    private boolean mustChangePassword;
+
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
     }

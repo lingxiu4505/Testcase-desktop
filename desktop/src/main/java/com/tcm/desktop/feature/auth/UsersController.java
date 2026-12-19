@@ -21,7 +21,7 @@ import javafx.scene.control.TextField;
 import java.util.Locale;
 import java.util.Objects;
 
-/** TV1 - Quan ly danh sach tai khoan, phan quyen, khoa/mo khoa (SRS 3.1). Chi Admin. */
+/** TV1 - Quan ly tai khoan: cap tai khoan, dat lai mat khau, phan quyen, khoa/mo khoa (SRS 3.1). Chi Admin. */
 public class UsersController {
 
     @FXML private TextField searchField;
@@ -34,6 +34,7 @@ public class UsersController {
     @FXML private ComboBox<Role> roleCombo;
     @FXML private Button changeRoleButton;
     @FXML private Button toggleActiveButton;
+    @FXML private Button resetPasswordButton;
 
     private final ObservableList<UserDto> users = FXCollections.observableArrayList();
 
@@ -43,7 +44,7 @@ public class UsersController {
         fullNameCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().fullName()));
         emailCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().email()));
         roleCol.setCellValueFactory(c -> new SimpleStringProperty(Vi.label(c.getValue().role())));
-        activeCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().active() ? "Hoạt động" : "Đã khóa"));
+        activeCol.setCellValueFactory(c -> new SimpleStringProperty(statusText(c.getValue())));
 
         FilteredList<UserDto> filtered = new FilteredList<>(users);
         searchField.textProperty().addListener((obs, old, text) -> filtered.setPredicate(u -> matches(u, text)));
@@ -61,6 +62,32 @@ public class UsersController {
         FxAsync.run(UserApi::list, list -> {
             users.setAll(list);
             reselect(selectedId);
+        });
+    }
+
+    /** Admin cap tai khoan (khong con tu dang ky): he thong sinh mat khau tam, hien 1 lan. */
+    @FXML
+    private void createUser() {
+        AccountDialogs.createUser().ifPresent(req -> FxAsync.run(() -> UserApi.create(req), res -> {
+            users.add(res.user());
+            reselect(res.user().id());
+            AccountDialogs.showTemporaryPassword("Đã tạo tài khoản", res);
+        }));
+    }
+
+    @FXML
+    private void resetPassword() {
+        UserDto user = table.getSelectionModel().getSelectedItem();
+        if (user == null) {
+            return;
+        }
+        if (!Alerts.confirm("Đặt lại mật khẩu cho '" + user.username() + "'? Mật khẩu hiện tại sẽ không dùng được "
+                + "nữa; người dùng phải đăng nhập bằng mật khẩu tạm và đổi mật khẩu.")) {
+            return;
+        }
+        FxAsync.run(() -> UserApi.resetPassword(user.id()), res -> {
+            replace(res.user());
+            AccountDialogs.showTemporaryPassword("Đã đặt lại mật khẩu", res);
         });
     }
 
@@ -100,6 +127,7 @@ public class UsersController {
         roleCombo.setDisable(none || isMe);
         changeRoleButton.setDisable(none || isMe);
         toggleActiveButton.setDisable(none || isMe);
+        resetPasswordButton.setDisable(none || isMe);   // tu doi mat khau o man hinh Thong tin ca nhan
         roleCombo.setValue(none ? null : user.role());
         toggleActiveButton.setText(!none && !user.active() ? "Mở khóa tài khoản" : "Khóa tài khoản");
     }
@@ -125,6 +153,13 @@ public class UsersController {
     private Long selectedId() {
         UserDto u = table.getSelectionModel().getSelectedItem();
         return u == null ? null : u.id();
+    }
+
+    static String statusText(UserDto u) {
+        if (!u.active()) {
+            return "Đã khóa";
+        }
+        return u.mustChangePassword() ? "Chờ đổi mật khẩu" : "Hoạt động";
     }
 
     private static boolean matches(UserDto u, String text) {

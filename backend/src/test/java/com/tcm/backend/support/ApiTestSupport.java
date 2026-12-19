@@ -16,8 +16,8 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -63,22 +63,33 @@ public abstract class ApiTestSupport {
         return json.readTree(body).get("accessToken").asText();
     }
 
-    /** Dang ky tai khoan moi (mat khau "secret123") roi Admin doi sang vai tro can test. */
+    /** Mat khau ma newUser(...) dat cho tai khoan test sau khi doi mat khau tam. */
+    protected static final String DEFAULT_PASSWORD = "secret123";
+
+    /**
+     * Admin cap tai khoan moi (POST /users) voi vai tro can test, roi doi mat khau tam sang
+     * DEFAULT_PASSWORD de tai khoan dung duoc ngay (mustChangePassword = false).
+     */
     protected TestUser newUser(Role role) throws Exception {
+        CreatedUser created = createUserByAdmin(role);
+        String tempToken = login(created.username(), created.temporaryPassword());
+        mvc.perform(withJson(put(ApiPaths.USERS + "/me/password"),
+                        toJson(Map.of("oldPassword", created.temporaryPassword(), "newPassword", DEFAULT_PASSWORD)))
+                        .header("Authorization", bearer(tempToken)))
+                .andExpect(status().isNoContent());
+        return new TestUser(created.id(), created.username(), login(created.username(), DEFAULT_PASSWORD));
+    }
+
+    /** Admin tao tai khoan, CHUA doi mat khau tam (mustChangePassword = true). */
+    protected CreatedUser createUserByAdmin(Role role) throws Exception {
         String username = unique("u");
-        String body = mvc.perform(post(ApiPaths.AUTH + "/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(toJson(Map.of("username", username, "email", username + "@test.local",
-                                "password", "secret123", "fullName", "User " + username))))
+        String body = mvc.perform(withJson(post(ApiPaths.USERS), toJson(Map.of("username", username,
+                                "email", username + "@test.local", "fullName", "User " + username, "role", role.name())))
+                        .header("Authorization", bearer(adminToken())))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
-        long id = json.readTree(body).get("user").get("id").asLong();
-        if (role != Role.TESTER) {
-            mvc.perform(patch(ApiPaths.USERS + "/" + id + "/role").param("role", role.name())
-                            .header("Authorization", bearer(adminToken())))
-                    .andExpect(status().isOk());
-        }
-        return new TestUser(id, username, login(username, "secret123"));
+        JsonNode res = json.readTree(body);
+        return new CreatedUser(res.get("user").get("id").asLong(), username, res.get("temporaryPassword").asText());
     }
 
     protected static String bearer(String token) {
@@ -102,5 +113,8 @@ public abstract class ApiTestSupport {
     }
 
     public record TestUser(long id, String username, String token) {
+    }
+
+    public record CreatedUser(long id, String username, String temporaryPassword) {
     }
 }

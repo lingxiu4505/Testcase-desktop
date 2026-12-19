@@ -7,6 +7,7 @@ public final class UserMapper {
     }
 
     public static UserDto toDto(User u) {
-        return new UserDto(u.getId(), u.getUsername(), u.getEmail(), u.getFullName(), u.getRole(), u.isActive());
+        return new UserDto(u.getId(), u.getUsername(), u.getEmail(), u.getFullName(), u.getRole(), u.isActive(),
+                u.isMustChangePassword());
     }
 }

@@ -10,7 +10,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 
-/** TV1 - Dang nhap (SRS 3.1). */
+/** TV1 - Dang nhap (SRS 3.1). Khong co tu dang ky: Admin cap tai khoan. */
 public class LoginController {
 
     @FXML private TextField usernameField;
@@ -28,13 +28,13 @@ public class LoginController {
                 () -> AuthApi.login(username, password),
                 res -> {
                     Session.start(res.accessToken(), res.user());
+                    if (res.user().mustChangePassword()) {
+                        // mat khau tam: backend chan moi API khac cho den khi doi mat khau
+                        Navigator.goTo(View.CHANGE_PASSWORD);
+                        return;
+                    }
                     Navigator.goTo(View.MAIN);
                     Navigator.goTo(View.PROJECTS);
                 });
-    }
-
-    @FXML
-    private void openRegister() {
-        Navigator.goTo(View.REGISTER);
     }
 }

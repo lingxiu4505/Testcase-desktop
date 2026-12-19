@@ -28,10 +28,8 @@
             </VBox>
             <Button text="Đăng nhập" styleClass="primary, btn-lg" maxWidth="Infinity" defaultButton="true"
                     onAction="#onLogin"/>
-            <HBox alignment="CENTER" spacing="4">
-                <Label text="Chưa có tài khoản?" styleClass="muted"/>
-                <Hyperlink text="Đăng ký" onAction="#openRegister"/>
-            </HBox>
+            <Label text="Chưa có tài khoản? Liên hệ Admin để được cấp tài khoản." styleClass="muted"
+                   wrapText="true" maxWidth="Infinity" alignment="CENTER"/>
         </VBox>
     </StackPane>
 </HBox>

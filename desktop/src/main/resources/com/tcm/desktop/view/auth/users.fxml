@@ -8,6 +8,7 @@
         <Region HBox.hgrow="ALWAYS"/>
         <TextField fx:id="searchField" promptText="Tìm theo tên đăng nhập, họ tên, email" prefWidth="300"/>
         <Button text="Làm mới" onAction="#refresh"/>
+        <Button text="Tạo tài khoản" styleClass="primary" onAction="#createUser"/>
     </HBox>
     <TableView fx:id="table" VBox.vgrow="ALWAYS">
         <columns>
@@ -27,5 +28,6 @@
         <Button fx:id="changeRoleButton" text="Đổi vai trò" onAction="#changeRole"/>
         <Separator orientation="VERTICAL"/>
         <Button fx:id="toggleActiveButton" text="Khóa tài khoản" onAction="#toggleActive"/>
+        <Button fx:id="resetPasswordButton" text="Đặt lại mật khẩu" onAction="#resetPassword"/>
     </HBox>
 </VBox>

@@ -1,14 +1,11 @@
 package com.tcm.backend.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.tcm.common.api.ApiError;
 import com.tcm.common.api.ApiPaths;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -20,9 +17,6 @@ import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-import java.nio.charset.StandardCharsets;
-import java.time.Instant;
-import java.util.List;
 
 @Configuration
 @EnableMethodSecurity   // cho phep @PreAuthorize("hasRole('ADMIN')") tren controller/service
@@ -30,7 +24,7 @@ import java.util.List;
 public class SecurityConfig {
 
     private final JwtAuthFilter jwtAuthFilter;
-    private final ObjectMapper objectMapper;
+    private final ApiErrorWriter errorWriter;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -44,6 +38,8 @@ public class SecurityConfig {
                         // PM can xem danh sach tai khoan de them thanh vien du an
                         .requestMatchers(HttpMethod.GET, ApiPaths.USERS)
                                 .hasAnyRole("ADMIN", "PROJECT_MANAGER")
+                        // cap tai khoan (POST /users), dat lai mat khau, phan quyen, khoa: chi Admin
+                        .requestMatchers(ApiPaths.USERS).hasRole("ADMIN")
                         .requestMatchers(ApiPaths.USERS + "/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e
@@ -55,14 +51,8 @@ public class SecurityConfig {
 
     /** 403 o tang URL cung tra ApiError (giong GlobalExceptionHandler) de desktop hien thong bao (NFR07). */
     private AccessDeniedHandler jsonAccessDenied() {
-        return (request, response, ex) -> {
-            ApiError body = new ApiError(Instant.now(), HttpStatus.FORBIDDEN.value(), "FORBIDDEN",
-                    "Bạn không có quyền thực hiện thao tác này", List.of());
-            response.setStatus(HttpStatus.FORBIDDEN.value());
-            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-            response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-            objectMapper.writeValue(response.getOutputStream(), body);
-        };
+        return (request, response, ex) -> errorWriter.write(response, HttpStatus.FORBIDDEN, "FORBIDDEN",
+                "Bạn không có quyền thực hiện thao tác này");
     }
 
     @Bean

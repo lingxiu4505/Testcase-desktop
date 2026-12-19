@@ -7,15 +7,16 @@ import com.tcm.backend.user.UserMapper;
 import com.tcm.backend.user.UserRepository;
 import com.tcm.common.dto.AuthResponse;
 import com.tcm.common.dto.LoginRequest;
-import com.tcm.common.dto.RegisterRequest;
-import com.tcm.common.enums.Role;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-/** TV1 - Dang ky, dang nhap (SRS 3.1). Dang xuat: desktop xoa token khoi Session. */
+/**
+ * TV1 - Dang nhap (SRS 3.1). Tu dang ky da bi bo: Admin cap tai khoan (UserService.create).
+ * Dang xuat: desktop xoa token khoi Session. Tai khoan mustChangePassword van dang nhap duoc,
+ * nhung JwtAuthFilter chi cho goi API doi mat khau.
+ */
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -25,7 +26,9 @@ public class AuthService {
     private final JwtService jwtService;
 
     public AuthResponse login(LoginRequest req) {
+        // so trung khong phan biet hoa thuong; uu tien ban khop chinh xac neu DB cu co ca "An" va "an"
         User user = userRepository.findByUsername(req.username())
+                .or(() -> userRepository.findFirstByUsernameIgnoreCaseOrderByIdAsc(req.username()))
                 .filter(u -> passwordEncoder.matches(req.password(), u.getPasswordHash()))
                 .orElseThrow(() -> new BusinessException(HttpStatus.UNAUTHORIZED, "BAD_CREDENTIALS",
                         "Sai tên đăng nhập hoặc mật khẩu"));
@@ -35,21 +38,10 @@ public class AuthService {
         return toResponse(user);
     }
 
-    @Transactional
-    public AuthResponse register(RegisterRequest req) {
-        if (userRepository.existsByUsername(req.username())) {
-            throw BusinessException.badRequest("USERNAME_TAKEN", "Tên đăng nhập đã tồn tại");
-        }
-        if (userRepository.existsByEmail(req.email())) {
-            throw BusinessException.badRequest("EMAIL_TAKEN", "Email đã được sử dụng");
-        }
-        User user = new User();
-        user.setUsername(req.username());
-        user.setEmail(req.email());
-        user.setFullName(req.fullName());
-        user.setRole(Role.TESTER);   // vai tro mac dinh; Admin nang quyen sau
-        user.setPasswordHash(passwordEncoder.encode(req.password()));
-        return toResponse(userRepository.save(user));
+    /** SRS 3.1, NFR03: khong cho tu dang ky - tai khoan do Admin cap (POST /users). */
+    public void rejectRegistration() {
+        throw new BusinessException(HttpStatus.FORBIDDEN, "REGISTRATION_DISABLED",
+                "Hệ thống không cho phép tự đăng ký. Vui lòng liên hệ Admin để được cấp tài khoản");
     }
 
     private AuthResponse toResponse(User user) {

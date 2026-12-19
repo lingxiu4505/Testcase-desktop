@@ -1,16 +1,18 @@
-package com.tcm.backend.auth;
+package com.tcm.backend.user;
 
-import com.tcm.common.dto.RegisterRequest;
+import com.tcm.common.dto.CreateUserRequest;
+import com.tcm.common.enums.Role;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /**
- * Body dang ky co rang buoc @Valid. Cung cau truc JSON voi RegisterRequest (common) - common
- * khong phu thuoc jakarta.validation nen rang buoc dat o backend.
+ * Body Admin tao tai khoan (POST /users) co rang buoc @Valid. Cung cau truc JSON voi CreateUserRequest
+ * (common) - common khong phu thuoc jakarta.validation nen rang buoc dat o backend.
  */
-public record RegisterForm(
+public record CreateUserForm(
         @NotBlank(message = "Tên đăng nhập không được để trống")
         @Size(min = 3, max = 50, message = "Tên đăng nhập dài 3-50 ký tự")
         @Pattern(regexp = "^[A-Za-z0-9._-]*$", message = "Tên đăng nhập chỉ gồm chữ, số, '.', '_' hoặc '-'")
@@ -21,16 +23,15 @@ public record RegisterForm(
         @Size(max = 120, message = "Email tối đa 120 ký tự")
         String email,
 
-        @NotBlank(message = "Mật khẩu không được để trống")
-        @Size(min = 6, max = 72, message = "Mật khẩu dài 6-72 ký tự")
-        String password,
-
         @NotBlank(message = "Họ tên không được để trống")
         @Size(max = 120, message = "Họ tên tối đa 120 ký tự")
-        String fullName
+        String fullName,
+
+        @NotNull(message = "Chưa chọn vai trò")
+        Role role
 ) {
 
-    public RegisterRequest toRequest() {
-        return new RegisterRequest(username.trim(), email.trim(), password, fullName.trim());
+    public CreateUserRequest toRequest() {
+        return new CreateUserRequest(username.trim(), email.trim(), fullName.trim(), role);
     }
 }

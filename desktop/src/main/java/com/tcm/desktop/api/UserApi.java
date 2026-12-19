@@ -3,18 +3,30 @@ package com.tcm.desktop.api;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.tcm.common.api.ApiPaths;
 import com.tcm.common.dto.ChangePasswordRequest;
+import com.tcm.common.dto.CreateUserRequest;
+import com.tcm.common.dto.TemporaryPasswordResponse;
 import com.tcm.common.dto.UserDto;
 import com.tcm.common.enums.Role;
 
 import java.util.List;
 
-/** TV1 - Tai khoan: danh sach (Admin/PM), phan quyen, khoa (Admin), thong tin ca nhan. */
+/** TV1 - Tai khoan: danh sach (Admin/PM), cap tai khoan, dat lai mat khau, phan quyen, khoa (Admin), thong tin ca nhan. */
 public final class UserApi {
     private UserApi() {
     }
 
     public static List<UserDto> list() {
         return ApiClient.get(ApiPaths.USERS, new TypeReference<>() { });
+    }
+
+    /** Chi Admin: cap tai khoan moi; ket qua kem mat khau tam (chi tra ve 1 lan). */
+    public static TemporaryPasswordResponse create(CreateUserRequest req) {
+        return ApiClient.post(ApiPaths.USERS, req, new TypeReference<>() { });
+    }
+
+    /** Chi Admin: sinh mat khau tam moi, nguoi dung phai doi o lan dang nhap ke tiep. */
+    public static TemporaryPasswordResponse resetPassword(long userId) {
+        return ApiClient.post(ApiPaths.USERS + "/" + userId + "/reset-password", null, new TypeReference<>() { });
     }
 
     public static UserDto changeRole(long userId, Role role) {

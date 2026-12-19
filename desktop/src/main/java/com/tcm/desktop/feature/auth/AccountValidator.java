@@ -5,20 +5,20 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * Kiem tra form dang ky phia desktop (bao loi som, khong can goi server).
- * Quy tac khop voi RegisterForm o backend - backend van kiem tra lai.
+ * Kiem tra form tai khoan phia desktop (bao loi som, khong can goi server):
+ * Admin tao tai khoan, doi mat khau. Quy tac khop voi CreateUserForm / PasswordForm o backend -
+ * backend van kiem tra lai.
  */
-public final class RegisterValidator {
+public final class AccountValidator {
 
     private static final Pattern USERNAME = Pattern.compile("^[A-Za-z0-9._-]{3,50}$");
     private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
 
-    private RegisterValidator() {
+    private AccountValidator() {
     }
 
-    /** @return danh sach loi; rong = hop le. */
-    public static List<String> validate(String username, String email, String fullName,
-                                        String password, String confirmPassword) {
+    /** Form "Tạo tài khoản" cua Admin (mat khau tam do he thong sinh). @return danh sach loi; rong = hop le. */
+    public static List<String> validateNewAccount(String username, String email, String fullName, Object role) {
         List<String> errors = new ArrayList<>();
         String u = trim(username);
         if (u.isEmpty()) {
@@ -38,11 +38,13 @@ public final class RegisterValidator {
         } else if (name.length() > 120) {
             errors.add("Họ tên tối đa 120 ký tự");
         }
-        errors.addAll(validateNewPassword(password, confirmPassword));
+        if (role == null) {
+            errors.add("Chưa chọn vai trò");
+        }
         return errors;
     }
 
-    /** Dung chung cho dang ky va doi mat khau. */
+    /** Dung chung cho doi mat khau tu nguyen (Thong tin ca nhan) va bat buoc (mat khau tam). */
     public static List<String> validateNewPassword(String password, String confirmPassword) {
         List<String> errors = new ArrayList<>();
         String p = password == null ? "" : password;

@@ -3,7 +3,8 @@ package com.tcm.desktop.navigation;
 /** Moi man hinh = 1 file FXML trong resources/com/tcm/desktop/view/<feature>/. */
 public enum View {
     LOGIN("auth/login.fxml", false),
-    REGISTER("auth/register.fxml", false),
+    /** Dang nhap bang mat khau tam (Admin cap / dat lai) -> bat buoc doi mat khau truoc khi vao he thong. */
+    CHANGE_PASSWORD("auth/change-password.fxml", false),
     MAIN("main.fxml", false),
 
     PROJECTS("project/projects.fxml", true),

@@ -2,6 +2,8 @@ package com.tcm.backend.user;
 
 import com.tcm.backend.shared.BusinessException;
 import com.tcm.backend.shared.CurrentUser;
+import com.tcm.common.dto.CreateUserRequest;
+import com.tcm.common.dto.TemporaryPasswordResponse;
 import com.tcm.common.dto.UserDto;
 import com.tcm.common.enums.Role;
 import lombok.RequiredArgsConstructor;
@@ -20,10 +22,48 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final TemporaryPasswordGenerator passwordGenerator;
 
     @Transactional(readOnly = true)
     public List<UserDto> findAll() {
         return userRepository.findAll(Sort.by("username")).stream().map(UserMapper::toDto).toList();
+    }
+
+    /**
+     * Admin cap tai khoan (thay cho tu dang ky): he thong sinh mat khau tam, tra ve 1 lan duy nhat;
+     * nguoi dung phai doi mat khau o lan dang nhap dau.
+     */
+    @Transactional
+    public TemporaryPasswordResponse create(CreateUserRequest req) {
+        if (userRepository.existsByUsernameIgnoreCase(req.username())) {
+            throw BusinessException.badRequest("USERNAME_TAKEN", "Tên đăng nhập đã tồn tại");
+        }
+        if (userRepository.existsByEmailIgnoreCase(req.email())) {
+            throw BusinessException.badRequest("EMAIL_TAKEN", "Email đã được sử dụng");
+        }
+        String tempPassword = passwordGenerator.generate();
+        User user = new User();
+        user.setUsername(req.username());
+        user.setEmail(req.email());
+        user.setFullName(req.fullName());
+        user.setRole(Objects.requireNonNull(req.role()));
+        user.setPasswordHash(passwordEncoder.encode(tempPassword));
+        user.setMustChangePassword(true);
+        return new TemporaryPasswordResponse(UserMapper.toDto(userRepository.save(user)), tempPassword);
+    }
+
+    /** Admin dat lai mat khau: sinh mat khau tam moi, bat buoc doi o lan dang nhap ke tiep. */
+    @Transactional
+    public TemporaryPasswordResponse resetPassword(Long userId) {
+        User user = get(userId);
+        if (isMe(userId)) {
+            throw BusinessException.badRequest("SELF_RESET",
+                    "Không thể tự đặt lại mật khẩu của chính mình, hãy dùng chức năng đổi mật khẩu");
+        }
+        String tempPassword = passwordGenerator.generate();
+        user.setPasswordHash(passwordEncoder.encode(tempPassword));
+        user.setMustChangePassword(true);
+        return new TemporaryPasswordResponse(UserMapper.toDto(user), tempPassword);
     }
 
     @Transactional
@@ -69,6 +109,7 @@ public class UserService {
             throw BusinessException.badRequest("SAME_PASSWORD", "Mật khẩu mới phải khác mật khẩu hiện tại");
         }
         user.setPasswordHash(passwordEncoder.encode(newPassword));
+        user.setMustChangePassword(false);
     }
 
     private boolean isMe(Long userId) {

@@ -66,7 +66,7 @@ public class ProfileController {
             Alerts.error("Chưa nhập mật khẩu hiện tại");
             return;
         }
-        List<String> errors = RegisterValidator.validateNewPassword(newPassword, confirmPasswordField.getText());
+        List<String> errors = AccountValidator.validateNewPassword(newPassword, confirmPasswordField.getText());
         if (!errors.isEmpty()) {
             Alerts.error(String.join("\n", errors));
             return;
