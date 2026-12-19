@@ -313,7 +313,7 @@ public class BugsController {
         Long me = Session.user() == null ? null : Session.user().id();
         editButton.setDisable(!BugActions.canEdit(bug, me, role()));
         assignButton.setDisable(!BugActions.canAssign(bug, role()));
-        attachButton.setDisable(bug == null);
+        attachButton.setDisable(!BugActions.canAttach(bug, role()));
         transitionButtons.getChildren().clear();
         preview.setImage(null);
         if (bug == null) {

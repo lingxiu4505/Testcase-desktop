@@ -125,7 +125,7 @@ public class TestRunsController {
 
         Role role = Session.user() == null ? null : Session.user().role();
         canRun = MenuAccess.canRunTests(role);
-        canManage = MenuAccess.canManageProjects(role);
+        canManage = MenuAccess.canDeleteTestRuns(role);
         show(createButton, canRun);
         show(startButton, canRun);
         show(completeButton, canRun);

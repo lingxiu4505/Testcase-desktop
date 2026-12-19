@@ -43,4 +43,16 @@ class BugActorTest {
         assertTrue(BugActor.canMoveTo(BugStatus.REOPENED, Role.PROJECT_MANAGER, false));
         assertFalse(BugActor.canMoveTo(BugStatus.NEW, Role.ADMIN, false));
     }
+
+    @Test
+    void adminChiXem_khongThamGiaVongDoiBug() {
+        for (BugStatus target : new BugStatus[]{BugStatus.ASSIGNED, BugStatus.RETEST, BugStatus.CLOSED,
+                BugStatus.REOPENED, BugStatus.IN_PROGRESS, BugStatus.FIXED}) {
+            assertFalse(BugActor.canMoveTo(target, Role.ADMIN, false), target.name());
+        }
+        assertFalse(BugActor.QA.allows(Role.ADMIN, false));
+        assertFalse(BugActor.QA.allows(null, false));
+        assertTrue(BugActor.QA.allows(Role.TESTER, false));
+        assertTrue(BugActor.QA.allows(Role.PROJECT_MANAGER, false));
+    }
 }

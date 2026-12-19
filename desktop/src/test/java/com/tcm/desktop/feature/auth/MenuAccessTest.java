@@ -58,4 +58,16 @@ class MenuAccessTest {
         assertFalse(MenuAccess.canDeleteRequirements(Role.DEVELOPER));
         assertFalse(MenuAccess.canDeleteRequirements(null));
     }
+
+    @Test
+    void testRun_adminChiXem_chiPmXoa() {
+        assertFalse(MenuAccess.canRunTests(Role.ADMIN));
+        assertTrue(MenuAccess.canRunTests(Role.TESTER));
+        assertTrue(MenuAccess.canRunTests(Role.PROJECT_MANAGER));
+        assertTrue(MenuAccess.canViewTestRuns(Role.ADMIN));
+        assertFalse(MenuAccess.canViewTestRuns(Role.DEVELOPER));
+        assertTrue(MenuAccess.canDeleteTestRuns(Role.PROJECT_MANAGER));
+        assertFalse(MenuAccess.canDeleteTestRuns(Role.ADMIN));
+        assertFalse(MenuAccess.canDeleteTestRuns(Role.TESTER));
+    }
 }

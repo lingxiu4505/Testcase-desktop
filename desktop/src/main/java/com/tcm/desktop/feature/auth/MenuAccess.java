@@ -34,9 +34,19 @@ public final class MenuAccess {
         return role == Role.PROJECT_MANAGER;
     }
 
-    /** Thuc thi kiem thu (Test Run): Tester, PM, Admin. */
+    /** Thuc thi kiem thu (tao Test Run, ghi ket qua, minh chung, bao loi): Tester, PM. */
     public static boolean canRunTests(Role role) {
+        return role == Role.PROJECT_MANAGER || role == Role.TESTER;
+    }
+
+    /** Menu Thuc thi kiem thu: Tester, PM, Admin (Admin chi xem). Developer khong co menu nay. */
+    public static boolean canViewTestRuns(Role role) {
         return role == Role.ADMIN || role == Role.PROJECT_MANAGER || role == Role.TESTER;
+    }
+
+    /** Xoa Test Run: chi PM. */
+    public static boolean canDeleteTestRuns(Role role) {
+        return role == Role.PROJECT_MANAGER;
     }
 
     /** Them/sua/xoa du an, thanh vien, module, phan cong: PM, Admin. */

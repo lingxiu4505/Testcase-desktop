@@ -7,8 +7,10 @@ import com.tcm.backend.shared.BusinessException;
 import com.tcm.backend.shared.CurrentUser;
 import com.tcm.backend.testrun.TestResultRepository;
 import com.tcm.backend.user.User;
+import com.tcm.common.enums.Role;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -49,6 +51,11 @@ public class FileStorageService {
     @Transactional
     public Attachment store(Attachment.OwnerType ownerType, Long ownerId, MultipartFile file) {
         checkOwnerAccess(ownerType, ownerId);
+        if (CurrentUser.get().getRole() == Role.ADMIN) {
+            // Admin quan tri he thong, chi xem minh chung
+            throw new BusinessException(HttpStatus.FORBIDDEN, "ATTACHMENT_FORBIDDEN",
+                    "Admin chỉ được xem ảnh minh chứng, không tải lên");
+        }
         if (file == null || file.isEmpty()) {
             throw BusinessException.badRequest("EMPTY_FILE", "Tệp rỗng");
         }
@@ -86,14 +93,14 @@ public class FileStorageService {
         return new FileSystemResource(root.resolve(a.getStoragePath()));
     }
 
-    /** Xoa: nguoi tai len, hoac PM/Admin cua du an. */
+    /** Xoa: nguoi tai len, hoac PM cua du an (Admin chi xem). */
     @Transactional
     public void delete(Long id) {
         Attachment a = attachmentRepository.findById(id).orElseThrow(() -> BusinessException.notFound("Attachment", id));
         Long projectId = checkOwnerAccess(a.getOwnerType(), a.getOwnerId());
         User me = CurrentUser.get();
         if (!a.getUploadedBy().getId().equals(me.getId())) {
-            projectAccess.checkManage(projectId);
+            projectAccess.checkProjectManager(projectId);
         }
         attachmentRepository.delete(a);
         try {

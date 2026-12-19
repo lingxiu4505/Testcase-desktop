@@ -123,7 +123,7 @@ public class TestRunService {
     /** Xoa dot kiem thu (PM/Admin); ket qua cua dot bi xoa theo (ON DELETE CASCADE). */
     @Transactional
     public void delete(Long projectId, Long runId) {
-        projectAccess.checkManage(projectId);
+        projectAccess.checkProjectManager(projectId);   // chi PM; Admin chi xem
         runRepository.delete(getRun(projectId, runId));
     }
 

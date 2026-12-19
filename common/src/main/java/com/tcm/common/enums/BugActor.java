@@ -5,13 +5,14 @@ package com.tcm.common.enums;
  * va desktop (chi hien cac nut hop le):
  * <ul>
  *   <li>IN_PROGRESS, FIXED: chi Developer dang duoc giao xu ly loi.</li>
- *   <li>ASSIGNED (phan cong), RETEST, CLOSED, REOPENED: ben kiem thu - Tester, Project Manager, Admin.</li>
+ *   <li>ASSIGNED (phan cong), RETEST, CLOSED, REOPENED: ben kiem thu - Tester, Project Manager.</li>
+ *   <li>Admin (quan tri he thong) chi xem, khong tham gia vong doi Bug.</li>
  * </ul>
  */
 public enum BugActor {
     /** Developer dang duoc giao loi. */
     ASSIGNEE,
-    /** Ben kiem thu: moi vai tro tru Developer. */
+    /** Ben kiem thu: Tester, Project Manager (Admin va Developer khong). */
     QA;
 
     /** Ai duoc chuyen loi sang trang thai target. NEW chi co khi tao loi nen khong co ai. */
@@ -30,7 +31,7 @@ public enum BugActor {
     public boolean allows(Role role, boolean isAssignee) {
         return switch (this) {
             case ASSIGNEE -> isAssignee;
-            case QA -> role != null && role != Role.DEVELOPER;
+            case QA -> role == Role.TESTER || role == Role.PROJECT_MANAGER;
         };
     }
 

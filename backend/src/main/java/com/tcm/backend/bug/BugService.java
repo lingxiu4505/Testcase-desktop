@@ -36,7 +36,7 @@ import java.util.Map;
  * <ul>
  *   <li>Vong doi trang thai: {@link BugStatus#canTransitionTo} - chuyen sai buoc -> 400 INVALID_TRANSITION.</li>
  *   <li>Ai duoc chuyen: {@link BugActor} - Developer duoc giao: IN_PROGRESS/FIXED;
- *       Tester/PM/Admin: phan cong, RETEST, CLOSED, REOPENED. Sai nguoi -> 403 BUG_FORBIDDEN.</li>
+ *       Tester/PM: phan cong, RETEST, CLOSED, REOPENED. Admin chi xem. Sai nguoi -> 403 BUG_FORBIDDEN.</li>
  *   <li>Moi thao tac deu qua {@link ProjectAccess}: nguoi ngoai du an -> 403.</li>
  * </ul>
  */
@@ -93,7 +93,7 @@ public class BugService {
     public BugDto create(Long projectId, BugDto dto) {
         Project project = projectAccess.check(projectId);
         User me = CurrentUser.get();
-        requireQa(me, "Developer không tạo báo cáo lỗi - hãy để Tester/PM tạo");
+        requireQa(me, "Chỉ Tester hoặc Project Manager mới được tạo báo cáo lỗi");
         if (dto == null) {
             throw BusinessException.badRequest("VALIDATION_ERROR", "Thiếu dữ liệu lỗi");
         }
@@ -133,15 +133,15 @@ public class BugService {
         return toDto(bug, List.of());
     }
 
-    /** Sua noi dung loi: nguoi bao loi, PM hoac Admin. Trang thai/nguoi xu ly doi qua API rieng. */
+    /** Sua noi dung loi: nguoi bao loi hoac PM (Admin chi xem). Trang thai/nguoi xu ly doi qua API rieng. */
     @Transactional
     public BugDto update(Long projectId, Long bugId, BugDto dto) {
         projectAccess.check(projectId);
         Bug bug = load(projectId, bugId);
         User me = CurrentUser.get();
         boolean isReporter = bug.getReporter().getId().equals(me.getId());
-        if (!isReporter && me.getRole() != Role.ADMIN && me.getRole() != Role.PROJECT_MANAGER) {
-            throw forbidden("Chỉ người báo lỗi, Project Manager hoặc Admin mới được sửa lỗi");
+        if (me.getRole() == Role.ADMIN || (!isReporter && me.getRole() != Role.PROJECT_MANAGER)) {
+            throw forbidden("Chỉ người báo lỗi hoặc Project Manager mới được sửa lỗi");
         }
         if (dto == null) {
             throw BusinessException.badRequest("VALIDATION_ERROR", "Thiếu dữ liệu lỗi");
@@ -165,7 +165,7 @@ public class BugService {
     public BugDto assign(Long projectId, Long bugId, Long developerId) {
         projectAccess.check(projectId);
         Bug bug = load(projectId, bugId);
-        requireQa(CurrentUser.get(), "Chỉ Tester, Project Manager hoặc Admin mới được phân công xử lý lỗi");
+        requireQa(CurrentUser.get(), "Chỉ Tester hoặc Project Manager mới được phân công xử lý lỗi");
         if (bug.getStatus() == BugStatus.CLOSED) {
             throw BusinessException.badRequest("BUG_CLOSED", "Lỗi đã đóng, không thể phân công lại");
         }
@@ -216,7 +216,7 @@ public class BugService {
         if (!BugActor.canMoveTo(target, me.getRole(), isAssignee)) {
             throw forbidden(BugActor.forTarget(target) == BugActor.ASSIGNEE
                     ? "Chỉ Developer được giao lỗi này mới được chuyển sang " + target
-                    : "Chỉ Tester, Project Manager hoặc Admin mới được chuyển lỗi sang " + target);
+                    : "Chỉ Tester hoặc Project Manager mới được chuyển lỗi sang " + target);
         }
         changeStatus(bug, target, blankToNull(comment));
         return toDto(bug);
@@ -224,10 +224,13 @@ public class BugService {
 
     // ------------------------------------------------------------------ Anh minh chung
 
-    /** Dinh kem anh minh chung cho loi (moi thanh vien du an). */
+    /** Dinh kem anh minh chung cho loi (moi thanh vien du an, tru Admin - Admin chi xem). */
     @Transactional
     public BugDto attach(Long projectId, Long bugId, MultipartFile file) {
         projectAccess.check(projectId);
+        if (CurrentUser.get().getRole() == Role.ADMIN) {
+            throw forbidden("Admin chỉ được xem lỗi, không đính kèm minh chứng");
+        }
         Bug bug = load(projectId, bugId);
         if (file == null || file.isEmpty()) {
             throw BusinessException.badRequest("FILE_REQUIRED", "Chưa chọn tệp ảnh");

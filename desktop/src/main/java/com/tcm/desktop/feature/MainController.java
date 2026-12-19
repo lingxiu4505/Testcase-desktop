@@ -65,7 +65,7 @@ public class MainController {
             avatarLabel.setText(initials(Session.user().fullName()));
         }
         show(aiGenerateButton, MenuAccess.canGenerateTestCases(role));
-        show(testRunsButton, MenuAccess.canRunTests(role));
+        show(testRunsButton, MenuAccess.canViewTestRuns(role));
         show(usersButton, MenuAccess.canManageUsers(role));
         show(systemSection, MenuAccess.canManageUsers(role));
 

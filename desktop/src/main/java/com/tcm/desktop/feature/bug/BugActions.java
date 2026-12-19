@@ -33,23 +33,28 @@ public final class BugActions {
                 .toList();
     }
 
-    /** Phan cong / chuyen giao Developer: Tester, PM, Admin; loi chua dong. */
+    /** Phan cong / chuyen giao Developer: Tester, PM; loi chua dong. Admin chi xem. */
     public static boolean canAssign(BugDto bug, Role role) {
         return bug != null && bug.status() != BugStatus.CLOSED && BugActor.QA.allows(role, false);
     }
 
-    /** Tao loi: moi vai tro tru Developer. */
+    /** Tao loi: Tester, PM. */
     public static boolean canCreate(Role role) {
         return BugActor.QA.allows(role, false);
     }
 
-    /** Sua noi dung loi: nguoi bao loi, PM, Admin. */
+    /** Sua noi dung loi: nguoi bao loi, PM. Admin chi xem. */
     public static boolean canEdit(BugDto bug, Long userId, Role role) {
-        if (bug == null || role == null) {
+        if (bug == null || role == null || role == Role.ADMIN) {
             return false;
         }
-        return role == Role.ADMIN || role == Role.PROJECT_MANAGER
+        return role == Role.PROJECT_MANAGER
                 || (userId != null && Objects.equals(bug.reporterId(), userId));
+    }
+
+    /** Dinh kem minh chung: moi thanh vien du an tru Admin (Admin chi xem). */
+    public static boolean canAttach(BugDto bug, Role role) {
+        return bug != null && role != null && role != Role.ADMIN;
     }
 
     public static boolean isAssignee(BugDto bug, Long userId) {

@@ -92,4 +92,17 @@ class BugActionsTest {
         assertTrue(BugLabels.commentRecommended(BugStatus.REOPENED));
         assertFalse(BugLabels.commentRecommended(BugStatus.CLOSED));
     }
+
+    @Test
+    void admin_chiXemBug() {
+        assertFalse(BugActions.canCreate(Role.ADMIN));
+        assertFalse(BugActions.canAssign(bug(BugStatus.NEW, null), Role.ADMIN));
+        assertFalse(BugActions.canEdit(bug(BugStatus.NEW, null), REPORTER, Role.ADMIN));
+        assertFalse(BugActions.canAttach(bug(BugStatus.NEW, null), Role.ADMIN));
+        assertEquals(List.of(), BugActions.allowedTargets(bug(BugStatus.RETEST, DEV), OTHER, Role.ADMIN));
+
+        assertTrue(BugActions.canCreate(Role.TESTER));
+        assertTrue(BugActions.canAttach(bug(BugStatus.NEW, null), Role.DEVELOPER));
+        assertTrue(BugActions.canEdit(bug(BugStatus.NEW, null), OTHER, Role.PROJECT_MANAGER));
+    }
 }

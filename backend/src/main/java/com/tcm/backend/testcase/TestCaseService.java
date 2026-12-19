@@ -85,14 +85,14 @@ public class TestCaseService {
 
     @Transactional
     public TestCaseDto create(Long projectId, TestCaseDto dto) {
-        Project project = checkEditTestCases(projectId);
+        Project project = checkEdit(projectId);
         TestCase tc = newEntity(project, dto, TestCaseOrigin.MANUAL);
         return TestCaseMapper.toDto(testCaseRepository.save(tc));
     }
 
     @Transactional
     public TestCaseDto update(Long projectId, Long id, TestCaseDto dto) {
-        checkEditTestCases(projectId);
+        checkEdit(projectId);
         TestCase tc = get(projectId, id);
         requireDto(dto);
         String code = normalize(dto.code());
@@ -107,13 +107,13 @@ public class TestCaseService {
     /** Xoa Test Case; ket qua thuc thi lien quan bi xoa theo (ON DELETE CASCADE), Bug giu lai (SET NULL). */
     @Transactional
     public void delete(Long projectId, Long id) {
-        checkEditTestCases(projectId);
+        checkEdit(projectId);
         testCaseRepository.delete(get(projectId, id));
     }
 
     @Transactional
     public List<TestCaseDto> saveApprovedAiDrafts(Long projectId, List<TestCaseDto> drafts) {
-        Project project = checkEditTestCases(projectId);
+        Project project = checkEdit(projectId);
         return drafts.stream().map(d -> {
             TestCase tc = newEntity(project, d, TestCaseOrigin.AI_GENERATED);
             tc.setReviewStatus(ReviewStatus.APPROVED);
@@ -156,7 +156,7 @@ public class TestCaseService {
      */
     @Transactional
     public List<TestCaseDto> importExcel(Long projectId, InputStream in) {
-        Project project = checkEditTestCases(projectId);
+        Project project = checkEdit(projectId);
         ParseResult parsed = excelService.parse(in);
         List<String> errors = new ArrayList<>(parsed.errors());
 
@@ -203,24 +203,11 @@ public class TestCaseService {
     }
 
     /**
-     * Quyen thuc thi kiem thu (Test Run): thanh vien du an tru Developer.
-     * Developer chi xem Test Case / ket qua va xu ly Bug.
-     * Thay doi chinh Test Case dung checkEditTestCases (Admin chi xem).
-     */
-    public Project checkEdit(Long projectId) {
-        Project project = projectAccess.check(projectId);
-        if (CurrentUser.get().getRole() == Role.DEVELOPER) {
-            throw new BusinessException(HttpStatus.FORBIDDEN, "TESTCASE_FORBIDDEN",
-                    "Developer chỉ được xem Test Case và kết quả kiểm thử");
-        }
-        return project;
-    }
-
-    /**
-     * Them/sua/xoa/import/duyet Test Case (SRS 3.5): chi PM, Tester thuoc du an.
+     * Quyen thay doi du lieu kiem thu - Test Case (them/sua/xoa/import/duyet AI) va Test Run
+     * (tao, chuyen trang thai, ghi ket qua): chi PM, Tester thuoc du an.
      * Admin (quan tri he thong) va Developer chi xem.
      */
-    private Project checkEditTestCases(Long projectId) {
+    public Project checkEdit(Long projectId) {
         Project project = projectAccess.check(projectId);
         Role role = CurrentUser.get().getRole();
         if (role == Role.DEVELOPER) {
@@ -229,7 +216,7 @@ public class TestCaseService {
         }
         if (role != Role.PROJECT_MANAGER && role != Role.TESTER) {
             throw new BusinessException(HttpStatus.FORBIDDEN, "TESTCASE_FORBIDDEN",
-                    "Admin chỉ được xem Test Case; việc thiết kế Test Case do PM/Tester của dự án thực hiện");
+                    "Admin chỉ được xem; thiết kế và thực thi kiểm thử do PM/Tester của dự án thực hiện");
         }
         return project;
     }
