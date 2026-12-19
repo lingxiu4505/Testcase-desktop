@@ -63,4 +63,9 @@ public final class MenuAccess {
     public static boolean canDeleteRequirements(Role role) {
         return role == Role.PROJECT_MANAGER;
     }
+
+    /** Tu nhan / tra lai Test Case: Tester (PM dung nut Phan cong). */
+    public static boolean canClaimTestCases(Role role) {
+        return role == Role.TESTER;
+    }
 }

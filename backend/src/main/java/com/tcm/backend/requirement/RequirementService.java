@@ -136,6 +136,7 @@ public class RequirementService {
         requirementRepository.delete(get(projectId, id));
     }
 
+
     /** Dung cho mang khac (Test Case, AI) khi chi co id. */
     public Requirement get(Long id) {
         return requirementRepository.findById(id).orElseThrow(() -> BusinessException.notFound("Requirement", id));

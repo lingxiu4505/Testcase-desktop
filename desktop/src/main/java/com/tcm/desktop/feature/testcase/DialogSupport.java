@@ -43,7 +43,7 @@ public final class DialogSupport {
 
     public static Label errorLabel() {
         Label errors = new Label();
-        errors.setStyle("-fx-text-fill: #b91c1c;");
+        errors.getStyleClass().add("error-text");
         errors.setWrapText(true);
         return errors;
     }

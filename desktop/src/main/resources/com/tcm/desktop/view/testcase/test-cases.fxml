@@ -19,6 +19,8 @@
         <Button fx:id="editButton" text="Sửa" onAction="#onEdit"/>
         <Button fx:id="deleteButton" text="Xóa" onAction="#onDelete"/>
         <Button fx:id="assignButton" text="Phân công..." onAction="#onAssign"/>
+        <Button fx:id="claimButton" text="Nhận việc" onAction="#onClaim"/>
+        <Button fx:id="releaseButton" text="Trả lại" onAction="#onRelease"/>
         <Button fx:id="historyButton" text="Lịch sử thực thi" onAction="#onHistory"/>
         <Region HBox.hgrow="ALWAYS"/>
         <Button fx:id="importButton" text="Import Excel..." onAction="#onImport"/>
@@ -42,7 +44,7 @@
                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
             </columnResizePolicy>
             <placeholder>
-                <Label text="Không có Test Case nào. Bấm &quot;Thêm&quot;, &quot;Import Excel...&quot; hoặc sinh bằng AI."/>
+                <Label fx:id="emptyLabel" text="Không có Test Case nào. Bấm &quot;Thêm&quot;, &quot;Import Excel...&quot; hoặc sinh bằng AI."/>
             </placeholder>
         </TableView>
         <VBox spacing="4">

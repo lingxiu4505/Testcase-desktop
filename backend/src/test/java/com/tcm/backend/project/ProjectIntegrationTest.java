@@ -103,6 +103,32 @@ class ProjectIntegrationTest extends ApiTestSupport {
     }
 
     @Test
+    void xoaDuAn_coModuleDangDuocDung_xoaDuocHet() throws Exception {
+        // Loi that tren MySQL: modules bi xoa (cascade) truoc requirements/test_cases dang tro toi -> 500
+        TestUser pm = newUser(Role.PROJECT_MANAGER);
+        TestUser tester = newUser(Role.TESTER);
+        long projectId = createProject(pm);
+        addMember(pm, projectId, tester);
+        long parent = createModule(pm, projectId, "Tài khoản", null);
+        long child = createModule(pm, projectId, "Đăng nhập", parent);
+        String reqBody = mvc.perform(as(pm, withJson(post(projectPath(ApiPaths.REQUIREMENTS, projectId)),
+                        toJson(Map.of("code", "REQ-01", "title", "Đăng nhập", "content", "Mật khẩu 8-20 ký tự",
+                                "moduleId", child)))))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        long reqId = readJson(reqBody).get("id").asLong();
+        mvc.perform(as(pm, withJson(post(projectPath(ApiPaths.TEST_CASES, projectId)),
+                        toJson(Map.of("name", "Mật khẩu 7 ký tự", "requirementId", reqId, "moduleId", child,
+                                "steps", "1. Nhập mật khẩu", "expectedResult", "Báo lỗi", "priority", "HIGH")))))
+                .andExpect(status().isCreated());
+        mvc.perform(as(pm, withJson(post(assignments(projectId)), assignmentJson("Kiểm thử", tester.id(), parent))))
+                .andExpect(status().isCreated());
+
+        mvc.perform(as(pm, delete(PROJECTS + "/" + projectId))).andExpect(status().isNoContent());
+        mvc.perform(as(pm, get(PROJECTS + "/" + projectId))).andExpect(status().isNotFound());
+    }
+
+    @Test
     void chiChuDuAnHoacAdminDuocXoa() throws Exception {
         TestUser owner = newUser(Role.PROJECT_MANAGER);
         TestUser coPm = newUser(Role.PROJECT_MANAGER);
@@ -320,6 +346,10 @@ class ProjectIntegrationTest extends ApiTestSupport {
 
     private static String modules(long projectId) {
         return ApiPaths.MODULES.replace("{projectId}", String.valueOf(projectId));
+    }
+
+    private static String projectPath(String template, long projectId) {
+        return template.replace("{projectId}", String.valueOf(projectId));
     }
 
     private static String assignments(long projectId) {

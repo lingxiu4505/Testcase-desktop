@@ -30,6 +30,7 @@ Mọi thao tác dưới đây đều yêu cầu người dùng thuộc dự án 
 | Sinh và duyệt Test Case bằng AI | ✗ | ✓ | ✓ | ✗ |
 | Thêm, sửa, xóa, import Test Case | ✗ | ✓ | ✓ | ✗ |
 | Phân công Test Case | ✗ | ✓ | ✗ | ✗ |
+| Tự nhận / trả lại Test Case (`/test-cases/claim`, `/release`) | ✗ | ✓ (**) | ✓ | ✗ |
 | Tạo, chạy Test Run, ghi kết quả | ✗ | ✓ | ✓ | ✗ |
 | Xóa Test Run | ✗ | ✓ | ✗ | ✗ |
 | Tải ảnh minh chứng | ✗ | ✓ | ✓ | ✓ |
@@ -39,6 +40,7 @@ Mọi thao tác dưới đây đều yêu cầu người dùng thuộc dự án 
 | Chuyển Bug sang Đang xử lý / Đã sửa | ✗ | ✗ | ✗ | Developer được giao |
 
 (*) Developer không có menu Sinh Test Case AI và Thực thi kiểm thử trên desktop.
+(**) Backend cho PM gọi được (`checkEdit`), nhưng desktop chỉ hiện nút Nhận việc / Trả lại cho Tester; PM dùng nút Phân công.
 
 ## Kiểm tra quyền ở đâu
 
@@ -57,5 +59,5 @@ Mọi thao tác dưới đây đều yêu cầu người dùng thuộc dự án 
 
 ## AI
 
-- Lỗi tạm thời 500/502/503/504 từ nhà cung cấp AI được tự gọi lại tối đa 2 lần (chờ 2s, 5s), trong ngân sách 20s để không vượt thời gian chờ 90s của desktop. Lỗi 429 không gọi lại.
+- Lỗi tạm thời 500/502/503/504 từ nhà cung cấp AI được tự gọi lại tối đa 2 lần (chờ 2s, 5s), trong ngân sách 20s. Backend chờ mỗi lần gọi tối đa `tcm.ai.timeout-seconds` (mặc định 180s); desktop chờ API `/ai/` 200s. Lỗi 429 không gọi lại.
 - Model Gemini mặc định là `gemini-flash-lite-latest`, vì `gemini-2.0-flash` đã ngừng hoạt động. Đặt model khác bằng biến `GEMINI_MODEL`.

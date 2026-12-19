@@ -77,8 +77,8 @@ final class BugDialogs {
         GridPane grid = form();
         grid.addRow(0, new Label("Tiêu đề" + (existing == null ? "" : " *")), title);
         grid.addRow(1, new Label("Test Case"), testCaseNode);
-        grid.addRow(2, new Label("Severity"), severity);
-        grid.addRow(3, new Label("Priority"), priority);
+        grid.addRow(2, new Label("Mức độ"), severity);
+        grid.addRow(3, new Label("Ưu tiên"), priority);
         grid.addRow(4, new Label("Mô tả"), description);
         grid.addRow(5, new Label("Bước tái hiện"), steps);
         GridPane.setVgrow(steps, Priority.ALWAYS);

@@ -245,8 +245,8 @@ final class TestRunDialogs {
 
         GridPane grid = form();
         grid.addRow(0, new Label("Tiêu đề *"), title);
-        grid.addRow(1, new Label("Severity"), severity);
-        grid.addRow(2, new Label("Priority"), priority);
+        grid.addRow(1, new Label("Mức độ"), severity);
+        grid.addRow(2, new Label("Ưu tiên"), priority);
         grid.addRow(3, new Label("Mô tả"), description);
         grid.addRow(4, new Label("Bước tái hiện"), steps);
         Label errors = errorLabel();

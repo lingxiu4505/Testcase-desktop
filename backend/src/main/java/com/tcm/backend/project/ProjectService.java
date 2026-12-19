@@ -2,6 +2,7 @@ package com.tcm.backend.project;
 
 import com.tcm.backend.shared.BusinessException;
 import com.tcm.backend.shared.CurrentUser;
+import com.tcm.backend.storage.FileStorageService;
 import com.tcm.backend.user.User;
 import com.tcm.backend.user.UserMapper;
 import com.tcm.backend.user.UserRepository;
@@ -36,6 +37,7 @@ public class ProjectService {
     private final TestAssignmentRepository assignmentRepository;
     private final UserRepository userRepository;
     private final ProjectAccess projectAccess;
+    private final FileStorageService fileStorageService;
 
     // ------------------------------------------------------------------ Du an
 
@@ -78,7 +80,14 @@ public class ProjectService {
 
     @Transactional
     public void delete(Long id) {
-        projectRepository.delete(projectAccess.checkOwner(id));
+        Project project = projectAccess.checkOwner(id);
+        // go tham chieu toi module truoc, de cascade ON DELETE cua CSDL xoa phan con lai khong vuong khoa ngoai
+        moduleRepository.detachRequirements(id);
+        moduleRepository.detachTestCases(id);
+        moduleRepository.detachAssignments(id);
+        moduleRepository.detachParents(id);
+        projectRepository.delete(project);
+        fileStorageService.purgeOrphans();   // anh minh chung cua Bug / ket qua test vua bi xoa theo
     }
 
     // ------------------------------------------------------------------ Thanh vien

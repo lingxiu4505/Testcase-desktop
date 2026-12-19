@@ -41,12 +41,13 @@ public class DashboardController {
     @FXML private Label passRateLabel;
     @FXML private Label bugLabel;
     @FXML private Label coverageLabel;
+    /* Ten bien mau khai bao o .root trong app.css (khong viet cung ma mau o day). */
     private static final Map<TestStatus, String> STATUS_COLORS = Map.of(
-            TestStatus.PASS, "#22c55e", TestStatus.FAIL, "#ef4444",
-            TestStatus.BLOCKED, "#f59e0b", TestStatus.NOT_RUN, "#94a3b8");
+            TestStatus.PASS, "-c-success", TestStatus.FAIL, "-c-danger",
+            TestStatus.BLOCKED, "-c-warning", TestStatus.NOT_RUN, "-c-pending");
     private static final Map<Severity, String> SEVERITY_COLORS = Map.of(
-            Severity.TRIVIAL, "#94a3b8", Severity.MINOR, "#60a5fa", Severity.MAJOR, "#f59e0b",
-            Severity.CRITICAL, "#f97316", Severity.BLOCKER, "#dc2626");
+            Severity.TRIVIAL, "-c-pending", Severity.MINOR, "-c-sev-minor", Severity.MAJOR, "-c-warning",
+            Severity.CRITICAL, "-c-sev-critical", Severity.BLOCKER, "-c-danger");
 
     /** To mau cho lat banh / cot (node duoc chart tao ngay khi them du lieu vao chart). */
     private static void paint(javafx.scene.Node node, String color, String property) {

@@ -34,12 +34,27 @@ tcm:
   ai:
     # NFR06: doi nha cung cap AI chi bang cau hinh: gemini | openai
     provider: ${AI_PROVIDER:gemini}
-    timeout-seconds: 60
+    # Ban Lite sinh 15 TC ~5-10 giay; ban Flash thuong co the 1-2 phut khi Google dong -> de du rong.
+    # Desktop cho lau hon gia tri nay.
+    timeout-seconds: ${AI_TIMEOUT_SECONDS:180}
     gemini:
       api-key: ${GEMINI_API_KEY:}
+      # Lite nhanh hon ~10 lan, chat luong TC tuong duong. Muon ban Flash day du: GEMINI_MODEL=gemini-flash-latest
       model: ${GEMINI_MODEL:gemini-flash-lite-latest}
       base-url: https://generativelanguage.googleapis.com/v1beta
     openai:
       api-key: ${OPENAI_API_KEY:}
       model: ${OPENAI_MODEL:gpt-4o-mini}
       base-url: https://api.openai.com/v1
+
+---
+# Doc bien tu file .env (KEY=value) neu co: chay tu thu muc goc (./.env) hoac tu backend/ (../.env).
+# Bien moi truong that cua he dieu hanh van uu tien hon gia tri trong .env.
+# Khong ap dung cho profile "test" de test khong phu thuoc .env tren may.
+spring:
+  config:
+    activate:
+      on-profile: "!test"
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]

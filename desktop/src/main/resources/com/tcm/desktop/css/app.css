@@ -1,23 +1,45 @@
 /* =====================================================================
-   TCM - giao dien ung dung. Mau sac khai bao 1 lan o .root (looked-up colors),
-   cac thanh phan ben duoi chi tham chieu toi bien mau.
+   TCM - giao dien ung dung, phong cach Modern SaaS - Minimalist Blue Gray.
+   MOI ma mau khai bao 1 lan o .root (looked-up colors); cac thanh phan ben duoi
+   va code Java (bieu do, nhan trang thai) chi tham chieu toi ten bien mau.
+   Khong dung gradient, khong do bong manh.
    ===================================================================== */
 
 .root {
-    -c-bg: #f4f6fb;
-    -c-surface: #ffffff;
-    -c-surface-2: #f8fafc;
-    -c-border: #e3e8f0;
-    -c-border-strong: #cbd5e1;
-    -c-text: #1e293b;
-    -c-muted: #64748b;
-    -c-primary: #4f46e5;
-    -c-primary-hover: #4338ca;
-    -c-primary-soft: #eef2ff;
-    -c-sidebar: #111827;
-    -c-sidebar-2: #1f2937;
-    -c-sidebar-text: #cbd5e1;
-    -c-danger: #dc2626;
+    /* Bang mau chinh */
+    -c-primary: #244450;            /* mau chu dao, chu chinh, menu dang chon */
+    -c-primary-hover: #365D6A;      /* hover nut chinh */
+    -c-bg: #E9EEF1;                 /* nen ung dung */
+    -c-sidebar: #F8FAFB;            /* nen sidebar */
+    -c-surface: #FFFFFF;            /* nen card, bang, o nhap */
+    -c-surface-2: #EDF3F5;          /* nen phu: header bang, chip */
+    -c-selected: #D9E9ED;           /* thanh phan duoc chon, hover menu */
+    -c-text: #244450;               /* van ban chinh */
+    -c-muted: #607E89;              /* van ban phu */
+    -c-placeholder: #94A6AE;        /* placeholder */
+    -c-border: #D5E0E4;             /* duong vien */
+    -c-divider: #E0E7EA;            /* duong phan cach */
+    -c-row-hover: #F7F9FA;          /* hover hang bang */
+    -c-disabled-bg: #EEF2F4;        /* nen nut / o bi vo hieu */
+    -c-disabled-text: #94A6AE;      /* chu nut / o bi vo hieu */
+    -c-scroll-thumb: #C5D3D9;
+    -c-scroll-thumb-hover: #94A6AE;
+
+    /* Mau trang thai nghiep vu */
+    -c-success: #16A34A;            /* Passed / Success */
+    -c-danger: #DC2626;             /* Failed / Error */
+    -c-warning: #D97706;            /* Warning / Blocked */
+    -c-pending: #64748B;            /* Pending / Draft / Not Run */
+    -c-success-soft: #DCFCE7;
+    -c-danger-soft: #FEE2E2;
+    -c-danger-border: #FECACA;
+    -c-warning-soft: #FEF3C7;
+    -c-pending-soft: #F1F5F9;
+    -c-info: #2F6F86;               /* thong tin (xanh xam dam) */
+    -c-info-soft: #E1EEF3;
+    /* Muc do nghiem trong cua loi tren bieu do (ngoai 4 mau trang thai) */
+    -c-sev-minor: #4F8A9E;
+    -c-sev-critical: #EA580C;
 
     -fx-font-family: "Segoe UI", "Segoe UI Variable", sans-serif;
     -fx-font-size: 13.5px;
@@ -25,14 +47,17 @@
     -fx-text-fill: -c-text;
     -fx-accent: -c-primary;
     -fx-focus-color: -c-primary;
-    -fx-faint-focus-color: #4f46e522;
-    -fx-selection-bar: -c-primary;
-    -fx-selection-bar-non-focused: #c7d2fe;
+    -fx-faint-focus-color: transparent;
+    -fx-selection-bar: -c-selected;
+    -fx-selection-bar-non-focused: -c-selected;
+    -fx-selection-bar-text: -c-text;
+    -fx-prompt-text-fill: -c-placeholder;
 }
 
 .label { -fx-text-fill: -c-text; }
 .muted, .hint { -fx-text-fill: -c-muted; }
 .field-label { -fx-text-fill: -c-muted; -fx-font-weight: 600; -fx-font-size: 12.5px; }
+.error-text { -fx-text-fill: -c-danger; }
 
 /* ---------- Bieu tuong (Segoe MDL2 Assets - co san tren Windows) ---------- */
 .icon {
@@ -44,6 +69,8 @@
 /* ---------- Sidebar ---------- */
 .sidebar {
     -fx-background-color: -c-sidebar;
+    -fx-border-color: transparent -c-divider transparent transparent;
+    -fx-border-width: 0 1 0 0;
     -fx-padding: 18 12 14 12;
     -fx-spacing: 2;
     -fx-pref-width: 236;
@@ -51,8 +78,8 @@
 }
 .brand { -fx-padding: 0 6 18 6; }
 .brand-logo {
-    -fx-background-color: linear-gradient(to bottom right, #6366f1, #8b5cf6);
-    -fx-background-radius: 10;
+    -fx-background-color: -c-primary;
+    -fx-background-radius: 8;
     -fx-text-fill: white;
     -fx-font-size: 18px;
     -fx-font-weight: bold;
@@ -60,13 +87,13 @@
     -fx-min-width: 38; -fx-min-height: 38; -fx-pref-width: 38; -fx-pref-height: 38;
 }
 .brand-logo-lg {
-    -fx-font-size: 28px; -fx-background-radius: 16;
+    -fx-font-size: 28px; -fx-background-radius: 12;
     -fx-min-width: 60; -fx-min-height: 60; -fx-pref-width: 60; -fx-pref-height: 60;
 }
-.brand-name { -fx-text-fill: white; -fx-font-size: 17px; -fx-font-weight: bold; }
-.brand-sub { -fx-text-fill: #94a3b8; -fx-font-size: 11.5px; }
+.brand-name { -fx-text-fill: -c-primary; -fx-font-size: 17px; -fx-font-weight: bold; }
+.brand-sub { -fx-text-fill: -c-muted; -fx-font-size: 11.5px; }
 .nav-section {
-    -fx-text-fill: #6b7280;
+    -fx-text-fill: -c-placeholder;
     -fx-font-size: 11px;
     -fx-font-weight: bold;
     -fx-padding: 14 10 6 10;
@@ -75,50 +102,51 @@
     -fx-background-color: transparent;
     -fx-border-color: transparent;
     -fx-border-width: 0;
-    -fx-text-fill: -c-sidebar-text;
+    -fx-text-fill: -c-text;
     -fx-alignment: center-left;
     -fx-max-width: infinity;
     -fx-padding: 9 12;
     -fx-background-radius: 8;
+    -fx-border-radius: 8;
     -fx-cursor: hand;
     -fx-font-size: 13.5px;
 }
-.nav-item .icon { -fx-text-fill: #94a3b8; }
-.nav-item:hover, .nav-item:focused { -fx-background-color: -c-sidebar-2; -fx-text-fill: white; -fx-border-color: transparent; }
-.nav-item:hover .icon { -fx-text-fill: white; }
-.nav-item.active {
-    -fx-background-color: #4f46e533;
+.nav-item .icon { -fx-text-fill: -c-muted; }
+.nav-item:hover, .nav-item:focused { -fx-background-color: -c-selected; -fx-text-fill: -c-text; -fx-border-color: transparent; }
+.nav-item:hover .icon, .nav-item:focused .icon { -fx-text-fill: -c-primary; }
+.nav-item.active, .nav-item.active:hover, .nav-item.active:focused {
+    -fx-background-color: -c-primary;
     -fx-text-fill: white;
     -fx-font-weight: 600;
-    -fx-border-color: transparent transparent transparent #818cf8;
-    -fx-border-width: 0 0 0 3;
-    -fx-border-radius: 8;
+    -fx-border-color: transparent;
 }
-.nav-item.active .icon { -fx-text-fill: #a5b4fc; }
-.sidebar-footer { -fx-text-fill: #4b5563; -fx-font-size: 11px; -fx-padding: 0 10; }
+.nav-item.active .icon { -fx-text-fill: white; }
+.sidebar-footer { -fx-text-fill: -c-placeholder; -fx-font-size: 11px; -fx-padding: 0 10; }
 /* tuong thich ten cu */
-.app-title { -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold; -fx-padding: 0 0 12 8; }
+.app-title { -fx-text-fill: -c-primary; -fx-font-size: 16px; -fx-font-weight: bold; -fx-padding: 0 0 12 8; }
 
 /* ---------- Thanh tren cung ---------- */
 .topbar {
     -fx-background-color: -c-surface;
     -fx-padding: 10 20;
-    -fx-border-color: -c-border;
+    -fx-border-color: -c-divider;
     -fx-border-width: 0 0 1 0;
     -fx-min-height: 60;
 }
 .project-chip {
-    -fx-background-color: -c-primary-soft;
+    -fx-background-color: -c-surface-2;
     -fx-text-fill: -c-primary;
     -fx-background-radius: 999;
+    -fx-border-color: -c-border;
+    -fx-border-radius: 999;
     -fx-padding: 6 14;
     -fx-font-weight: 600;
 }
 .project-chip .icon { -fx-text-fill: -c-primary; -fx-font-size: 13px; }
-.project-chip.empty { -fx-background-color: #fff7ed; -fx-text-fill: #c2410c; }
-.project-chip.empty .icon { -fx-text-fill: #c2410c; }
+.project-chip.empty { -fx-background-color: -c-warning-soft; -fx-text-fill: -c-warning; -fx-border-color: transparent; }
+.project-chip.empty .icon { -fx-text-fill: -c-warning; }
 .avatar {
-    -fx-background-color: linear-gradient(to bottom right, #6366f1, #a855f7);
+    -fx-background-color: -c-primary;
     -fx-background-radius: 999;
     -fx-text-fill: white;
     -fx-font-weight: bold;
@@ -138,114 +166,188 @@
 .section-title { -fx-font-size: 15px; -fx-font-weight: bold; }
 .card {
     -fx-background-color: -c-surface;
-    -fx-background-radius: 12;
+    -fx-background-radius: 10;
     -fx-border-color: -c-border;
-    -fx-border-radius: 12;
+    -fx-border-radius: 10;
     -fx-padding: 16;
 }
 
 /* ---------- Nut ---------- */
+/* Secondary (mac dinh): nen trang, chu xanh xam, vien nhat */
 .button {
     -fx-background-color: -c-surface;
-    -fx-border-color: -c-border-strong;
-    -fx-border-radius: 8;
-    -fx-background-radius: 8;
-    -fx-text-fill: -c-text;
+    -fx-border-color: -c-border;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+    -fx-text-fill: -c-primary;
     -fx-padding: 7 14;
     -fx-cursor: hand;
     -fx-font-weight: 500;
 }
-.button:hover { -fx-background-color: -c-surface-2; -fx-border-color: #94a3b8; }
-.button:pressed { -fx-background-color: #eef2f7; }
+.button:hover { -fx-background-color: -c-surface-2; -fx-border-color: -c-border; }
+.button:pressed { -fx-background-color: -c-selected; }
 .button:focused { -fx-border-color: -c-primary; }
-.button:disabled { -fx-opacity: 0.5; }
+/* Primary */
 .button.primary, .button:default {
     -fx-background-color: -c-primary;
     -fx-border-color: -c-primary;
     -fx-text-fill: white;
     -fx-font-weight: 600;
 }
-.button.primary:hover, .button:default:hover {
+.button.primary:hover, .button:default:hover,
+.button.primary:focused:hover, .button:default:focused:hover {
     -fx-background-color: -c-primary-hover;
     -fx-border-color: -c-primary-hover;
 }
-.button.danger { -fx-text-fill: -c-danger; -fx-border-color: #fecaca; }
-.button.danger:hover { -fx-background-color: #fef2f2; }
+.button.primary:pressed, .button:default:pressed { -fx-background-color: -c-primary; }
+.button.primary:focused, .button:default:focused { -fx-border-color: -c-primary; }
+/* Disabled: nen xam nhat, chu xam (khong lam mo ca nut) */
+.button:disabled, .button.primary:disabled, .button:default:disabled {
+    -fx-opacity: 1;
+    -fx-background-color: -c-disabled-bg;
+    -fx-border-color: -c-divider;
+    -fx-text-fill: -c-disabled-text;
+}
+.button.danger { -fx-text-fill: -c-danger; -fx-border-color: -c-danger-border; }
+.button.danger:hover { -fx-background-color: -c-danger-soft; }
 .button.ghost { -fx-background-color: transparent; -fx-border-color: transparent; -fx-text-fill: -c-muted; }
 .button.ghost:hover { -fx-background-color: -c-surface-2; -fx-text-fill: -c-text; }
 .button.ghost .icon { -fx-text-fill: -c-muted; }
+.button.ghost:hover .icon { -fx-text-fill: -c-primary; }
 .btn-lg { -fx-padding: 11 18; -fx-font-size: 14.5px; }
-.hyperlink { -fx-text-fill: -c-primary; -fx-border-color: transparent; -fx-font-weight: 600; }
+.hyperlink { -fx-text-fill: -c-primary; -fx-border-color: transparent; -fx-font-weight: 600; -fx-underline: false; }
+.hyperlink:hover { -fx-text-fill: -c-primary-hover; -fx-underline: true; }
+.hyperlink:visited { -fx-text-fill: -c-primary; }
 
 /* ---------- O nhap lieu ---------- */
 .text-field, .password-field, .text-area, .combo-box, .choice-box, .date-picker, .spinner {
     -fx-background-color: -c-surface;
-    -fx-background-radius: 8;
-    -fx-border-color: -c-border-strong;
-    -fx-border-radius: 8;
+    -fx-background-radius: 7;
+    -fx-border-color: -c-border;
+    -fx-border-radius: 7;
+    -fx-text-fill: -c-text;
+    -fx-prompt-text-fill: -c-placeholder;
+    -fx-highlight-fill: -c-selected;
+    -fx-highlight-text-fill: -c-text;
 }
 .text-field, .password-field { -fx-padding: 8 10; }
-.text-area .content { -fx-background-color: -c-surface; -fx-background-radius: 8; -fx-padding: 6 8; }
+.text-area .content { -fx-background-color: -c-surface; -fx-background-radius: 7; -fx-padding: 6 8; }
 .text-field:focused, .password-field:focused, .text-area:focused,
-.combo-box:focused, .date-picker:focused, .choice-box:focused {
+.combo-box:focused, .date-picker:focused, .choice-box:focused, .spinner:focused {
     -fx-border-color: -c-primary;
     -fx-border-width: 1.5;
 }
-.combo-box .list-cell { -fx-padding: 4 8; }
+.text-field:disabled, .password-field:disabled, .text-area:disabled,
+.combo-box:disabled, .date-picker:disabled, .choice-box:disabled, .spinner:disabled {
+    -fx-opacity: 1;
+    -fx-background-color: -c-disabled-bg;
+    -fx-text-fill: -c-disabled-text;
+}
+/* O chi doc (vd. vung chi tiet): giu nen trang, khong vien focus manh */
+.text-area:readonly .content { -fx-background-color: -c-surface; }
+
+/* Nut mui ten cua ComboBox / DatePicker / Spinner: bo nen gradient mac dinh */
+.combo-box .arrow-button, .choice-box .open-button, .date-picker .arrow-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0 10 0 6;
+}
+.combo-box .arrow, .choice-box .arrow, .date-picker .arrow,
+.spinner .increment-arrow, .spinner .decrement-arrow { -fx-background-color: -c-muted; }
+.spinner .increment-arrow-button, .spinner .decrement-arrow-button {
+    -fx-background-color: -c-surface-2;
+    -fx-background-radius: 0;
+}
+.spinner .increment-arrow-button:hover, .spinner .decrement-arrow-button:hover { -fx-background-color: -c-selected; }
+.spinner .text-field { -fx-border-color: transparent; -fx-background-color: transparent; }
+
+.combo-box .list-cell { -fx-padding: 4 8; -fx-text-fill: -c-text; -fx-background-color: transparent; }
+.combo-box .list-cell:empty { -fx-background-color: transparent; }
 .combo-box-popup .list-view, .context-menu {
     -fx-background-color: -c-surface;
     -fx-border-color: -c-border;
-    -fx-background-radius: 8;
-    -fx-border-radius: 8;
-    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.14), 14, 0, 0, 4);
+    -fx-background-radius: 7;
+    -fx-border-radius: 7;
+    -fx-effect: dropshadow(gaussian, rgba(36, 68, 80, 0.08), 8, 0, 0, 2);
 }
-.combo-box-popup .list-view .list-cell:filled:hover { -fx-background-color: -c-primary-soft; -fx-text-fill: -c-text; }
-.check-box .box, .radio-button .radio { -fx-background-color: white; -fx-border-color: -c-border-strong; -fx-border-radius: 4; }
+.combo-box-popup .list-view .list-cell { -fx-background-color: -c-surface; }
+.combo-box-popup .list-view .list-cell:filled:hover { -fx-background-color: -c-row-hover; -fx-text-fill: -c-text; }
+.combo-box-popup .list-view .list-cell:filled:selected { -fx-background-color: -c-selected; -fx-text-fill: -c-text; }
+.context-menu .menu-item:focused { -fx-background-color: -c-selected; }
+.context-menu .menu-item:focused .label { -fx-text-fill: -c-text; }
+
+.check-box .box, .radio-button .radio {
+    -fx-background-color: -c-surface;
+    -fx-border-color: -c-border;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+}
+.radio-button .radio { -fx-border-radius: 999; -fx-background-radius: 999; }
+.check-box:hover .box, .radio-button:hover .radio { -fx-border-color: -c-muted; }
+.check-box:focused .box, .radio-button:focused .radio { -fx-border-color: -c-primary; }
 .check-box:selected .box { -fx-background-color: -c-primary; -fx-border-color: -c-primary; }
 .check-box:selected .mark { -fx-background-color: white; }
+.radio-button:selected .dot { -fx-background-color: -c-primary; }
+.check-box:disabled, .radio-button:disabled { -fx-opacity: 0.6; }
 
 /* ---------- Bang ---------- */
 .table-view, .tree-table-view, .list-view, .tree-view {
     -fx-background-color: -c-surface;
     -fx-border-color: -c-border;
-    -fx-border-radius: 10;
-    -fx-background-radius: 10;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
     -fx-padding: 0;
+}
+.table-view:focused, .tree-table-view:focused, .list-view:focused, .tree-view:focused {
+    -fx-background-color: -c-surface;
+    -fx-background-insets: 0;
 }
 .table-view .column-header-background, .tree-table-view .column-header-background {
     -fx-background-color: -c-surface-2;
-    -fx-background-radius: 10 10 0 0;
+    -fx-background-radius: 8 8 0 0;
 }
 .table-view .column-header, .table-view .filler,
 .tree-table-view .column-header, .tree-table-view .filler {
     -fx-background-color: transparent;
-    -fx-border-color: transparent transparent -c-border transparent;
+    -fx-border-color: transparent transparent -c-divider transparent;
     -fx-size: 40;
 }
 .table-view .column-header .label, .tree-table-view .column-header .label {
-    -fx-text-fill: -c-muted;
-    -fx-font-weight: bold;
+    -fx-text-fill: -c-text;
+    -fx-font-weight: 600;
     -fx-font-size: 12.5px;
     -fx-alignment: center-left;
     -fx-padding: 0 8;
 }
+.table-view .column-header .arrow, .tree-table-view .column-header .arrow { -fx-background-color: -c-muted; }
+.table-view .column-resize-line { -fx-background-color: -c-primary; }
 .table-row-cell, .tree-table-row-cell {
     -fx-background-color: -c-surface;
-    -fx-border-color: transparent transparent #eef1f6 transparent;
+    -fx-border-color: transparent transparent -c-divider transparent;
     -fx-cell-size: 38;
 }
-.table-row-cell:odd { -fx-background-color: #fbfcfe; }
-.table-row-cell:hover, .tree-table-row-cell:hover, .list-cell:filled:hover { -fx-background-color: #f1f5ff; }
-.table-row-cell:selected, .tree-table-row-cell:selected,
-.list-cell:filled:selected, .tree-cell:filled:selected {
-    -fx-background-color: -c-primary-soft;
-    -fx-border-color: transparent transparent #c7d2fe transparent;
+.table-row-cell:odd { -fx-background-color: -c-surface; }
+.table-row-cell:empty { -fx-border-color: transparent; }
+.table-row-cell:filled:hover, .tree-table-row-cell:filled:hover, .list-cell:filled:hover { -fx-background-color: -c-row-hover; }
+.table-row-cell:selected, .table-row-cell:selected:hover,
+.tree-table-row-cell:selected, .tree-table-row-cell:selected:hover,
+.list-cell:filled:selected, .list-cell:filled:selected:hover, .tree-cell:filled:selected {
+    -fx-background-color: -c-selected;
+    -fx-border-color: transparent transparent -c-divider transparent;
 }
 .table-row-cell:selected .table-cell, .tree-table-row-cell:selected .tree-table-cell,
 .list-cell:filled:selected, .tree-cell:filled:selected { -fx-text-fill: -c-text; }
-.table-cell, .tree-table-cell { -fx-padding: 0 8; -fx-alignment: center-left; -fx-border-color: transparent; }
-.list-cell, .tree-cell { -fx-padding: 8 10; -fx-background-color: -c-surface; }
+.table-cell, .tree-table-cell { -fx-padding: 0 8; -fx-alignment: center-left; -fx-border-color: transparent; -fx-text-fill: -c-text; }
+.table-view .table-cell:focused, .table-row-cell:focused { -fx-background-insets: 0; }
+.list-cell, .tree-cell { -fx-padding: 8 10; -fx-background-color: -c-surface; -fx-text-fill: -c-text; }
 .table-view .placeholder .label { -fx-text-fill: -c-muted; -fx-font-size: 13.5px; }
+
+/* Chu trang thai ket qua thuc thi trong bang (TestRunsController) */
+.status-pass { -fx-text-fill: -c-success; -fx-font-weight: bold; }
+.status-fail { -fx-text-fill: -c-danger; -fx-font-weight: bold; }
+.status-blocked { -fx-text-fill: -c-warning; -fx-font-weight: bold; }
+.table-row-cell:selected .status-pass { -fx-text-fill: -c-success; }
+.table-row-cell:selected .status-fail { -fx-text-fill: -c-danger; }
+.table-row-cell:selected .status-blocked { -fx-text-fill: -c-warning; }
 
 /* ---------- Nhan mau (badge) ---------- */
 .badge {
@@ -254,21 +356,23 @@
     -fx-font-size: 12px;
     -fx-font-weight: 600;
 }
-.badge-success { -fx-background-color: #dcfce7; -fx-text-fill: #15803d; }
-.badge-danger  { -fx-background-color: #fee2e2; -fx-text-fill: #b91c1c; }
-.badge-warning { -fx-background-color: #fef3c7; -fx-text-fill: #b45309; }
-.badge-info    { -fx-background-color: #dbeafe; -fx-text-fill: #1d4ed8; }
-.badge-accent  { -fx-background-color: #ede9fe; -fx-text-fill: #6d28d9; }
-.badge-neutral { -fx-background-color: #f1f5f9; -fx-text-fill: #475569; }
+.badge-success { -fx-background-color: -c-success-soft; -fx-text-fill: -c-success; }
+.badge-danger  { -fx-background-color: -c-danger-soft;  -fx-text-fill: -c-danger; }
+.badge-warning { -fx-background-color: -c-warning-soft; -fx-text-fill: -c-warning; }
+.badge-info    { -fx-background-color: -c-info-soft;    -fx-text-fill: -c-info; }
+.badge-accent  { -fx-background-color: -c-selected;     -fx-text-fill: -c-primary; }
+.badge-neutral { -fx-background-color: -c-pending-soft; -fx-text-fill: -c-pending; }
 
 /* ---------- Tab, chia khung, cuon ---------- */
 .tab-pane .tab-header-area .tab-header-background { -fx-background-color: transparent; }
+.tab-pane .tab-header-area { -fx-border-color: transparent transparent -c-divider transparent; }
 .tab-pane .tab {
     -fx-background-color: transparent;
     -fx-padding: 6 14;
     -fx-border-color: transparent;
 }
 .tab-pane .tab .tab-label { -fx-text-fill: -c-muted; -fx-font-weight: 600; }
+.tab-pane .tab:hover .tab-label { -fx-text-fill: -c-text; }
 .tab-pane .tab:selected { -fx-border-color: transparent transparent -c-primary transparent; -fx-border-width: 0 0 2 0; }
 .tab-pane .tab:selected .tab-label { -fx-text-fill: -c-primary; }
 .tab-pane .tab:selected .focus-indicator { -fx-border-color: transparent; }
@@ -277,55 +381,80 @@
 .split-pane > .split-pane-divider { -fx-background-color: transparent; -fx-padding: 0 4; }
 .scroll-pane, .scroll-pane > .viewport { -fx-background-color: transparent; }
 .scroll-bar { -fx-background-color: transparent; }
-.scroll-bar .thumb { -fx-background-color: #cbd5e1; -fx-background-radius: 999; }
-.scroll-bar .thumb:hover { -fx-background-color: #94a3b8; }
+.scroll-bar .thumb { -fx-background-color: -c-scroll-thumb; -fx-background-radius: 999; }
+.scroll-bar .thumb:hover { -fx-background-color: -c-scroll-thumb-hover; }
 .scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-padding: 0; -fx-opacity: 0; }
-.titled-pane > .title { -fx-background-color: -c-surface-2; -fx-background-radius: 8; }
+.table-view .corner, .tree-table-view .corner { -fx-background-color: transparent; }
+.titled-pane > .title { -fx-background-color: -c-surface-2; -fx-background-radius: 7; }
+.titled-pane > .title > .text { -fx-fill: -c-text; }
+.titled-pane > .title {
+    -fx-border-color: -c-border;
+    -fx-border-radius: 7 7 0 0;
+    -fx-background-radius: 7 7 0 0;
+}
+.titled-pane > .content {
+    -fx-background-color: -c-surface;
+    -fx-border-color: transparent -c-border -c-border -c-border;
+    -fx-background-radius: 0 0 7 7;
+    -fx-border-radius: 0 0 7 7;
+}
+.titled-pane > .title > .arrow-button > .arrow { -fx-background-color: -c-muted; }
 .progress-bar > .bar { -fx-background-color: -c-primary; -fx-background-radius: 999; -fx-background-insets: 0; }
-.progress-bar > .track { -fx-background-color: #e2e8f0; -fx-background-radius: 999; }
-.separator .line { -fx-border-color: -c-border; }
-.tooltip { -fx-background-color: #1f2937; -fx-text-fill: white; -fx-background-radius: 6; -fx-font-size: 12px; }
+.progress-bar > .track { -fx-background-color: -c-surface-2; -fx-background-radius: 999; }
+.progress-indicator > .determinate-indicator > .indicator { -fx-background-color: -c-surface-2; }
+.progress-indicator { -fx-progress-color: -c-primary; }
+/* Duong phan cach mong 1px (chi to 1 canh, khong thanh khoi xam) */
+.separator:horizontal .line { -fx-border-color: -c-divider transparent transparent transparent; -fx-border-width: 1 0 0 0; -fx-border-insets: 0; }
+.separator:vertical .line { -fx-border-color: transparent -c-divider transparent transparent; -fx-border-width: 0 1 0 0; -fx-border-insets: 0; }
+.tooltip { -fx-background-color: -c-primary; -fx-text-fill: white; -fx-background-radius: 6; -fx-font-size: 12px; }
 
 /* ---------- The so lieu (Dashboard) ---------- */
 .kpi {
     -fx-background-color: -c-surface;
-    -fx-background-radius: 12;
+    -fx-background-radius: 10;
     -fx-border-color: -c-border;
-    -fx-border-radius: 12;
+    -fx-border-radius: 10;
     -fx-padding: 16 18;
     -fx-spacing: 6;
     -fx-pref-width: 190;
-    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.05), 10, 0, 0, 2);
 }
 .kpi .label { -fx-text-fill: -c-muted; -fx-font-weight: 600; }
 .kpi .kpi-value, .kpi-value { -fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: -c-text; }
-.chart { -fx-background-color: -c-surface; -fx-background-radius: 12; -fx-padding: 12; }
+.chart { -fx-background-color: -c-surface; -fx-background-radius: 10; -fx-padding: 12; }
 .chart-title { -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: -c-text; }
 .chart-plot-background { -fx-background-color: transparent; }
-.chart-vertical-grid-lines, .chart-horizontal-grid-lines { -fx-stroke: #eef1f6; }
+.chart-vertical-grid-lines, .chart-horizontal-grid-lines { -fx-stroke: -c-divider; }
 .chart-legend { -fx-background-color: transparent; }
+.axis { -fx-tick-label-fill: -c-muted; }
+.axis-label { -fx-text-fill: -c-muted; }
+.chart-pie-label { -fx-fill: -c-text; }
+/* Bo gradient mac dinh (modena) cua lat banh / cot: to mau phang */
+.chart-pie { -fx-background-color: -fx-pie-color; -fx-background-insets: 0; -fx-border-color: -c-surface; }
+.chart-bar { -fx-background-color: -fx-bar-fill; -fx-background-insets: 0; -fx-background-radius: 4 4 0 0; }
+.chart-pie-label-line { -fx-stroke: -c-placeholder; }
 
 /* ---------- Man hinh dang nhap / dang ky ---------- */
 .auth-screen { -fx-background-color: -c-bg; }
 .auth-hero {
-    -fx-background-color: linear-gradient(to bottom right, #312e81, #4f46e5 55%, #7c3aed);
+    -fx-background-color: -c-primary;
     -fx-padding: 60 70;
 }
 .hero-title { -fx-text-fill: white; -fx-font-size: 40px; -fx-font-weight: bold; }
-.hero-sub { -fx-text-fill: #e0e7ff; -fx-font-size: 17px; -fx-max-width: 460; }
+.hero-sub { -fx-text-fill: -c-selected; -fx-font-size: 17px; -fx-max-width: 460; }
 .hero-points { -fx-padding: 18 0 0 0; }
-.hero-points .label { -fx-text-fill: #c7d2fe; -fx-font-size: 14px; }
+.hero-points .label { -fx-text-fill: -c-surface-2; -fx-font-size: 14px; }
+/* Logo tren nen xanh dam cua man dang nhap: dao mau de van noi bat */
+.auth-hero .brand-logo { -fx-background-color: white; -fx-text-fill: -c-primary; }
 .auth-side { -fx-background-color: -c-bg; -fx-padding: 30; }
 .login-card {
     -fx-background-color: -c-surface;
     -fx-padding: 34 32;
     -fx-spacing: 14;
-    -fx-background-radius: 16;
+    -fx-background-radius: 12;
     -fx-border-color: -c-border;
-    -fx-border-radius: 16;
+    -fx-border-radius: 12;
     -fx-max-width: 380;
     -fx-max-height: 520;
-    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.10), 30, 0, 0, 8);
 }
 
 /* ---------- Hop thoai ---------- */
@@ -333,7 +462,7 @@
 .dialog-pane > .header-panel {
     -fx-background-color: -c-surface;
     -fx-padding: 18 22 10 22;
-    -fx-border-color: transparent transparent -c-border transparent;
+    -fx-border-color: transparent transparent -c-divider transparent;
 }
 .dialog-pane > .header-panel .label { -fx-font-size: 16px; -fx-font-weight: bold; }
 .dialog-pane > .content { -fx-padding: 18 22; }
@@ -342,3 +471,13 @@
 .dialog-pane .grid-pane { -fx-hgap: 14; -fx-vgap: 12; }
 .dialog-pane .grid-pane > .label { -fx-text-fill: -c-muted; -fx-font-weight: 600; }
 .alert.error.dialog-pane > .header-panel .label, .alert.error .graphic-container { -fx-text-fill: -c-danger; }
+
+/* ---------- Chu dam vua (SemiBold) ----------
+   Tren Windows JavaFX khong tu tao net 600 tu "Segoe UI" -> dung truc tiep ho font "Segoe UI Semibold". */
+.field-label, .nav-item.active, .project-chip, .user-name,
+.button.primary, .button:default, .hyperlink, .badge,
+.table-view .column-header .label, .tree-table-view .column-header .label,
+.tab-pane .tab .tab-label, .kpi .label, .dialog-pane .grid-pane > .label {
+    -fx-font-family: "Segoe UI Semibold", "Segoe UI", sans-serif;
+    -fx-font-weight: normal;
+}

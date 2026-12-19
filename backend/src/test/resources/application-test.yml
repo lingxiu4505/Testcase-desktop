@@ -5,3 +5,8 @@ spring:
     password:
   flyway:
     enabled: true
+
+tcm:
+  storage:
+    # anh minh chung khi chay test ghi vao target/, khong lan vao thu muc anh that (backend/data/attachments)
+    root-dir: target/test-attachments
