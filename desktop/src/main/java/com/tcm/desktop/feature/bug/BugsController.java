@@ -92,6 +92,9 @@ public class BugsController {
     @FXML private ListView<AttachmentDto> attachmentList;
     @FXML private Button attachButton;
     @FXML private StackPane attachButtonHolder;
+    @FXML private Button deleteAttachmentButton;
+    @FXML private StackPane deleteAttachmentHolder;
+    private boolean deletingAttachment;
     @FXML private ImageView preview;
     @FXML private Label statusLabel;
 
@@ -131,7 +134,11 @@ public class BugsController {
         histCommentCol.setCellValueFactory(c -> text(c.getValue().comment()));
 
         EvidenceViewer.install(attachmentList, statusLabel::setText);
-        attachmentList.getSelectionModel().selectedItemProperty().addListener((obs, o, a) -> showEvidence(a));
+        attachmentList.getSelectionModel().selectedItemProperty().addListener((obs, o, a) -> {
+            lockDeleteAttachment(a);
+            showEvidence(a);
+        });
+        lockDeleteAttachment(null);
 
         List<FilterOption<BugStatus>> statuses = new ArrayList<>();
         statuses.add(new FilterOption<>(null, "(Tất cả)"));
@@ -325,6 +332,52 @@ public class BugsController {
                 Alerts.error(result.error());
             }
         });
+    }
+
+    @FXML
+    private void onDeleteAttachment() {
+        BugDto bug = table.getSelectionModel().getSelectedItem();
+        AttachmentDto a = attachmentList.getSelectionModel().getSelectedItem();
+        Long projectId = projectId();
+        if (projectId == null || bug == null || a == null || !Alerts.confirm(EvidenceFiles.deleteConfirm(a))) {
+            return;
+        }
+        deletingAttachment = true;
+        lockDeleteAttachment(a);
+        statusLabel.setText("Đang xóa " + EvidenceFiles.label(a) + "...");
+        FxAsync.run(() -> {
+            try {
+                BugApi.deleteAttachment(a.id());
+            } catch (ApiException e) {
+                return new Deleted(false, null, e.getMessage());
+            }
+            try {
+                return new Deleted(true, BugApi.get(projectId, bug.id()), null);
+            } catch (ApiException e) {
+                return new Deleted(true, null, "Đã xóa minh chứng nhưng không tải lại được lỗi: " + e.getMessage());
+            }
+        }, result -> {
+            deletingAttachment = false;
+            if (result.bug() != null) {
+                update(result.bug());
+            } else if (result.deleted()) {
+                attachmentList.getItems().remove(a);   // tai lai that bai: van bo muc da xoa khoi danh sach
+            }
+            statusLabel.setText(result.deleted() ? "Đã xóa minh chứng " + EvidenceFiles.label(a) : "");
+            lockDeleteAttachment(attachmentList.getSelectionModel().getSelectedItem());
+            if (result.error() != null) {
+                Alerts.error(result.error());
+            }
+        });
+    }
+
+    private record Deleted(boolean deleted, BugDto bug, String error) {
+    }
+
+    private void lockDeleteAttachment(AttachmentDto a) {
+        Long me = Session.user() == null ? null : Session.user().id();
+        EvidenceViewer.lock(deleteAttachmentButton, deleteAttachmentHolder, deletingAttachment
+                ? "Đang xóa minh chứng..." : EvidenceFiles.deleteLockReason(a, me, role(), null));
     }
 
     // ------------------------------------------------------------------ Hien thi

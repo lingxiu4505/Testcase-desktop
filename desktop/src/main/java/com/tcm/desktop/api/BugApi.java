@@ -92,6 +92,11 @@ public final class BugApi {
         return send(req).body();
     }
 
+    /** Xoa minh chung (nguoi tai len hoac PM; Admin bi chan o backend). */
+    public static void deleteAttachment(long attachmentId) {
+        ApiClient.delete(ApiPaths.ATTACHMENTS + "/" + attachmentId);
+    }
+
     // ------------------------------------------------------------------ HTTP tep lon (dung chung voi TestRunApi)
 
     /**

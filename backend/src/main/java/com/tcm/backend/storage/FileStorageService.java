@@ -9,6 +9,7 @@ import com.tcm.backend.testrun.TestResultRepository;
 import com.tcm.backend.user.User;
 import com.tcm.common.dto.AttachmentDto;
 import com.tcm.common.enums.Role;
+import com.tcm.common.enums.TestRunStatus;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
@@ -121,7 +122,8 @@ public class FileStorageService {
     }
 
     public static AttachmentDto toDto(Attachment a) {
-        return new AttachmentDto(a.getId(), a.getFileName(), a.getContentType(), a.getSizeBytes());
+        return new AttachmentDto(a.getId(), a.getFileName(), a.getContentType(), a.getSizeBytes(),
+                a.getUploadedBy() == null ? null : a.getUploadedBy().getId());
     }
 
     /** Lay metadata tep dinh kem va kiem tra nguoi dung duoc xem (thuoc du an cua doi tuong chu). */
@@ -140,21 +142,24 @@ public class FileStorageService {
     @Transactional
     public void delete(Long id) {
         Attachment a = attachmentRepository.findById(id).orElseThrow(() -> BusinessException.notFound("Attachment", id));
-        Long projectId = checkOwnerAccess(a.getOwnerType(), a.getOwnerId());
+        checkOwnerAccess(a.getOwnerType(), a.getOwnerId());   // thuoc du an; PM ben duoi la PM cua du an nay
         User me = CurrentUser.get();
         if (me.getRole() == Role.ADMIN) {
             throw new BusinessException(HttpStatus.FORBIDDEN, "ATTACHMENT_FORBIDDEN",
                     "Admin chỉ được xem minh chứng, không xóa");
         }
-        if (!a.getUploadedBy().getId().equals(me.getId())) {
-            projectAccess.checkProjectManager(projectId);
+        if (a.getOwnerType() == Attachment.OwnerType.TEST_RESULT && testResultRepository.findById(a.getOwnerId())
+                .map(r -> r.getTestRun().getStatus() == TestRunStatus.COMPLETED).orElse(false)) {
+            // giu bang chung cua ket qua da chot
+            throw BusinessException.badRequest("RUN_COMPLETED",
+                    "Đợt kiểm thử đã hoàn thành - không xóa được minh chứng");
+        }
+        if (!a.getUploadedBy().getId().equals(me.getId()) && me.getRole() != Role.PROJECT_MANAGER) {
+            throw new BusinessException(HttpStatus.FORBIDDEN, "ATTACHMENT_FORBIDDEN",
+                    "Chỉ người tải lên hoặc Project Manager của dự án được xóa minh chứng này");
         }
         attachmentRepository.delete(a);
-        try {
-            Files.deleteIfExists(root.resolve(a.getStoragePath()));
-        } catch (IOException ignored) {
-            // tep mo coi tren dia khong anh huong du lieu
-        }
+        deleteFilesAfterCommit(List.of(root.resolve(a.getStoragePath())));
     }
 
     /**
@@ -170,7 +175,11 @@ public class FileStorageService {
             return;
         }
         attachmentRepository.deleteAllInBatch(orphans);
-        List<Path> files = orphans.stream().map(a -> root.resolve(a.getStoragePath())).toList();
+        deleteFilesAfterCommit(orphans.stream().map(a -> root.resolve(a.getStoragePath())).toList());
+    }
+
+    /** Xoa tep tren dia chi khi transaction commit thanh cong (rollback thi giu tep, khop voi DB). */
+    private static void deleteFilesAfterCommit(List<Path> files) {
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override

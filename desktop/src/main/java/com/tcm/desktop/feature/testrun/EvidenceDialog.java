@@ -1,8 +1,10 @@
 package com.tcm.desktop.feature.testrun;
 
 import com.tcm.common.dto.AttachmentDto;
+import com.tcm.common.enums.Role;
 import com.tcm.desktop.api.ApiException;
 import com.tcm.desktop.api.TestRunApi;
+import com.tcm.desktop.session.Session;
 import com.tcm.desktop.util.Alerts;
 import com.tcm.desktop.util.FxAsync;
 import javafx.geometry.Insets;
@@ -35,10 +37,13 @@ public final class EvidenceDialog {
     /**
      * @param attachments minh chung hien co
      * @param resultId    ket qua de them minh chung; null = chi xem
-     * @param lockReason  ly do khong duoc them (hien tooltip tren nut bi khoa); null + resultId null = an nut
-     * @param onChanged   goi sau khi them thanh cong (vd. tai lai bang ket qua); co the null
+     * @param lockReason  ly do khong duoc them (hien tooltip tren nut bi khoa); null + resultId null = chi xem
+     *                    (an nut Them va Xoa, vd. hop thoai Lich su thuc thi)
+     * @param deleteLock  ly do khoa nut Xoa cho ca danh sach (vd. dot da hoan thanh); null = theo quyen
+     * @param onChanged   goi khi dong hop thoai neu da them / xoa minh chung (vd. tai lai bang ket qua); co the null
      */
-    public static void show(List<AttachmentDto> attachments, Long resultId, String lockReason, Runnable onChanged) {
+    public static void show(List<AttachmentDto> attachments, Long resultId, String lockReason, String deleteLock,
+                            Runnable onChanged) {
         Dialog<Void> dialog = new Dialog<>();
         dialog.setTitle("Minh chứng");
         dialog.setHeaderText(attachments.isEmpty() ? EvidenceFiles.EMPTY_TEXT
@@ -62,11 +67,19 @@ public final class EvidenceDialog {
         VBox.setVgrow(body, Priority.ALWAYS);
         root.setPadding(new Insets(6));
 
+        HBox bar = new HBox(8);
+        bar.setAlignment(Pos.CENTER_LEFT);
+        boolean[] changed = {false};
+        dialog.setOnHidden(e -> {
+            if (changed[0] && onChanged != null) {
+                onChanged.run();   // da xoa minh chung -> tai lai bang ket qua
+            }
+        });
         if (resultId != null || lockReason != null) {
             Button add = new Button("Thêm minh chứng...");
-            HBox bar = new HBox(8, add);
-            bar.setAlignment(Pos.CENTER_LEFT);
-            EvidenceViewer.lock(add, bar, resultId == null ? lockReason : null);
+            StackPane addHolder = new StackPane(add);
+            bar.getChildren().add(addHolder);
+            EvidenceViewer.lock(add, addHolder, resultId == null ? lockReason : null);
             add.setOnAction(e -> {
                 List<Path> files = EvidenceViewer.choose(dialog.getDialogPane().getScene().getWindow());
                 if (files.isEmpty()) {
@@ -92,19 +105,73 @@ public final class EvidenceDialog {
                     } else {
                         Alerts.info("Đã thêm " + result.uploaded() + " minh chứng");
                     }
-                    dialog.close();
-                    if (onChanged != null) {
-                        onChanged.run();
-                    }
+                    changed[0] = true;
+                    dialog.close();   // setOnHidden goi onChanged
                 });
             });
-            root.getChildren().add(0, bar);
         }
+        if (resultId != null || lockReason != null) {
+            // man Test Run (khong phai hop thoai Lich su thuc thi - chi xem)
+            addDeleteButton(dialog, bar, list, status, deleteLock, changed);
+        }
+        root.getChildren().add(0, bar);
         dialog.getDialogPane().setContent(root);
         if (!attachments.isEmpty()) {
             list.getSelectionModel().selectFirst();
         }
         dialog.showAndWait();
+    }
+
+    /** Nut "Xóa minh chứng": hoi xac nhan, khoa theo quyen / dot da hoan thanh / dang xoa. */
+    private static void addDeleteButton(Dialog<Void> dialog, HBox bar, ListView<AttachmentDto> list, Label status,
+                                        String deleteLock, boolean[] changed) {
+        Button delete = new Button("Xóa minh chứng");
+        StackPane holder = new StackPane(delete);
+        bar.getChildren().add(holder);
+        boolean[] deleting = {false};
+        Runnable lock = () -> EvidenceViewer.lock(delete, holder, deleting[0] ? "Đang xóa minh chứng..."
+                : EvidenceFiles.deleteLockReason(list.getSelectionModel().getSelectedItem(), currentUserId(),
+                currentRole(), deleteLock));
+        list.getSelectionModel().selectedItemProperty().addListener((obs, o, a) -> lock.run());
+        lock.run();
+        delete.setOnAction(e -> {
+            AttachmentDto a = list.getSelectionModel().getSelectedItem();
+            if (a == null || !Alerts.confirm(EvidenceFiles.deleteConfirm(a))) {
+                return;
+            }
+            deleting[0] = true;
+            changed[0] = true;   // dong hop thoai giua chung van tai lai bang ket qua
+            lock.run();
+            status.setText("Đang xóa " + EvidenceFiles.label(a) + "...");
+            FxAsync.run(() -> {
+                try {
+                    TestRunApi.deleteAttachment(a.id());
+                    return (String) null;
+                } catch (ApiException ex) {
+                    return ex.getMessage();
+                }
+            }, error -> {
+                deleting[0] = false;
+                if (error == null) {
+                    list.getItems().remove(a);
+                    dialog.setHeaderText(list.getItems().isEmpty() ? EvidenceFiles.EMPTY_TEXT
+                            : "Minh chứng: " + EvidenceFiles.summary(list.getItems()));
+                    status.setText("Đã xóa minh chứng " + EvidenceFiles.label(a));
+                } else {
+                    status.setText("");
+                    Alerts.error(error);
+                }
+                lock.run();
+            });
+        });
+    }
+
+    private static Long currentUserId() {
+        return Session.user() == null ? null : Session.user().id();
+    }
+
+    private static Role currentRole() {
+        return Session.user() == null ? null : Session.user().role();
     }
 
     private record Uploaded(int uploaded, String error) {

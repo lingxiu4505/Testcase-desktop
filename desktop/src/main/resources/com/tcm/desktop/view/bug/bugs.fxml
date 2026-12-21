@@ -67,6 +67,10 @@
                                 <Button fx:id="attachButton" text="Thêm minh chứng..." maxWidth="Infinity"
                                         onAction="#onAttach"/>
                             </StackPane>
+                            <StackPane fx:id="deleteAttachmentHolder" maxWidth="Infinity">
+                                <Button fx:id="deleteAttachmentButton" text="Xóa minh chứng" maxWidth="Infinity"
+                                        onAction="#onDeleteAttachment"/>
+                            </StackPane>
                         </VBox>
                         <ScrollPane fitToWidth="true" HBox.hgrow="ALWAYS">
                             <ImageView fx:id="preview" preserveRatio="true" fitWidth="640"/>

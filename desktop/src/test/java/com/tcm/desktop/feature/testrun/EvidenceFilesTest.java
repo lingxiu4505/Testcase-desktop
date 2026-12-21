@@ -89,6 +89,28 @@ class EvidenceFilesTest {
     }
 
     @Test
+    void lyDoKhoaNutXoaMinhChung() {
+        AttachmentDto mine = new AttachmentDto(1L, "a.mp4", "video/mp4", 10, 5L);
+        AttachmentDto other = new AttachmentDto(2L, "b.png", "image/png", 10, 9L);
+        assertNull(EvidenceFiles.deleteLockReason(mine, 5L, Role.TESTER, null));
+        assertNull(EvidenceFiles.deleteLockReason(mine, 5L, Role.DEVELOPER, null));
+        assertNull(EvidenceFiles.deleteLockReason(other, 5L, Role.PROJECT_MANAGER, null));
+        assertEquals("Chỉ người tải lên hoặc Project Manager được xóa minh chứng này",
+                EvidenceFiles.deleteLockReason(other, 5L, Role.TESTER, null));
+        assertEquals("Admin chỉ được xem minh chứng", EvidenceFiles.deleteLockReason(mine, 1L, Role.ADMIN, null));
+        assertEquals("Chọn một minh chứng để xóa", EvidenceFiles.deleteLockReason(null, 5L, Role.TESTER, null));
+        // backend cu chua tra nguoi tai len -> khong khoa, backend tu kiem tra
+        assertNull(EvidenceFiles.deleteLockReason(new AttachmentDto(3L, "c.png", "image/png", 1), 5L, Role.TESTER, null));
+        // dot da hoan thanh: khoa ca voi PM
+        String done = EvidenceFiles.testRunDeleteLock(TestRunStatus.COMPLETED);
+        assertEquals("Đợt kiểm thử đã hoàn thành - không xóa được minh chứng", done);
+        assertEquals(done, EvidenceFiles.deleteLockReason(other, 5L, Role.PROJECT_MANAGER, done));
+        assertNull(EvidenceFiles.testRunDeleteLock(TestRunStatus.IN_PROGRESS));
+        assertTrue(EvidenceFiles.deleteConfirm(mine).startsWith("Xóa video minh chứng \"a.mp4"));
+        assertTrue(EvidenceFiles.deleteConfirm(other).startsWith("Xóa ảnh minh chứng"));
+    }
+
+    @Test
     void lyDoKhoaNutThemMinhChungTestRun() {
         assertEquals("Admin chỉ được xem minh chứng",
                 EvidenceFiles.testRunLockReason(Role.ADMIN, false, TestRunStatus.IN_PROGRESS, true));

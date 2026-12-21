@@ -63,7 +63,8 @@ Mọi thao tác dưới đây đều yêu cầu người dùng thuộc dự án 
 - Loại tệp nhận dạng bằng **magic bytes**, không tin đuôi tệp/Content-Type của client: PNG, JPEG, GIF, WEBP; WEBM (`1A 45 DF A3` và DocType `webm` – chặn Matroska `.mkv`); MP4 (`ftyp` ở byte 4–7 và brand MP4 ở byte 8–11). Từ chối `.mov` (brand `qt  `) và âm thanh có brand `M4A `/`M4B ` (tệp âm thanh dùng brand chung `isom`/`mp42` không phân biệt được chỉ bằng đầu tệp). `content_type` lưu DB theo loại nhận dạng được.
 - Dung lượng: ảnh ≤ 20MB, video ≤ 100MB (kiểm trong `FileStorageService`, lỗi 413 `FILE_TOO_LARGE`, vd. "Video vượt quá 100MB (tệp của bạn: 135MB)"). Multipart đặt 100MB/105MB; vượt → 413 `FILE_TOO_LARGE` (`GlobalExceptionHandler`).
 - `BugDto`/`TestResultDto` có thêm `attachments` (`AttachmentDto`: id, tên tệp, loại, dung lượng), vẫn giữ `attachmentIds`.
-- Desktop: nút "Thêm minh chứng..." bị khóa có tooltip nêu lý do (`BugActions.attachLockReason`, `EvidenceFiles.testRunLockReason`). Bấm vào video (hoặc Enter) → tải về tệp tạm rồi mở bằng trình phát mặc định của máy; chỉ di chuyển lựa chọn bằng phím mũi tên thì không mở.
+- Xóa minh chứng: người tải lên hoặc PM của dự án; người khác → 403 `ATTACHMENT_FORBIDDEN` "Chỉ người tải lên hoặc Project Manager của dự án được xóa minh chứng này". Minh chứng của kết quả thuộc đợt kiểm thử đã hoàn thành không xóa được (400 `RUN_COMPLETED`, kể cả PM). Hộp thoại "Lịch sử thực thi" chỉ xem, không có nút xóa. Tệp trên đĩa chỉ bị xóa sau khi transaction commit. `AttachmentDto.uploadedById` cho desktop biết ai được xóa.
+- Desktop: nút "Thêm minh chứng..." và "Xóa minh chứng" (có hỏi xác nhận) bị khóa có tooltip nêu lý do (`BugActions.attachLockReason`, `EvidenceFiles.testRunLockReason`, `EvidenceFiles.deleteLockReason`). Bấm vào video (hoặc Enter) → tải về tệp tạm rồi mở bằng trình phát mặc định của máy; chỉ di chuyển lựa chọn bằng phím mũi tên thì không mở.
 
 ## AI
 

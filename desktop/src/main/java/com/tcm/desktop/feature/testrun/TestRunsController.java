@@ -310,7 +310,8 @@ public class TestRunsController {
         String lockReason = EvidenceFiles.testRunLockReason(Session.user() == null ? null : Session.user().role(), canRun,
                 run.status(), result.executedAt() != null);
         EvidenceDialog.show(EvidenceFiles.of(result.attachments(), result.attachmentIds()),
-                lockReason == null ? result.id() : null, lockReason, () -> loadResults(run, result.id()));
+                lockReason == null ? result.id() : null, lockReason, EvidenceFiles.testRunDeleteLock(run.status()),
+                () -> loadResults(run, result.id()));
     }
 
     @FXML

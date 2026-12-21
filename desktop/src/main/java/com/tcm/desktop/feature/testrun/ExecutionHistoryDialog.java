@@ -64,7 +64,7 @@ public final class ExecutionHistoryDialog {
         evidence.setOnAction(e -> {
             TestResultDto r = table.getSelectionModel().getSelectedItem();
             if (r != null) {
-                EvidenceDialog.show(EvidenceFiles.of(r.attachments(), r.attachmentIds()), null, null, null);
+                EvidenceDialog.show(EvidenceFiles.of(r.attachments(), r.attachmentIds()), null, null, null, null);
             }
         });
 

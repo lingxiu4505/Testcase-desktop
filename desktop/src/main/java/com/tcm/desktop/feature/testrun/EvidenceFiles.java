@@ -144,6 +144,43 @@ public final class EvidenceFiles {
         return null;
     }
 
+    /**
+     * Ly do khong duoc xoa minh chung (tooltip nut "Xóa minh chứng"); null = duoc xoa.
+     * Cung luat voi backend: nguoi tai len hoac PM; Admin chi xem.
+     *
+     * @param userId      nguoi dang dang nhap
+     * @param contextLock ly do khoa chung cho ca danh sach (vd. dot da hoan thanh); null = khong co
+     */
+    public static String deleteLockReason(AttachmentDto a, Long userId, Role role, String contextLock) {
+        if (role == Role.ADMIN) {
+            return "Admin chỉ được xem minh chứng";
+        }
+        if (contextLock != null) {
+            return contextLock;
+        }
+        if (a == null) {
+            return "Chọn một minh chứng để xóa";
+        }
+        if (role == null) {
+            return "Bạn không có quyền xóa minh chứng";
+        }
+        if (role == Role.PROJECT_MANAGER || a.uploadedById() == null || a.uploadedById().equals(userId)) {
+            return null;   // uploadedById null: backend cu chua tra -> de backend tu kiem tra
+        }
+        return "Chỉ người tải lên hoặc Project Manager được xóa minh chứng này";
+    }
+
+    /** Khoa xoa minh chung cua ket qua Test Run: dot da hoan thanh thi giu bang chung (backend cung chan). */
+    public static String testRunDeleteLock(TestRunStatus runStatus) {
+        return runStatus == TestRunStatus.COMPLETED ? "Đợt kiểm thử đã hoàn thành - không xóa được minh chứng" : null;
+    }
+
+    /** Cau hoi xac nhan truoc khi xoa. */
+    public static String deleteConfirm(AttachmentDto a) {
+        return "Xóa " + (kindOf(a) == Kind.VIDEO ? "video" : "ảnh") + " minh chứng \"" + label(a)
+                + "\"?\nTệp sẽ bị xóa hẳn khỏi hệ thống, không khôi phục được.";
+    }
+
     /** Duoi tep tam khi tai video ve de trinh phat mac dinh nhan dung loai. */
     public static String tempSuffix(AttachmentDto a) {
         String type = a.contentType() == null ? "" : a.contentType().toLowerCase(Locale.ROOT);

@@ -15,6 +15,7 @@ import java.nio.charset.StandardCharsets;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -137,6 +138,64 @@ class EvidenceVideoIntegrationTest extends Tv4TestSupport {
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
         mvc.perform(as(admin, get(ApiPaths.ATTACHMENTS + "/" + id)).accept(MediaType.ALL))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void xoaMinhChung_nguoiTaiLenHoacPm_tepBiXoaKhoiDia() throws Exception {
+        TestUser otherTester = newUser(Role.TESTER);
+        TestUser dev = newUser(Role.DEVELOPER);
+        addMember(pm, projectId, otherTester);
+        addMember(pm, projectId, dev);
+
+        long videoId = Long.parseLong(uploadResult(tester, "a.mp4", "video/mp4", MP4)
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        long runId = testResultRepository.findById(resultId).orElseThrow().getTestRun().getId();
+        mvc.perform(as(tester, get(path(ApiPaths.TEST_RUNS) + "/" + runId + "/results")))
+                .andExpect(jsonPath("$[0].attachments[0].uploadedById").value(tester.id()));
+        java.nio.file.Path file = storageRoot().resolve(attachmentRepository.findById(videoId).orElseThrow().getStoragePath());
+        assertThat(file).exists();
+
+        // Tester khac / Admin khong xoa duoc minh chung cua nguoi khac
+        mvc.perform(as(otherTester, delete(ApiPaths.ATTACHMENTS + "/" + videoId)))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("ATTACHMENT_FORBIDDEN"))
+                .andExpect(jsonPath("$.message").value("Chỉ người tải lên hoặc Project Manager của dự án được xóa minh chứng này"));
+        mvc.perform(as(admin(), delete(ApiPaths.ATTACHMENTS + "/" + videoId))).andExpect(status().isForbidden());
+        assertThat(file).exists();
+
+        // PM xoa duoc moi minh chung; tep tren dia bi xoa sau khi commit
+        mvc.perform(as(pm, delete(ApiPaths.ATTACHMENTS + "/" + videoId))).andExpect(status().isNoContent());
+        assertThat(file).doesNotExist();
+        mvc.perform(as(tester, get(ApiPaths.ATTACHMENTS + "/" + videoId))).andExpect(status().isNotFound());
+
+        // Developer xoa duoc minh chung cua chinh minh (dinh kem qua Bug)
+        long devFile = readJson(mvc.perform(as(dev, multipart(bugs(projectId) + "/" + bugId + "/attachments")
+                        .file(new MockMultipartFile("file", "d.webm", "video/webm", WEBM))))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString())
+                .get("attachments").get(0).get("id").asLong();
+        mvc.perform(as(dev, delete(ApiPaths.ATTACHMENTS + "/" + devFile))).andExpect(status().isNoContent());
+        mvc.perform(as(tester, get(bugs(projectId) + "/" + bugId))).andExpect(jsonPath("$.attachments", hasSize(0)));
+
+        // Dot da hoan thanh: giu bang chung, ke ca PM cung khong xoa duoc
+        long kept = Long.parseLong(uploadResult(tester, "chot.mp4", "video/mp4", MP4)
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        var run = testRunRepository.findById(runId).orElseThrow();
+        run.setStatus(com.tcm.common.enums.TestRunStatus.COMPLETED);
+        testRunRepository.save(run);
+        mvc.perform(as(pm, delete(ApiPaths.ATTACHMENTS + "/" + kept)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("RUN_COMPLETED"));
+        mvc.perform(as(tester, get(ApiPaths.ATTACHMENTS + "/" + kept))).andExpect(status().isOk());
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private AttachmentRepository attachmentRepository;
+
+    @org.springframework.beans.factory.annotation.Value("${tcm.storage.root-dir}")
+    private String storageRootDir;
+
+    private java.nio.file.Path storageRoot() {
+        return java.nio.file.Path.of(storageRootDir).toAbsolutePath().normalize();
     }
 
     private ResultActions uploadResult(TestUser user, String fileName, String contentType, byte[] content)
