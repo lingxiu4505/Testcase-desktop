@@ -184,8 +184,8 @@ public class ProjectsController {
         codeCol.setCellValueFactory(c -> text(c.getValue().code()));
         nameCol.setCellValueFactory(c -> text(c.getValue().name()));
         statusCol.setCellValueFactory(c -> text(c.getValue().status()));
-        startCol.setCellValueFactory(c -> text(c.getValue().startDate()));
-        endCol.setCellValueFactory(c -> text(c.getValue().endDate()));
+        startCol.setCellValueFactory(c -> new SimpleStringProperty(ProjectDates.format(c.getValue().startDate())));
+        endCol.setCellValueFactory(c -> new SimpleStringProperty(ProjectDates.format(c.getValue().endDate())));
     }
 
     // =================================================================== thanh vien
@@ -341,7 +341,7 @@ public class ProjectsController {
         taTitleCol.setCellValueFactory(c -> text(c.getValue().title()));
         taAssigneeCol.setCellValueFactory(c -> text(c.getValue().assigneeName()));
         taModuleCol.setCellValueFactory(c -> text(c.getValue().moduleName()));
-        taDueCol.setCellValueFactory(c -> text(c.getValue().dueDate()));
+        taDueCol.setCellValueFactory(c -> new SimpleStringProperty(ProjectDates.format(c.getValue().dueDate())));
         taStatusCol.setCellValueFactory(c -> text(c.getValue().status()));
         Vi.fill(assignmentStatusCombo, AssignmentStatus.class);
 

@@ -41,6 +41,10 @@ final class ProjectDialogs {
         status.setValue(current == null || current.status() == null ? ProjectStatus.ACTIVE : current.status());
         DatePicker start = new DatePicker(current == null ? null : current.startDate());
         DatePicker end = new DatePicker(current == null ? null : current.endDate());
+        start.setConverter(ProjectDates.converter());
+        end.setConverter(ProjectDates.converter());
+        start.setPromptText("dd/mm/yyyy");
+        end.setPromptText("dd/mm/yyyy");
 
         var invalid = Bindings.createBooleanBinding(
                 () -> code.getText().isBlank() || code.getText().trim().length() > 20 || name.getText().isBlank()
@@ -129,6 +133,8 @@ final class ProjectDialogs {
                 .findFirst().orElse(NO_MODULE));
 
         DatePicker due = new DatePicker(current == null ? null : current.dueDate());
+        due.setConverter(ProjectDates.converter());
+        due.setPromptText("dd/mm/yyyy");
         ComboBox<AssignmentStatus> status = new ComboBox<>();
         Vi.fill(status, AssignmentStatus.class);
         status.setValue(current == null ? AssignmentStatus.TODO : current.status());
