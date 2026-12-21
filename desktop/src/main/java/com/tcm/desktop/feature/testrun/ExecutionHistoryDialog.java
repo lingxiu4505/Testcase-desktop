@@ -46,7 +46,7 @@ public final class ExecutionHistoryDialog {
         table.getColumns().add(column("Tester", 150, r -> r.testerId() == null ? ""
                 : userNames.getOrDefault(r.testerId(), "#" + r.testerId())));
         table.getColumns().add(column("Kết quả thực tế", 260, r -> oneLine(r.actualResult())));
-        table.getColumns().add(column("Ảnh", 50, r -> r.attachmentIds() == null || r.attachmentIds().isEmpty()
+        table.getColumns().add(column("Minh chứng", 80, r -> r.attachmentIds() == null || r.attachmentIds().isEmpty()
                 ? "" : String.valueOf(r.attachmentIds().size())));
         table.getItems().setAll(history);
         table.setPlaceholder(new Label("Test Case chưa được thực thi lần nào"));
@@ -54,7 +54,7 @@ public final class ExecutionHistoryDialog {
         TextArea detail = new TextArea();
         detail.setEditable(false);
         detail.setWrapText(true);
-        Button evidence = new Button("Xem ảnh minh chứng");
+        Button evidence = new Button("Xem minh chứng");
         evidence.setDisable(true);
         table.getSelectionModel().selectedItemProperty().addListener((obs, o, r) -> {
             detail.setText(r == null ? "" : "Kết quả thực tế:\n" + nvl(r.actualResult())
@@ -64,7 +64,7 @@ public final class ExecutionHistoryDialog {
         evidence.setOnAction(e -> {
             TestResultDto r = table.getSelectionModel().getSelectedItem();
             if (r != null) {
-                EvidenceDialog.show(r.attachmentIds(), null, null);
+                EvidenceDialog.show(EvidenceFiles.of(r.attachments(), r.attachmentIds()), null, null, null);
             }
         });
 

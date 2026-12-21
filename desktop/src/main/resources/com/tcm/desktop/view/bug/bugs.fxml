@@ -58,11 +58,15 @@
                         </placeholder>
                     </TableView>
                 </Tab>
-                <Tab text="Ảnh minh chứng">
+                <Tab text="Minh chứng">
                     <HBox spacing="8">
                         <VBox spacing="6" prefWidth="200">
                             <ListView fx:id="attachmentList" VBox.vgrow="ALWAYS"/>
-                            <Button fx:id="attachButton" text="Thêm ảnh..." maxWidth="Infinity" onAction="#onAttach"/>
+                            <!-- boc nut: JavaFX khong hien tooltip tren nut bi khoa -> tooltip ly do dat tren holder -->
+                            <StackPane fx:id="attachButtonHolder" maxWidth="Infinity">
+                                <Button fx:id="attachButton" text="Thêm minh chứng..." maxWidth="Infinity"
+                                        onAction="#onAttach"/>
+                            </StackPane>
                         </VBox>
                         <ScrollPane fitToWidth="true" HBox.hgrow="ALWAYS">
                             <ImageView fx:id="preview" preserveRatio="true" fitWidth="640"/>

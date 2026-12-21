@@ -5,10 +5,10 @@ import com.tcm.backend.project.ProjectAccess;
 import com.tcm.backend.shared.BusinessException;
 import com.tcm.backend.shared.CurrentUser;
 import com.tcm.backend.storage.Attachment;
-import com.tcm.backend.storage.AttachmentRepository;
 import com.tcm.backend.storage.FileStorageService;
 import com.tcm.backend.testcase.TestCase;
 import com.tcm.backend.testcase.TestCaseService;
+import com.tcm.common.dto.AttachmentDto;
 import com.tcm.common.dto.TestResultDto;
 import com.tcm.common.dto.TestRunDto;
 import com.tcm.common.enums.TestRunStatus;
@@ -19,7 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -42,7 +41,6 @@ public class TestRunService {
 
     private final TestRunRepository runRepository;
     private final TestResultRepository resultRepository;
-    private final AttachmentRepository attachmentRepository;
     private final ProjectAccess projectAccess;
     private final TestCaseService testCaseService;
     private final FileStorageService fileStorageService;
@@ -226,10 +224,8 @@ public class TestRunService {
             return List.of();
         }
         List<Long> ids = results.stream().map(TestResult::getId).toList();
-        Map<Long, List<Long>> attachments = new HashMap<>();
-        for (Attachment a : attachmentRepository.findByOwnerTypeAndOwnerIdInOrderByIdAsc(Attachment.OwnerType.TEST_RESULT, ids)) {
-            attachments.computeIfAbsent(a.getOwnerId(), k -> new ArrayList<>()).add(a.getId());
-        }
+        Map<Long, List<AttachmentDto>> attachments =
+                fileStorageService.attachmentsOf(Attachment.OwnerType.TEST_RESULT, ids);
         return results.stream().map(r -> toDto(r, attachments.getOrDefault(r.getId(), List.of()))).toList();
     }
 
@@ -238,10 +234,11 @@ public class TestRunService {
                 run.getStatus(), run.getStartDate(), run.getEndDate(), List.copyOf(caseIds));
     }
 
-    private static TestResultDto toDto(TestResult r, List<Long> attachmentIds) {
+    private static TestResultDto toDto(TestResult r, List<AttachmentDto> attachments) {
         return new TestResultDto(r.getId(), r.getTestRun().getId(), r.getTestCase().getId(),
                 r.getTester() == null ? null : r.getTester().getId(),
-                r.getStatus(), r.getActualResult(), r.getNote(), r.getExecutedAt(), List.copyOf(attachmentIds));
+                r.getStatus(), r.getActualResult(), r.getNote(), r.getExecutedAt(),
+                attachments.stream().map(AttachmentDto::id).toList(), List.copyOf(attachments));
     }
 
     private static String blankToNull(String s) {

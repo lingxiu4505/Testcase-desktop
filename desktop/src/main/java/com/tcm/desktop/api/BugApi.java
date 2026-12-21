@@ -70,24 +70,10 @@ public final class BugApi {
         return ApiClient.get(Paths.of(ApiPaths.TEST_CASES, projectId), new TypeReference<>() { });
     }
 
-    /** Tai anh minh chung (PNG/JPEG/GIF/WEBP) len loi; tra ve loi da cap nhat danh sach anh. */
+    /** Tai minh chung (anh PNG/JPEG/GIF/WEBP hoac video MP4/WEBM) len loi; tra ve loi da cap nhat danh sach. */
     public static BugDto attach(long projectId, long bugId, Path file) {
-        String boundary = "----tcm" + UUID.randomUUID().toString().replace("-", "");
-        byte[] body;
-        try {
-            body = multipartBody(boundary, file.getFileName().toString(), imageContentType(file.getFileName().toString()),
-                    Files.readAllBytes(file));
-        } catch (IOException e) {
-            throw new ApiException(0, "FILE_READ_ERROR", "Không đọc được tệp: " + file.getFileName());
-        }
-        HttpRequest req = authorized(HttpRequest.newBuilder(
-                        URI.create(AppConfig.backendUrl() + base(projectId) + "/" + bugId + "/attachments"))
-                .timeout(Duration.ofSeconds(60))
-                .header("Accept", "application/json")
-                .header("Content-Type", "multipart/form-data; boundary=" + boundary)
-                .POST(HttpRequest.BodyPublishers.ofByteArray(body)))
-                .build();
-        HttpResponse<byte[]> res = send(req);
+        HttpResponse<byte[]> res = postFile(base(projectId) + "/" + bugId + "/attachments", file,
+                TestRunApi.evidenceContentType(file.getFileName().toString()));
         try {
             return ApiClient.JSON.readValue(res.body(), BugDto.class);
         } catch (IOException e) {
@@ -95,15 +81,77 @@ public final class BugApi {
         }
     }
 
-    /** Tai noi dung anh minh chung theo id (ApiPaths.ATTACHMENTS/{id}). */
+    /** Tai noi dung anh minh chung theo id (ApiPaths.ATTACHMENTS/{id}) - chi dung cho anh (<= 20MB). */
     public static byte[] downloadAttachment(long attachmentId) {
         HttpRequest req = authorized(HttpRequest.newBuilder(
                         URI.create(AppConfig.backendUrl() + ApiPaths.ATTACHMENTS + "/" + attachmentId))
-                .timeout(Duration.ofSeconds(30))
+                .timeout(Duration.ofSeconds(60))
                 .header("Accept", "*/*")
                 .GET())
                 .build();
         return send(req).body();
+    }
+
+    // ------------------------------------------------------------------ HTTP tep lon (dung chung voi TestRunApi)
+
+    /**
+     * POST multipart 1 tep (part "file") ma khong doc ca tep vao RAM: noi dung doc dan tu dia
+     * (BodyPublishers.ofFile). Timeout tang theo dung luong de video 100MB qua mang cham van kip.
+     */
+    static HttpResponse<byte[]> postFile(String path, Path file, String contentType) {
+        String boundary = "----tcm" + UUID.randomUUID().toString().replace("-", "");
+        String fileName = file.getFileName().toString();
+        HttpRequest.BodyPublisher body;
+        long size;
+        try {
+            size = Files.size(file);
+            body = HttpRequest.BodyPublishers.concat(
+                    HttpRequest.BodyPublishers.ofByteArray(multipartHead(boundary, fileName, contentType)),
+                    HttpRequest.BodyPublishers.ofFile(file),
+                    HttpRequest.BodyPublishers.ofByteArray(multipartTail(boundary)));
+        } catch (IOException e) {
+            throw new ApiException(0, "FILE_READ_ERROR", "Không đọc được tệp: " + fileName);
+        }
+        HttpRequest req = authorized(HttpRequest.newBuilder(URI.create(AppConfig.backendUrl() + path))
+                .timeout(uploadTimeout(size))
+                .header("Accept", "application/json")
+                .header("Content-Type", "multipart/form-data; boundary=" + boundary)
+                .POST(body))
+                .build();
+        return send(req);
+    }
+
+    /**
+     * Tai minh chung ve tep {@code target} (BodyHandlers.ofFile - ghi dan xuong dia, khong giu trong RAM).
+     * Loi HTTP -> ApiException (noi dung loi khong bi ghi vao target).
+     */
+    public static Path downloadAttachmentTo(long attachmentId, Path target) {
+        HttpRequest req = authorized(HttpRequest.newBuilder(
+                        URI.create(AppConfig.backendUrl() + ApiPaths.ATTACHMENTS + "/" + attachmentId))
+                .timeout(Duration.ofSeconds(120))
+                .header("Accept", "*/*")
+                .GET())
+                .build();
+        HttpResponse<Object> res;
+        try {
+            res = RAW_HTTP.send(req, info -> info.statusCode() >= 400
+                    ? HttpResponse.BodySubscribers.mapping(HttpResponse.BodySubscribers.ofByteArray(), b -> (Object) b)
+                    : HttpResponse.BodySubscribers.mapping(HttpResponse.BodySubscribers.ofFile(target), p -> (Object) p));
+        } catch (IOException e) {
+            throw ApiException.network();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw ApiException.network();
+        }
+        if (res.statusCode() >= 400) {
+            throw toApiException(res.statusCode(), (byte[]) res.body());
+        }
+        return target;
+    }
+
+    /** 60 giay + 1 giay moi 256KB (video 100MB ~ 7 phut) - du cho mang noi bo cham. */
+    static Duration uploadTimeout(long sizeBytes) {
+        return Duration.ofSeconds(60 + Math.max(0, sizeBytes) / (256 * 1024));
     }
 
     // ------------------------------------------------------------------ Tien ich (package-private de test)
@@ -116,7 +164,7 @@ public final class BugApi {
         return path;
     }
 
-    /** Content-Type theo duoi tep; backend chi nhan anh nen tep khac -> octet-stream (se bi tu choi ro rang). */
+    /** Content-Type anh theo duoi tep (tep khac -> octet-stream). Tai len dung TestRunApi.evidenceContentType. */
     static String imageContentType(String fileName) {
         String n = fileName.toLowerCase(Locale.ROOT);
         if (n.endsWith(".png")) {
@@ -136,17 +184,26 @@ public final class BugApi {
 
     static byte[] multipartBody(String boundary, String fileName, String contentType, byte[] content) {
         try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-            String safeName = fileName.replace("\"", "_").replace("\r", "_").replace("\n", "_");
-            String header = "--" + boundary + "\r\n"
-                    + "Content-Disposition: form-data; name=\"file\"; filename=\"" + safeName + "\"\r\n"
-                    + "Content-Type: " + contentType + "\r\n\r\n";
-            out.write(header.getBytes(StandardCharsets.UTF_8));
+            out.write(multipartHead(boundary, fileName, contentType));
             out.write(content);
-            out.write(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
+            out.write(multipartTail(boundary));
             return out.toByteArray();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    /** Phan dau multipart; ten tep co dau tieng Viet gui them filename* (UTF-8). */
+    static byte[] multipartHead(String boundary, String fileName, String contentType) {
+        String safeName = fileName.replace("\"", "_").replace("\r", "_").replace("\n", "_");
+        return ("--" + boundary + "\r\n"
+                + "Content-Disposition: form-data; name=\"file\"; filename=\"" + safeName + "\"; filename*=UTF-8''"
+                + URLEncoder.encode(fileName, StandardCharsets.UTF_8).replace("+", "%20") + "\r\n"
+                + "Content-Type: " + contentType + "\r\n\r\n").getBytes(StandardCharsets.UTF_8);
+    }
+
+    static byte[] multipartTail(String boundary) {
+        return ("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8);
     }
 
     private static HttpRequest.Builder authorized(HttpRequest.Builder b) {
@@ -185,7 +242,7 @@ public final class BugApi {
             case 401 -> new ApiException(401, "UNAUTHORIZED", "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại");
             case 403 -> new ApiException(403, "FORBIDDEN", "Bạn không có quyền thực hiện thao tác này");
             case 404 -> new ApiException(404, "NOT_FOUND", "Không tìm thấy dữ liệu");
-            case 413 -> new ApiException(413, "FILE_TOO_LARGE", "Tệp quá lớn (tối đa 20MB)");
+            case 413 -> new ApiException(413, "FILE_TOO_LARGE", "Tệp quá lớn - ảnh tối đa 20MB, video tối đa 100MB");
             default -> new ApiException(status, "BAD_RESPONSE", "Phản hồi từ máy chủ không hợp lệ");
         };
     }

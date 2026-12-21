@@ -1,15 +1,18 @@
 package com.tcm.desktop.feature.testrun;
 
+import com.tcm.common.dto.AttachmentDto;
+import com.tcm.desktop.api.ApiException;
 import com.tcm.desktop.api.TestRunApi;
 import com.tcm.desktop.util.Alerts;
 import com.tcm.desktop.util.FxAsync;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
-import javafx.scene.control.Pagination;
+import javafx.scene.control.ListView;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -17,95 +20,146 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.stage.FileChooser;
-import javafx.stage.Window;
 
 import java.io.ByteArrayInputStream;
-import java.io.File;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
-/** Xem / them anh minh chung cua 1 ket qua thuc thi (SRS 3.6 - dinh kem hinh anh minh chung). */
+/** Xem / them minh chung (anh, video) cua 1 ket qua thuc thi (SRS 3.6 - dinh kem minh chung). */
 public final class EvidenceDialog {
 
     private EvidenceDialog() {
     }
 
     /**
-     * @param resultId  ket qua de them anh; null = chi xem
-     * @param onChanged goi sau khi them anh thanh cong (vd. tai lai bang ket qua); co the null
+     * @param attachments minh chung hien co
+     * @param resultId    ket qua de them minh chung; null = chi xem
+     * @param lockReason  ly do khong duoc them (hien tooltip tren nut bi khoa); null + resultId null = an nut
+     * @param onChanged   goi sau khi them thanh cong (vd. tai lai bang ket qua); co the null
      */
-    public static void show(List<Long> attachmentIds, Long resultId, Runnable onChanged) {
+    public static void show(List<AttachmentDto> attachments, Long resultId, String lockReason, Runnable onChanged) {
         Dialog<Void> dialog = new Dialog<>();
-        dialog.setTitle("Ảnh minh chứng");
-        dialog.setHeaderText(attachmentIds.isEmpty() ? "Chưa có ảnh minh chứng" : attachmentIds.size() + " ảnh minh chứng");
+        dialog.setTitle("Minh chứng");
+        dialog.setHeaderText(attachments.isEmpty() ? EvidenceFiles.EMPTY_TEXT
+                : "Minh chứng: " + EvidenceFiles.summary(attachments));
         dialog.setResizable(true);
         dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
 
-        StackPane holder = new StackPane(new Label(attachmentIds.isEmpty() ? "" : "Đang tải ảnh..."));
-        holder.setPrefSize(820, 560);
-        VBox root = new VBox(8, holder);
-        VBox.setVgrow(holder, Priority.ALWAYS);
+        ListView<AttachmentDto> list = new ListView<>();
+        Label status = new Label();
+        EvidenceViewer.install(list, status::setText);
+        list.getItems().setAll(attachments);
+        list.setPrefWidth(260);
+
+        StackPane preview = new StackPane(new Label(attachments.isEmpty() ? "" : "Chọn một minh chứng để xem"));
+        preview.setPrefSize(640, 520);
+        list.getSelectionModel().selectedItemProperty().addListener((obs, o, a) -> showItem(a, list, preview, status));
+
+        HBox body = new HBox(8, list, preview);
+        HBox.setHgrow(preview, Priority.ALWAYS);
+        VBox root = new VBox(8, body, status);
+        VBox.setVgrow(body, Priority.ALWAYS);
         root.setPadding(new Insets(6));
-        if (resultId != null) {
-            Button add = new Button("Thêm ảnh...");
+
+        if (resultId != null || lockReason != null) {
+            Button add = new Button("Thêm minh chứng...");
+            HBox bar = new HBox(8, add);
+            bar.setAlignment(Pos.CENTER_LEFT);
+            EvidenceViewer.lock(add, bar, resultId == null ? lockReason : null);
             add.setOnAction(e -> {
-                List<Path> files = chooseImages(dialog.getDialogPane().getScene().getWindow());
+                List<Path> files = EvidenceViewer.choose(dialog.getDialogPane().getScene().getWindow());
                 if (files.isEmpty()) {
                     return;
                 }
+                List<String> errors = EvidenceViewer.validate(files);
+                if (!errors.isEmpty()) {
+                    Alerts.error(String.join("\n", errors));
+                    return;
+                }
                 add.setDisable(true);
-                FxAsync.run(() -> {
-                    files.forEach(f -> TestRunApi.uploadEvidence(resultId, f));
-                    return files.size();
-                }, n -> {
-                    Alerts.info("Đã thêm " + n + " ảnh minh chứng");
+                status.setText("Đang tải lên " + files.size() + " tệp...");
+                FxAsync.run(() -> upload(resultId, files), result -> {
+                    if (result.error() != null) {
+                        // tep da tai len van giu; bao tep loi, cho thu lai
+                        add.setDisable(false);
+                        status.setText("");
+                        Alerts.error((result.uploaded() == 0 ? "" : "Đã thêm " + result.uploaded()
+                                + " minh chứng. ") + result.error());
+                        if (result.uploaded() == 0) {
+                            return;
+                        }
+                    } else {
+                        Alerts.info("Đã thêm " + result.uploaded() + " minh chứng");
+                    }
                     dialog.close();
                     if (onChanged != null) {
                         onChanged.run();
                     }
                 });
             });
-            HBox bar = new HBox(8, add);
-            bar.setAlignment(Pos.CENTER_LEFT);
             root.getChildren().add(0, bar);
         }
         dialog.getDialogPane().setContent(root);
-
-        if (!attachmentIds.isEmpty()) {
-            FxAsync.run(() -> {
-                List<byte[]> images = new ArrayList<>();
-                attachmentIds.forEach(id -> images.add(TestRunApi.downloadAttachment(id)));
-                return images;
-            }, images -> {
-                Pagination pages = new Pagination(images.size(), 0);
-                pages.setPageFactory(i -> page(images.get(i), attachmentIds.get(i)));
-                holder.getChildren().setAll(pages);
-            });
+        if (!attachments.isEmpty()) {
+            list.getSelectionModel().selectFirst();
         }
         dialog.showAndWait();
     }
 
-    /** Chon nhieu anh tu may (PNG/JPEG/GIF/WEBP). */
-    static List<Path> chooseImages(Window owner) {
-        FileChooser chooser = new FileChooser();
-        chooser.setTitle("Chọn ảnh minh chứng");
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(
-                "Ảnh (*.png, *.jpg, *.jpeg, *.gif, *.webp)", "*.png", "*.jpg", "*.jpeg", "*.gif", "*.webp"));
-        List<File> files = chooser.showOpenMultipleDialog(owner);
-        return files == null ? List.of() : files.stream().map(File::toPath).toList();
+    private record Uploaded(int uploaded, String error) {
     }
 
-    private static javafx.scene.Node page(byte[] bytes, Long id) {
+    /** Tai len lan luot; dung o tep loi dau tien (cac tep truoc do da luu). Chay ngoai UI thread. */
+    private static Uploaded upload(long resultId, List<Path> files) {
+        int done = 0;
+        for (Path f : files) {
+            try {
+                TestRunApi.uploadEvidence(resultId, f);
+                done++;
+            } catch (ApiException e) {
+                return new Uploaded(done, "Không tải lên được '" + f.getFileName() + "': " + e.getMessage());
+            }
+        }
+        return new Uploaded(done, null);
+    }
+
+    /**
+     * Anh: tai ve va xem ngay trong hop thoai. Video: hien nut mo (bam vao video trong danh sach cung mo) -
+     * khong tu tai khi chi di chuyen lua chon.
+     */
+    private static void showItem(AttachmentDto a, ListView<AttachmentDto> list, StackPane preview, Label status) {
+        if (a == null) {
+            preview.getChildren().setAll(new Label(""));
+            return;
+        }
+        if (EvidenceFiles.kindOf(a) == EvidenceFiles.Kind.VIDEO) {
+            Button open = new Button("Mở video");
+            open.getStyleClass().add("primary");
+            open.setOnAction(e -> EvidenceViewer.openVideo(a, status::setText));
+            VBox box = new VBox(8, new Label("Video " + EvidenceFiles.label(a)), open,
+                    new Label("Video được tải về tệp tạm và mở bằng trình phát mặc định của máy."));
+            box.setAlignment(Pos.CENTER);
+            preview.getChildren().setAll(box);
+            return;
+        }
+        preview.getChildren().setAll(new Label("Đang tải..."));
+        FxAsync.run(() -> TestRunApi.downloadAttachment(a.id()), bytes -> {
+            if (Objects.equals(list.getSelectionModel().getSelectedItem(), a)) {
+                preview.getChildren().setAll(imagePage(bytes, a));
+            }
+        });
+    }
+
+    private static Node imagePage(byte[] bytes, AttachmentDto a) {
         Image image = new Image(new ByteArrayInputStream(bytes));
         if (image.isError()) {
             // vd. WEBP: JavaFX khong hien thi duoc
-            return new Label("Không hiển thị được ảnh #" + id + " (định dạng không hỗ trợ xem trước)");
+            return new Label("Không hiển thị được ảnh " + EvidenceFiles.label(a) + " (định dạng không hỗ trợ xem trước)");
         }
         ImageView view = new ImageView(image);
         view.setPreserveRatio(true);
-        view.setFitWidth(Math.min(image.getWidth(), 800));
+        view.setFitWidth(Math.min(image.getWidth(), 620));
         ScrollPane scroll = new ScrollPane(view);
         scroll.setFitToWidth(true);
         return scroll;

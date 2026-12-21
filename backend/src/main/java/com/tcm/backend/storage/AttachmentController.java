@@ -20,7 +20,10 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.nio.charset.StandardCharsets;
 
-/** TV3 - Anh minh chung (Test Result / Bug). Chi thanh vien du an cua doi tuong chu moi truy cap duoc. */
+/**
+ * TV3 - Minh chung anh / video (Test Result / Bug). Chi thanh vien du an cua doi tuong chu moi truy cap duoc.
+ * Tai ve tra FileSystemResource -> Spring stream tung khoi tu dia (ho tro ca Range), khong doc ca tep vao RAM.
+ */
 @RestController
 @RequestMapping(ApiPaths.ATTACHMENTS)
 @RequiredArgsConstructor
@@ -39,7 +42,8 @@ public class AttachmentController {
     public ResponseEntity<Resource> download(@PathVariable Long id) {
         Attachment a = storageService.get(id);
         return ResponseEntity.ok()
-                .contentType(MediaType.parseMediaType(a.getContentType()))
+                .contentType(a.getContentType() == null ? MediaType.APPLICATION_OCTET_STREAM
+                        : MediaType.parseMediaType(a.getContentType()))
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline()
                         .filename(a.getFileName(), StandardCharsets.UTF_8).build().toString())
                 .body(storageService.load(a));

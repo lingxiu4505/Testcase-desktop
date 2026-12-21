@@ -57,6 +57,17 @@ public final class BugActions {
         return bug != null && role != null && role != Role.ADMIN;
     }
 
+    /** Ly do khoa nut "Thêm minh chứng" (hien tooltip); null = duoc them. */
+    public static String attachLockReason(BugDto bug, Role role) {
+        if (role == Role.ADMIN) {
+            return "Admin chỉ được xem minh chứng";
+        }
+        if (bug == null) {
+            return "Chọn một lỗi để thêm minh chứng";
+        }
+        return canAttach(bug, role) ? null : "Bạn không có quyền thêm minh chứng";
+    }
+
     public static boolean isAssignee(BugDto bug, Long userId) {
         return bug != null && userId != null && Objects.equals(bug.assigneeId(), userId);
     }

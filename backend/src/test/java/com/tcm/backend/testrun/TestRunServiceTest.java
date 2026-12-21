@@ -3,7 +3,6 @@ package com.tcm.backend.testrun;
 import com.tcm.backend.project.Project;
 import com.tcm.backend.project.ProjectAccess;
 import com.tcm.backend.shared.BusinessException;
-import com.tcm.backend.storage.AttachmentRepository;
 import com.tcm.backend.testcase.TestCase;
 import com.tcm.backend.testcase.TestCaseService;
 import com.tcm.backend.user.User;
@@ -39,7 +38,6 @@ class TestRunServiceTest {
 
     private final TestRunRepository runRepo = mock(TestRunRepository.class);
     private final TestResultRepository resultRepo = mock(TestResultRepository.class);
-    private final AttachmentRepository attachmentRepo = mock(AttachmentRepository.class);
     private final ProjectAccess projectAccess = mock(ProjectAccess.class);
     private final TestCaseService testCaseService = mock(TestCaseService.class);
     private final AtomicLong ids = new AtomicLong(100);
@@ -51,7 +49,7 @@ class TestRunServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new TestRunService(runRepo, resultRepo, attachmentRepo, projectAccess, testCaseService,
+        service = new TestRunService(runRepo, resultRepo, projectAccess, testCaseService,
                 mock(com.tcm.backend.storage.FileStorageService.class));
         tester = withId(new User(), 5L);
         tester.setRole(Role.TESTER);

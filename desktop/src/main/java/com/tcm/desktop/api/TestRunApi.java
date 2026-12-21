@@ -8,11 +8,13 @@ import com.tcm.common.dto.TestRunDto;
 import com.tcm.common.enums.TestRunStatus;
 import com.tcm.common.enums.TestStatus;
 
+import java.io.IOException;
+import java.net.http.HttpResponse;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 
-/** TV3 - Goi REST thuc thi kiem thu (SRS 3.6) + anh minh chung. Goi tu UI phai boc trong FxAsync.run(...). */
+/** TV3 - Goi REST thuc thi kiem thu (SRS 3.6) + minh chung anh / video. Goi tu UI phai boc trong FxAsync.run(...). */
 public final class TestRunApi {
 
     private TestRunApi() {
@@ -50,16 +52,27 @@ public final class TestRunApi {
         return ApiClient.put(base(projectId) + "/results/" + resultId, body, new TypeReference<>() { });
     }
 
-    // ------------------------------------------------------------------ Anh minh chung
+    // ------------------------------------------------------------------ Minh chung (anh / video)
 
-    /** Tai anh minh chung len cho 1 ket qua thuc thi; tra ve id tep. */
-    public static Long uploadEvidence(long resultId, Path image) {
-        return TestCaseApi.uploadFile(ApiPaths.ATTACHMENTS + "?ownerType=TEST_RESULT&ownerId=" + resultId,
-                image, imageContentType(image.getFileName().toString()), new TypeReference<>() { });
+    /** Tai minh chung (anh hoac video) len cho 1 ket qua thuc thi; tep doc dan tu dia, tra ve id tep. */
+    public static Long uploadEvidence(long resultId, Path file) {
+        HttpResponse<byte[]> res = BugApi.postFile(ApiPaths.ATTACHMENTS + "?ownerType=TEST_RESULT&ownerId=" + resultId,
+                file, evidenceContentType(file.getFileName().toString()));
+        try {
+            return ApiClient.JSON.readValue(res.body(), Long.class);
+        } catch (IOException e) {
+            throw new ApiException(res.statusCode(), "BAD_RESPONSE", "Phản hồi từ máy chủ không hợp lệ");
+        }
     }
 
+    /** Noi dung anh (<= 20MB) de xem truoc; video dung downloadAttachmentTo. */
     public static byte[] downloadAttachment(long attachmentId) {
         return TestCaseApi.downloadBytes(ApiPaths.ATTACHMENTS + "/" + attachmentId);
+    }
+
+    /** Tai minh chung ve tep (ghi dan xuong dia, khong doc ca tep vao RAM). */
+    public static Path downloadAttachmentTo(long attachmentId, Path target) {
+        return BugApi.downloadAttachmentTo(attachmentId, target);
     }
 
     public static void deleteAttachment(long attachmentId) {
@@ -82,6 +95,21 @@ public final class TestRunApi {
             return "image/webp";
         }
         return "application/octet-stream";
+    }
+
+    /**
+     * Content-Type minh chung theo duoi tep: anh nhu imageContentType, them video MP4/M4V/WEBM.
+     * Chi la goi y - backend nhan dang lai bang noi dung tep (magic bytes).
+     */
+    public static String evidenceContentType(String fileName) {
+        String name = fileName.toLowerCase(Locale.ROOT);
+        if (name.endsWith(".mp4") || name.endsWith(".m4v")) {
+            return "video/mp4";
+        }
+        if (name.endsWith(".webm")) {
+            return "video/webm";
+        }
+        return imageContentType(fileName);
     }
 
     // ------------------------------------------------------------------ Bug tu ket qua Fail

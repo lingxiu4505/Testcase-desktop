@@ -1,6 +1,7 @@
 package com.tcm.backend.shared;
 
 import com.tcm.common.api.ApiError;
+import com.tcm.common.dto.AttachmentDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 import java.time.Instant;
@@ -18,6 +20,10 @@ import java.util.List;
 /** Moi loi deu tra ve ApiError de desktop hien thong bao than thien (NFR07). */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    static final String FILE_TOO_LARGE_MESSAGE = "Tệp quá lớn - ảnh tối đa "
+            + AttachmentDto.MAX_IMAGE_BYTES / (1024 * 1024) + "MB, video tối đa "
+            + AttachmentDto.MAX_VIDEO_BYTES / (1024 * 1024) + "MB";
 
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ApiError> handleBusiness(BusinessException ex) {
@@ -55,6 +61,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiError> handleUnreadable(HttpMessageNotReadableException ex) {
         return build(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Nội dung yêu cầu không đúng định dạng", List.of());
+    }
+
+    /** Tep vuot gioi han multipart (spring.servlet.multipart) - truoc day roi vao 500. */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiError> handleMaxUpload(MaxUploadSizeExceededException ex) {
+        return build(HttpStatus.PAYLOAD_TOO_LARGE, "FILE_TOO_LARGE", FILE_TOO_LARGE_MESSAGE, List.of());
     }
 
     @ExceptionHandler(AccessDeniedException.class)

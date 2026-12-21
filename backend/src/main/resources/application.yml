@@ -1,5 +1,9 @@
 server:
   port: ${SERVER_PORT:8080}
+  tomcat:
+    # Tep vuot gioi han multipart: Tomcat doc bo phan con lai (toi da gia tri nay) de client nhan duoc 413
+    # thay vi bi ngat ket noi (mac dinh 2MB).
+    max-swallow-size: 200MB
 
 spring:
   application:
@@ -22,8 +26,10 @@ spring:
     out-of-order: ${FLYWAY_OUT_OF_ORDER:true}
   servlet:
     multipart:
-      max-file-size: 20MB
-      max-request-size: 25MB
+      # Video minh chung toi da 100MB; anh toi da 20MB duoc kiem rieng trong FileStorageService.
+      # Vuot gioi han -> 413 FILE_TOO_LARGE (GlobalExceptionHandler).
+      max-file-size: 100MB
+      max-request-size: 105MB
 
 tcm:
   security:

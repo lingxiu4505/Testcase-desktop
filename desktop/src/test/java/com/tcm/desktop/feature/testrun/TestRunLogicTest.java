@@ -58,6 +58,13 @@ class TestRunLogicTest {
         assertEquals(2, errors.size());
         assertTrue(errors.get(0).contains("bao-cao.pdf"));
         assertTrue(errors.get(1).contains("vượt quá 20MB"));
+        // video: toi da 100MB, .mov khong ho tro
+        assertTrue(ExecutionInput.validate(TestStatus.PASS, null, List.of(Path.of("quay.mp4")),
+                List.of(ExecutionInput.MAX_VIDEO_BYTES)).isEmpty());
+        assertEquals(List.of("'quay.mp4': video vượt quá 100MB (tệp của bạn: 100,1 MB)"),
+                ExecutionInput.validate(TestStatus.PASS, null, List.of(Path.of("quay.mp4")),
+                        List.of(ExecutionInput.MAX_VIDEO_BYTES + 1)));
+        assertEquals(1, ExecutionInput.validate(TestStatus.PASS, null, List.of(Path.of("quay.mov")), null).size());
     }
 
     @Test
@@ -88,7 +95,7 @@ class TestRunLogicTest {
         assertTrue(bug.description().contains("Kết quả mong đợi:\nVao trang chu"));
         assertTrue(bug.description().contains("Kết quả thực tế:\nLoi 500"));
         assertTrue(bug.description().contains("Ghi chú của Tester:\nChi loi tren Chrome"));
-        assertTrue(bug.description().contains("2 ảnh"));
+        assertTrue(bug.description().contains("Minh chứng: 2 tệp"));
         assertEquals("Điều kiện tiên quyết:\nCo tai khoan\n\nCác bước:\n1. Nhap\n2. Bam\n\nDữ liệu kiểm thử:\nadmin/123",
                 bug.stepsToReproduce());
     }
@@ -104,7 +111,7 @@ class TestRunLogicTest {
         assertTrue(bug.title().endsWith("..."));
         assertEquals(Priority.MEDIUM, bug.priority());
         assertNull(bug.testResultId());
-        assertFalse(bug.description().contains("Ảnh minh chứng"));
+        assertFalse(bug.description().contains("Minh chứng:"));
     }
 
     @Test

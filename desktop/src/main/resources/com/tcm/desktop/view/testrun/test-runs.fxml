@@ -36,7 +36,7 @@
             <HBox spacing="8" alignment="CENTER_LEFT">
                 <ComboBox fx:id="resultFilter" prefWidth="140"/>
                 <Button fx:id="executeButton" text="Thực thi..." styleClass="primary" onAction="#onExecute"/>
-                <Button fx:id="evidenceButton" text="Ảnh minh chứng" onAction="#onEvidence"/>
+                <Button fx:id="evidenceButton" text="Minh chứng" onAction="#onEvidence"/>
                 <Button fx:id="bugButton" text="Tạo Bug" onAction="#onCreateBug"/>
                 <Button fx:id="historyButton" text="Lịch sử TC" onAction="#onHistory"/>
             </HBox>
@@ -50,7 +50,7 @@
                         <TableColumn fx:id="actualCol" text="Kết quả thực tế" prefWidth="200"/>
                         <TableColumn fx:id="testerCol" text="Tester" prefWidth="120"/>
                         <TableColumn fx:id="executedCol" text="Thời gian" prefWidth="115"/>
-                        <TableColumn fx:id="imagesCol" text="Ảnh" prefWidth="40"/>
+                        <TableColumn fx:id="imagesCol" text="Minh chứng" prefWidth="80"/>
                     </columns>
                     <placeholder>
                         <Label text="Chọn đợt kiểm thử bên trái để xem và nhập kết quả"/>

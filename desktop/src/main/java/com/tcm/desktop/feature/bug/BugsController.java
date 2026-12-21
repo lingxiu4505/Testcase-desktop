@@ -1,5 +1,6 @@
 package com.tcm.desktop.feature.bug;
 
+import com.tcm.common.dto.AttachmentDto;
 import com.tcm.common.dto.BugDto;
 import com.tcm.common.dto.BugHistoryDto;
 import com.tcm.common.dto.ProjectDto;
@@ -12,6 +13,8 @@ import com.tcm.desktop.api.ApiException;
 import com.tcm.desktop.api.BugApi;
 import com.tcm.desktop.api.ProjectApi;
 import com.tcm.desktop.feature.bug.BugDialogs.Choice;
+import com.tcm.desktop.feature.testrun.EvidenceFiles;
+import com.tcm.desktop.feature.testrun.EvidenceViewer;
 import com.tcm.desktop.session.Session;
 import com.tcm.desktop.util.Alerts;
 import com.tcm.desktop.util.FxAsync;
@@ -25,7 +28,6 @@ import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
@@ -35,10 +37,10 @@ import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
-import javafx.stage.FileChooser;
+import javafx.scene.layout.StackPane;
 
 import java.io.ByteArrayInputStream;
-import java.io.File;
+import java.nio.file.Path;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -87,8 +89,9 @@ public class BugsController {
     @FXML private TableColumn<BugHistoryDto, String> histToCol;
     @FXML private TableColumn<BugHistoryDto, String> histByCol;
     @FXML private TableColumn<BugHistoryDto, String> histCommentCol;
-    @FXML private ListView<Long> attachmentList;
+    @FXML private ListView<AttachmentDto> attachmentList;
     @FXML private Button attachButton;
+    @FXML private StackPane attachButtonHolder;
     @FXML private ImageView preview;
     @FXML private Label statusLabel;
 
@@ -127,14 +130,8 @@ public class BugsController {
         histByCol.setCellValueFactory(c -> text(c.getValue().changedByName()));
         histCommentCol.setCellValueFactory(c -> text(c.getValue().comment()));
 
-        attachmentList.setCellFactory(lv -> new ListCell<>() {
-            @Override
-            protected void updateItem(Long id, boolean empty) {
-                super.updateItem(id, empty);
-                setText(empty || id == null ? null : "Ảnh #" + id);
-            }
-        });
-        attachmentList.getSelectionModel().selectedItemProperty().addListener((obs, o, id) -> showImage(id));
+        EvidenceViewer.install(attachmentList, statusLabel::setText);
+        attachmentList.getSelectionModel().selectedItemProperty().addListener((obs, o, a) -> showEvidence(a));
 
         List<FilterOption<BugStatus>> statuses = new ArrayList<>();
         statuses.add(new FilterOption<>(null, "(Tất cả)"));
@@ -290,20 +287,43 @@ public class BugsController {
         if (projectId == null || bug == null) {
             return;
         }
-        FileChooser chooser = new FileChooser();
-        chooser.setTitle("Chọn ảnh minh chứng");
-        chooser.getExtensionFilters().add(
-                new FileChooser.ExtensionFilter("Ảnh (*.png, *.jpg, *.gif, *.webp)",
-                        "*.png", "*.jpg", "*.jpeg", "*.gif", "*.webp"));
-        File file = chooser.showOpenDialog(table.getScene().getWindow());
-        if (file == null) {
+        List<Path> files = EvidenceViewer.choose(table.getScene().getWindow());
+        if (files.isEmpty()) {
             return;
         }
-        statusLabel.setText("Đang tải ảnh " + file.getName() + "...");
-        FxAsync.run(() -> BugApi.attach(projectId, bug.id(), file.toPath()), saved -> {
-            replace(saved);
-            attachmentList.getSelectionModel().selectLast();
-            statusLabel.setText("Đã đính kèm " + file.getName() + " vào " + saved.code());
+        List<String> errors = EvidenceViewer.validate(files);
+        if (!errors.isEmpty()) {
+            Alerts.error(String.join("\n", errors));
+            return;
+        }
+        attachButton.setDisable(true);
+        statusLabel.setText("Đang tải lên " + files.size() + " minh chứng...");
+        FxAsync.run(() -> {
+            // tai lan luot, dung o tep loi dau tien; tep da tai len van hien trong danh sach
+            BugDto saved = null;
+            int done = 0;
+            for (Path f : files) {
+                try {
+                    saved = BugApi.attach(projectId, bug.id(), f);
+                    done++;
+                } catch (ApiException e) {
+                    return new Attached(saved, done, "Không tải lên được '" + f.getFileName() + "': " + e.getMessage());
+                }
+            }
+            return new Attached(saved, done, null);
+        }, result -> {
+            if (result.bug() != null) {
+                update(result.bug());
+                statusLabel.setText("Đã đính kèm " + result.uploaded() + " minh chứng vào " + result.bug().code());
+            } else {
+                statusLabel.setText("");
+            }
+            // mo lai nut theo loi dang chon (co the nguoi dung da chuyen sang loi khac khi dang tai)
+            EvidenceViewer.lock(attachButton, attachButtonHolder,
+                    BugActions.attachLockReason(table.getSelectionModel().getSelectedItem(), role()));
+            if (result.error() != null) {
+                Alerts.error(result.error());
+            }
         });
     }
 
@@ -313,7 +333,7 @@ public class BugsController {
         Long me = Session.user() == null ? null : Session.user().id();
         editButton.setDisable(!BugActions.canEdit(bug, me, role()));
         assignButton.setDisable(!BugActions.canAssign(bug, role()));
-        attachButton.setDisable(!BugActions.canAttach(bug, role()));
+        EvidenceViewer.lock(attachButton, attachButtonHolder, BugActions.attachLockReason(bug, role()));
         transitionButtons.getChildren().clear();
         preview.setImage(null);
         if (bug == null) {
@@ -336,7 +356,7 @@ public class BugsController {
             transitionButtons.getChildren().add(new Label(waitingFor(bug)));
         }
         detailArea.setText(describe(bug));
-        attachmentList.getItems().setAll(bug.attachmentIds() == null ? List.of() : bug.attachmentIds());
+        attachmentList.getItems().setAll(EvidenceFiles.of(bug.attachments(), bug.attachmentIds()));
         loadHistory(bug);
     }
 
@@ -353,14 +373,21 @@ public class BugsController {
         });
     }
 
-    private void showImage(Long attachmentId) {
+    /** Anh: xem ngay o khung ben phai. Video: bam vao (hoac Enter) de tai ve tep tam va mo bang trinh phat. */
+    private void showEvidence(AttachmentDto a) {
         preview.setImage(null);
-        if (attachmentId == null) {
+        if (a == null) {
             return;
         }
-        FxAsync.run(() -> BugApi.downloadAttachment(attachmentId), bytes -> {
-            if (Objects.equals(attachmentList.getSelectionModel().getSelectedItem(), attachmentId)) {
+        if (EvidenceViewer.isVideo(a)) {
+            statusLabel.setText("Video " + EvidenceFiles.label(a) + " - bấm vào video (hoặc Enter) để mở");
+            return;
+        }
+        statusLabel.setText("Đang tải ảnh " + EvidenceFiles.label(a) + "...");
+        FxAsync.run(() -> BugApi.downloadAttachment(a.id()), bytes -> {
+            if (Objects.equals(attachmentList.getSelectionModel().getSelectedItem(), a)) {
                 preview.setImage(new Image(new ByteArrayInputStream(bytes)));
+                statusLabel.setText("");
             }
         });
     }
@@ -408,6 +435,25 @@ public class BugsController {
     }
 
     /** Thay loi trong danh sach bang ban moi tu backend va giu lua chon. */
+    private record Attached(BugDto bug, int uploaded, String error) {
+    }
+
+    /** Cap nhat 1 loi trong bang ma khong doi lua chon (vd. tai minh chung xong khi nguoi dung da chon loi khac). */
+    private void update(BugDto saved) {
+        BugDto selected = table.getSelectionModel().getSelectedItem();
+        if (selected != null && Objects.equals(selected.id(), saved.id())) {
+            replace(saved);
+            return;
+        }
+        for (int i = 0; i < items.size(); i++) {
+            if (Objects.equals(items.get(i).id(), saved.id())) {
+                items.set(i, saved);
+                break;
+            }
+        }
+        reselect(selected == null ? null : selected.id());
+    }
+
     private void replace(BugDto saved) {
         for (int i = 0; i < items.size(); i++) {
             if (Objects.equals(items.get(i).id(), saved.id())) {

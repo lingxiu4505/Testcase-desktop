@@ -33,8 +33,8 @@ Mọi thao tác dưới đây đều yêu cầu người dùng thuộc dự án 
 | Tự nhận / trả lại Test Case (`/test-cases/claim`, `/release`) | ✗ | ✓ (**) | ✓ | ✗ |
 | Tạo, chạy Test Run, ghi kết quả | ✗ | ✓ | ✓ | ✗ |
 | Xóa Test Run | ✗ | ✓ | ✗ | ✗ |
-| Tải ảnh minh chứng | ✗ | ✓ | ✓ | ✓ |
-| Xóa ảnh minh chứng | ✗ | ✓ (mọi ảnh) | ảnh của mình | ảnh của mình |
+| Tải lên minh chứng (ảnh, video) | ✗ | ✓ | ✓ | ✓ |
+| Xóa minh chứng | ✗ | ✓ (mọi tệp) | tệp của mình | tệp của mình |
 | Tạo Bug, phân công Developer, chuyển Kiểm thử lại / Đóng / Mở lại | ✗ | ✓ | ✓ | ✗ |
 | Sửa nội dung Bug | ✗ | ✓ | người báo lỗi | ✗ |
 | Chuyển Bug sang Đang xử lý / Đã sửa | ✗ | ✗ | ✗ | Developer được giao |
@@ -52,10 +52,18 @@ Mọi thao tác dưới đây đều yêu cầu người dùng thuộc dự án 
 | | `canEditRequirements`, `canDeleteRequirements`, `canUseAi` | `@PreAuthorize` của `RequirementController`, `AiController` |
 | `testcase/TestCaseService` | `checkEdit` | Ghi Test Case và Test Run: PM, Tester (lỗi `TESTCASE_FORBIDDEN`) |
 | `bug/BugService` | `requireQa`, chặn Admin trong `transition`, `update`, `attach` | Bug (lỗi `BUG_FORBIDDEN`) |
-| `storage/FileStorageService` | chặn Admin trong `store`, `delete` | Ảnh minh chứng (lỗi `ATTACHMENT_FORBIDDEN`) |
+| `storage/FileStorageService` | chặn Admin trong `store`, `delete` | Minh chứng ảnh/video (lỗi `ATTACHMENT_FORBIDDEN`) |
 | Desktop `feature/auth/MenuAccess`, `feature/bug/BugActions` | | Chỉ ẩn/hiện nút; backend vẫn kiểm tra lại |
 
 `common/enums/BugActor` giữ nguyên quy tắc cũ, vì `common/` chỉ được thêm, không được đổi logic. Việc chặn Admin với Bug nằm trong `BugService` và `BugActions`.
+
+## Minh chứng (ảnh, video) – SRS 3.6/3.7
+
+- Quyền như bảng trên, áp dụng chung cho ảnh và video. Admin chỉ xem: tải lên/xóa → 403 `ATTACHMENT_FORBIDDEN` "Admin chỉ được xem minh chứng, …" (đính kèm qua API Bug → `BUG_FORBIDDEN`).
+- Loại tệp nhận dạng bằng **magic bytes**, không tin đuôi tệp/Content-Type của client: PNG, JPEG, GIF, WEBP; WEBM (`1A 45 DF A3` và DocType `webm` – chặn Matroska `.mkv`); MP4 (`ftyp` ở byte 4–7 và brand MP4 ở byte 8–11). Từ chối `.mov` (brand `qt  `) và âm thanh có brand `M4A `/`M4B ` (tệp âm thanh dùng brand chung `isom`/`mp42` không phân biệt được chỉ bằng đầu tệp). `content_type` lưu DB theo loại nhận dạng được.
+- Dung lượng: ảnh ≤ 20MB, video ≤ 100MB (kiểm trong `FileStorageService`, lỗi 413 `FILE_TOO_LARGE`, vd. "Video vượt quá 100MB (tệp của bạn: 135MB)"). Multipart đặt 100MB/105MB; vượt → 413 `FILE_TOO_LARGE` (`GlobalExceptionHandler`).
+- `BugDto`/`TestResultDto` có thêm `attachments` (`AttachmentDto`: id, tên tệp, loại, dung lượng), vẫn giữ `attachmentIds`.
+- Desktop: nút "Thêm minh chứng..." bị khóa có tooltip nêu lý do (`BugActions.attachLockReason`, `EvidenceFiles.testRunLockReason`). Bấm vào video (hoặc Enter) → tải về tệp tạm rồi mở bằng trình phát mặc định của máy; chỉ di chuyển lựa chọn bằng phím mũi tên thì không mở.
 
 ## AI
 

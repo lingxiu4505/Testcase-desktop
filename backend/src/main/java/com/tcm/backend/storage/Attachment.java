@@ -13,7 +13,7 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
-/** Anh minh chung dinh kem Test Result hoac Bug. */
+/** Minh chung (anh / video) dinh kem Test Result hoac Bug. */
 @Getter
 @Setter
 @Entity

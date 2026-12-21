@@ -144,7 +144,7 @@ final class TestRunDialogs {
 
     // ------------------------------------------------------------------ Thuc thi
 
-    /** Nhap ket qua thuc thi 1 Test Case: trang thai, ket qua thuc te, ghi chu, anh minh chung. */
+    /** Nhap ket qua thuc thi 1 Test Case: trang thai, ket qua thuc te, ghi chu, minh chung (anh / video). */
     static Optional<ExecutionInput> execute(TestCaseDto tc, TestResultDto current) {
         Dialog<ExecutionInput> dialog = new Dialog<>();
         dialog.setTitle("Thực thi Test Case");
@@ -178,12 +178,13 @@ final class TestRunDialogs {
 
         ListView<Path> evidence = new ListView<>();
         evidence.setPrefHeight(90);
-        evidence.setPlaceholder(new Label("Chưa chọn ảnh minh chứng"));
-        Button addImage = new Button("Thêm ảnh...");
+        evidence.setPlaceholder(new Label("Chưa chọn minh chứng"));
+        evidence.setCellFactory(lv -> EvidenceViewer.fileCell());
+        Button addImage = new Button("Thêm minh chứng...");
         addImage.setOnAction(e -> evidence.getItems().addAll(
-                EvidenceDialog.chooseImages(dialog.getDialogPane().getScene().getWindow()).stream()
+                EvidenceViewer.choose(dialog.getDialogPane().getScene().getWindow()).stream()
                         .filter(p -> !evidence.getItems().contains(p)).toList()));
-        Button removeImage = new Button("Bỏ ảnh");
+        Button removeImage = new Button("Bỏ tệp");
         removeImage.disableProperty().bind(evidence.getSelectionModel().selectedItemProperty().isNull());
         removeImage.setOnAction(e -> evidence.getItems().remove(evidence.getSelectionModel().getSelectedItem()));
 
@@ -191,7 +192,7 @@ final class TestRunDialogs {
         grid.addRow(0, new Label("Trạng thái *"), statuses);
         grid.addRow(1, new Label("Kết quả thực tế"), actual);
         grid.addRow(2, new Label("Ghi chú"), note);
-        grid.addRow(3, new Label("Ảnh minh chứng"), new VBox(6, new HBox(8, addImage, removeImage), evidence));
+        grid.addRow(3, new Label("Minh chứng"), new VBox(6, new HBox(8, addImage, removeImage), evidence));
         Label errors = errorLabel();
         VBox root = new VBox(8, info, grid, errors);
         VBox.setVgrow(info, Priority.ALWAYS);

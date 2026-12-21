@@ -7,6 +7,7 @@ import com.tcm.backend.shared.BusinessException;
 import com.tcm.backend.shared.CurrentUser;
 import com.tcm.backend.testrun.TestResultRepository;
 import com.tcm.backend.user.User;
+import com.tcm.common.dto.AttachmentDto;
 import com.tcm.common.enums.Role;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
@@ -18,20 +19,37 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
 /**
- * Luu tep tren dia cua server; DB chi giu metadata. Anh minh chung gan voi Test Result hoac Bug:
+ * Luu tep tren dia cua server; DB chi giu metadata. Minh chung (anh PNG/JPEG/GIF/WEBP toi da 20MB,
+ * video MP4/WEBM toi da 100MB) gan voi Test Result hoac Bug; loai tep nhan dang bang magic bytes:
  * nguoi dung phai thuoc du an cua doi tuong do moi tai len / xem / xoa duoc.
  */
 @Service
 public class FileStorageService {
 
-    static final Set<String> ALLOWED = Set.of("image/png", "image/jpeg", "image/gif", "image/webp");
+    /**
+     * Brand chinh (byte 8-11) cua tep MP4 video; khong co "qt  " (.mov) va "M4A " / "M4B " (am thanh).
+     * Luu y: tep am thanh dung brand chung (isom, mp42) khong phan biet duoc chi bang dau tep.
+     */
+    static final Set<String> MP4_BRANDS = Set.of(
+            "isom", "iso2", "iso3", "iso4", "iso5", "iso6", "mp41", "mp42", "avc1", "dash",
+            "M4V ", "M4VH", "M4VP", "mmp4", "MSNV");
+    static final String UNSUPPORTED_MESSAGE =
+            "Tệp không phải minh chứng hợp lệ - chỉ chấp nhận ảnh PNG/JPEG/GIF/WEBP hoặc video MP4/WEBM";
+    /** Du dai de doc DocType trong EBML header cua WEBM (thuong nam trong ~40 byte dau). */
+    private static final int HEAD_BYTES = 64;
+    private static final long MB = 1024L * 1024;
     static final int MAX_FILE_NAME_LENGTH = 255;
 
     private final Path root;
@@ -57,21 +75,17 @@ public class FileStorageService {
         if (CurrentUser.get().getRole() == Role.ADMIN) {
             // Admin quan tri he thong, chi xem minh chung
             throw new BusinessException(HttpStatus.FORBIDDEN, "ATTACHMENT_FORBIDDEN",
-                    "Admin chỉ được xem ảnh minh chứng, không tải lên");
+                    "Admin chỉ được xem minh chứng, không tải lên");
         }
         if (file == null || file.isEmpty()) {
             throw BusinessException.badRequest("EMPTY_FILE", "Tệp rỗng");
         }
-        String declared = file.getContentType();
-        if (declared == null || !ALLOWED.contains(declared)) {
-            throw BusinessException.badRequest("UNSUPPORTED_FILE", "Chỉ chấp nhận ảnh PNG/JPEG/GIF/WEBP");
+        // Khong tin duoi tep / Content-Type do client khai -> doc "chu ky" o dau tep
+        MediaType type = detectType(readHead(file));
+        if (type == null) {
+            throw BusinessException.badRequest("UNSUPPORTED_FILE", UNSUPPORTED_MESSAGE);
         }
-        // Content-Type do nguoi gui tu khai -> doc "chu ky" o dau tep de chac la anh that
-        String contentType = detectImageType(readHead(file));
-        if (contentType == null) {
-            throw BusinessException.badRequest("UNSUPPORTED_FILE",
-                    "Tệp không phải ảnh hợp lệ - chỉ chấp nhận ảnh PNG/JPEG/GIF/WEBP");
-        }
+        checkSize(type, file.getSize());
         String originalName = displayName(file.getOriginalFilename());
         String stored = UUID.randomUUID() + "-" + safeName(originalName);
         try {
@@ -84,10 +98,30 @@ public class FileStorageService {
         a.setOwnerId(ownerId);
         a.setFileName(originalName);
         a.setStoragePath(stored);
-        a.setContentType(contentType);
+        a.setContentType(type.mime());
         a.setSizeBytes(file.getSize());
         a.setUploadedBy(CurrentUser.get());
         return attachmentRepository.save(a);
+    }
+
+    /**
+     * Minh chung cua nhieu doi tuong chu (Bug / Test Result) theo thu tu tai len, nhom theo ownerId.
+     * Dung cho BugDto / TestResultDto (danh sach attachments + attachmentIds).
+     */
+    @Transactional(readOnly = true)
+    public Map<Long, List<AttachmentDto>> attachmentsOf(Attachment.OwnerType ownerType, Collection<Long> ownerIds) {
+        if (ownerIds == null || ownerIds.isEmpty()) {
+            return Map.of();
+        }
+        Map<Long, List<AttachmentDto>> result = new HashMap<>();
+        for (Attachment a : attachmentRepository.findByOwnerTypeAndOwnerIdInOrderByIdAsc(ownerType, ownerIds)) {
+            result.computeIfAbsent(a.getOwnerId(), k -> new ArrayList<>()).add(toDto(a));
+        }
+        return result;
+    }
+
+    public static AttachmentDto toDto(Attachment a) {
+        return new AttachmentDto(a.getId(), a.getFileName(), a.getContentType(), a.getSizeBytes());
     }
 
     /** Lay metadata tep dinh kem va kiem tra nguoi dung duoc xem (thuoc du an cua doi tuong chu). */
@@ -110,7 +144,7 @@ public class FileStorageService {
         User me = CurrentUser.get();
         if (me.getRole() == Role.ADMIN) {
             throw new BusinessException(HttpStatus.FORBIDDEN, "ATTACHMENT_FORBIDDEN",
-                    "Admin chỉ được xem ảnh minh chứng, không xóa");
+                    "Admin chỉ được xem minh chứng, không xóa");
         }
         if (!a.getUploadedBy().getId().equals(me.getId())) {
             projectAccess.checkProjectManager(projectId);
@@ -178,10 +212,40 @@ public class FileStorageService {
 
     private static byte[] readHead(MultipartFile file) {
         try (var in = file.getInputStream()) {
-            return in.readNBytes(12);
+            return in.readNBytes(HEAD_BYTES);
         } catch (IOException e) {
             throw BusinessException.badRequest("UNSUPPORTED_FILE", "Không đọc được tệp");
         }
+    }
+
+    /** Anh toi da 20MB, video toi da 100MB (multipart dat 100MB nen phai kiem rieng cho anh o day). */
+    static void checkSize(MediaType type, long size) {
+        long max = type.video() ? AttachmentDto.MAX_VIDEO_BYTES : AttachmentDto.MAX_IMAGE_BYTES;
+        if (size > max) {
+            throw new BusinessException(HttpStatus.PAYLOAD_TOO_LARGE, "FILE_TOO_LARGE",
+                    (type.video() ? "Video" : "Ảnh") + " vượt quá " + max / MB + "MB (tệp của bạn: "
+                            + megabytes(size) + "MB)");
+        }
+    }
+
+    /** Dung luong theo MB, lam tron len 1 chu so thap phan (vd. 20.1, 135) de khong hien "20MB > 20MB". */
+    static String megabytes(long bytes) {
+        long tenths = (bytes * 10 + MB - 1) / MB;
+        return tenths % 10 == 0 ? String.valueOf(tenths / 10) : (tenths / 10) + "." + (tenths % 10);
+    }
+
+    /** Loai minh chung nhan dang duoc tu noi dung tep. */
+    record MediaType(String mime, boolean video) {
+    }
+
+    /** Nhan dien anh hoac video theo byte dau tep; null neu khong ho tro. */
+    static MediaType detectType(byte[] head) {
+        String image = detectImageType(head);
+        if (image != null) {
+            return new MediaType(image, false);
+        }
+        String video = detectVideoType(head);
+        return video == null ? null : new MediaType(video, true);
     }
 
     /** Nhan dien anh theo byte dau tep (magic number); null neu khong phai PNG/JPEG/GIF/WEBP. */
@@ -204,6 +268,39 @@ public class FileStorageService {
         return null;
     }
 
+    /**
+     * Nhan dien video: WEBM (EBML 1A 45 DF A3 + DocType "webm" - chan Matroska .mkv) hoac
+     * MP4 ("ftyp" o byte 4-7 + brand MP4 o byte 8-11).
+     * Tu choi QuickTime .mov (brand "qt  ") va am thanh M4A/M4B - cung dung khung ftyp nhung khong phai MP4 video.
+     */
+    static String detectVideoType(byte[] h) {
+        if (h == null) {
+            return null;
+        }
+        if (startsWith(h, 0, 0x1A, 0x45, 0xDF, 0xA3)) {
+            return "webm".equals(ebmlDocType(h)) ? "video/webm" : null;
+        }
+        if (startsWith(h, 4, 'f', 't', 'y', 'p') && h.length >= 12
+                && MP4_BRANDS.contains(new String(h, 8, 4, StandardCharsets.ISO_8859_1))) {
+            return "video/mp4";
+        }
+        return null;
+    }
+
+    /** DocType (phan tu EBML 0x4282) trong header; null neu khong thay. Kich thuoc la so nguyen do dai 1 byte. */
+    static String ebmlDocType(byte[] h) {
+        for (int i = 4; i + 2 < h.length; i++) {
+            if ((h[i] & 0xFF) == 0x42 && (h[i + 1] & 0xFF) == 0x82 && (h[i + 2] & 0x80) != 0) {
+                int len = h[i + 2] & 0x7F;
+                if (i + 3 + len <= h.length) {
+                    return new String(h, i + 3, len, StandardCharsets.ISO_8859_1);
+                }
+                return null;
+            }
+        }
+        return null;
+    }
+
     private static boolean startsWith(byte[] data, int offset, int... expected) {
         if (data.length < offset + expected.length) {
             return false;
@@ -221,7 +318,7 @@ public class FileStorageService {
         String name = originalFilename == null ? "" : originalFilename.replace('\\', '/');
         name = name.substring(name.lastIndexOf('/') + 1).strip();
         if (name.isEmpty()) {
-            name = "image";
+            name = "minh-chung";
         }
         return name.length() > MAX_FILE_NAME_LENGTH ? name.substring(name.length() - MAX_FILE_NAME_LENGTH) : name;
     }

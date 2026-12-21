@@ -327,7 +327,7 @@ class BugIntegrationTest extends Tv4TestSupport {
         MockMultipartFile fake = new MockMultipartFile("file", "gia.png", "image/png", new byte[]{'P', 'K', 3, 4});
         mvc.perform(as(tester, multipart(bugs(projectId) + "/" + bugId + "/attachments").file(fake)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message", containsString("không phải ảnh hợp lệ")));
+                .andExpect(jsonPath("$.message", containsString("không phải minh chứng hợp lệ")));
         TestUser outsider = newUser(Role.TESTER);
         mvc.perform(as(outsider, multipart(bugs(projectId) + "/" + bugId + "/attachments").file(png)))
                 .andExpect(status().isForbidden());

@@ -34,7 +34,7 @@ class BugApiTest {
     void multipartCoContentTypeAnh() {
         String s = new String(BugApi.multipartBody("B", "loi \"1\".png", "image/png", "IMG".getBytes()),
                 StandardCharsets.UTF_8);
-        assertTrue(s.startsWith("--B\r\nContent-Disposition: form-data; name=\"file\"; filename=\"loi _1_.png\"\r\n"));
+        assertTrue(s.startsWith("--B\r\nContent-Disposition: form-data; name=\"file\"; filename=\"loi _1_.png\"; filename*=UTF-8''loi%20%221%22.png\r\n"));
         assertTrue(s.contains("Content-Type: image/png\r\n\r\nIMG\r\n--B--\r\n"));
     }
 

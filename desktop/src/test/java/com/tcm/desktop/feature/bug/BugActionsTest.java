@@ -15,6 +15,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BugActionsTest {
 
+    @Test
+    void lyDoKhoaNutThemMinhChung() {
+        BugDto b = bug(BugStatus.NEW, null);
+        assertEquals("Admin chỉ được xem minh chứng", BugActions.attachLockReason(b, Role.ADMIN));
+        assertEquals("Chọn một lỗi để thêm minh chứng", BugActions.attachLockReason(null, Role.TESTER));
+        assertEquals(null, BugActions.attachLockReason(b, Role.DEVELOPER));
+        assertEquals(null, BugActions.attachLockReason(b, Role.TESTER));
+        assertTrue(BugActions.attachLockReason(b, null) != null);
+    }
+
     private static final long REPORTER = 1L;
     private static final long DEV = 2L;
     private static final long OTHER = 3L;

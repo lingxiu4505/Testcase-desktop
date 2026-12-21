@@ -8,6 +8,7 @@ import com.tcm.common.dto.TestRunDto;
 import com.tcm.common.dto.UserDto;
 import com.tcm.common.enums.Role;
 import com.tcm.common.enums.TestRunStatus;
+import com.tcm.desktop.api.ApiException;
 import com.tcm.common.enums.TestStatus;
 import com.tcm.desktop.api.ProjectApi;
 import com.tcm.desktop.api.TestCaseApi;
@@ -36,6 +37,7 @@ import javafx.scene.control.TextArea;
 
 import java.util.Arrays;
 import java.util.HashMap;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -257,19 +259,45 @@ public class TestRunsController {
             Alerts.error("Không tìm thấy Test Case #" + result.testCaseId() + " - bấm Làm mới");
             return;
         }
-        TestRunDialogs.execute(tc, result).ifPresent(input -> FxAsync.run(() -> {
+        TestRunDialogs.execute(tc, result).ifPresent(input -> {
+            statusLabel.setText(input.evidence().isEmpty() ? "Đang lưu kết quả..."
+                    : "Đang lưu kết quả và tải lên " + input.evidence().size() + " minh chứng...");
+            execute(projectId, run, tc, result, input);
+        });
+    }
+
+    private void execute(long projectId, TestRunDto run, TestCaseDto tc, TestResultDto result, ExecutionInput input) {
+        FxAsync.run(() -> {
             TestResultDto saved = TestRunApi.record(projectId, result.id(), input.status(), input.actualResult(), input.note());
-            input.evidence().forEach(p -> TestRunApi.uploadEvidence(saved.id(), p));
-            return saved;
-        }, saved -> {
+            // ket qua da luu: loi tai len (vd. video qua lon, mat mang) khong duoc lam mat ket qua tren bang
+            int uploaded = 0;
+            String uploadError = null;
+            for (Path p : input.evidence()) {
+                try {
+                    TestRunApi.uploadEvidence(saved.id(), p);
+                    uploaded++;
+                } catch (ApiException e) {
+                    uploadError = "Đã lưu kết quả nhưng không tải lên được '" + p.getFileName() + "': " + e.getMessage();
+                    break;
+                }
+            }
+            return new Executed(saved, uploaded, uploadError);
+        }, done -> {
+            TestResultDto saved = done.saved();
             statusLabel.setText(tc.code() + ": " + TestCaseTexts.status(saved.status())
-                    + (input.evidence().isEmpty() ? "" : " (" + input.evidence().size() + " ảnh)"));
+                    + (done.uploaded() == 0 ? "" : " (" + done.uploaded() + " minh chứng)"));
             loadResults(run, saved.id());
             loadRuns(run.id());
-            if (saved.status() == TestStatus.FAIL && Alerts.confirm("Test Case bị Fail. Tạo Bug ngay?")) {
-                openBugForm(projectId, run, tc, saved, input.evidence().size());
+            if (done.uploadError() != null) {
+                Alerts.error(done.uploadError());
             }
-        }));
+            if (saved.status() == TestStatus.FAIL && Alerts.confirm("Test Case bị Fail. Tạo Bug ngay?")) {
+                openBugForm(projectId, run, tc, saved, done.uploaded());
+            }
+        });
+    }
+
+    private record Executed(TestResultDto saved, int uploaded, String uploadError) {
     }
 
     @FXML
@@ -279,9 +307,10 @@ public class TestRunsController {
         if (run == null || result == null) {
             return;
         }
-        boolean canAdd = canRun && run.status() != TestRunStatus.COMPLETED && result.executedAt() != null;
-        EvidenceDialog.show(result.attachmentIds() == null ? List.of() : result.attachmentIds(),
-                canAdd ? result.id() : null, () -> loadResults(run, result.id()));
+        String lockReason = EvidenceFiles.testRunLockReason(Session.user() == null ? null : Session.user().role(), canRun,
+                run.status(), result.executedAt() != null);
+        EvidenceDialog.show(EvidenceFiles.of(result.attachments(), result.attachmentIds()),
+                lockReason == null ? result.id() : null, lockReason, () -> loadResults(run, result.id()));
     }
 
     @FXML

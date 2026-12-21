@@ -17,7 +17,7 @@ public final class BugDraft {
     }
 
     /**
-     * @param imageCount so anh minh chung cua ket qua (chi de ghi chu trong mo ta)
+     * @param imageCount so minh chung (anh / video) cua ket qua (chi de ghi chu trong mo ta)
      */
     public static BugDto from(long projectId, TestCaseDto tc, TestResultDto result, String runName, int imageCount) {
         Priority priority = tc.priority() == null ? Priority.MEDIUM : tc.priority();
@@ -59,8 +59,8 @@ public final class BugDraft {
             sb.append("\n\nGhi chú của Tester:\n").append(result.note().strip());
         }
         if (result != null && imageCount > 0) {
-            sb.append("\n\nẢnh minh chứng: ").append(imageCount)
-                    .append(" ảnh đính kèm ở kết quả thực thi #").append(result.id());
+            sb.append("\n\nMinh chứng: ").append(imageCount)
+                    .append(" tệp (ảnh/video) đính kèm ở kết quả thực thi #").append(result.id());
         }
         return sb.toString();
     }

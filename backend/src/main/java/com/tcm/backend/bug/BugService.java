@@ -13,6 +13,7 @@ import com.tcm.backend.testrun.TestResult;
 import com.tcm.backend.testrun.TestResultRepository;
 import com.tcm.backend.user.User;
 import com.tcm.backend.user.UserRepository;
+import com.tcm.common.dto.AttachmentDto;
 import com.tcm.common.dto.BugDto;
 import com.tcm.common.dto.BugHistoryDto;
 import com.tcm.common.enums.BugActor;
@@ -26,8 +27,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -48,7 +47,6 @@ public class BugService {
 
     private final BugRepository bugRepository;
     private final BugHistoryRepository historyRepository;
-    private final BugAttachmentQueries attachmentQueries;
     private final ProjectAccess projectAccess;
     private final ProjectRepository projectRepository;
     private final UserRepository userRepository;
@@ -63,7 +61,8 @@ public class BugService {
     public List<BugDto> list(Long projectId, BugStatus status, Severity severity, Long assigneeId) {
         projectAccess.check(projectId);
         List<Bug> bugs = bugRepository.search(projectId, status, severity, assigneeId);
-        Map<Long, List<Long>> attachments = attachmentIds(bugs.stream().map(Bug::getId).toList());
+        Map<Long, List<AttachmentDto>> attachments =
+                storageService.attachmentsOf(Attachment.OwnerType.BUG, bugs.stream().map(Bug::getId).toList());
         return bugs.stream().map(b -> toDto(b, attachments.getOrDefault(b.getId(), List.of()))).toList();
     }
 
@@ -223,9 +222,9 @@ public class BugService {
         return toDto(bug);
     }
 
-    // ------------------------------------------------------------------ Anh minh chung
+    // ------------------------------------------------------------------ Minh chung
 
-    /** Dinh kem anh minh chung cho loi (moi thanh vien du an, tru Admin - Admin chi xem). */
+    /** Dinh kem minh chung (anh / video) cho loi (moi thanh vien du an, tru Admin - Admin chi xem). */
     @Transactional
     public BugDto attach(Long projectId, Long bugId, MultipartFile file) {
         projectAccess.check(projectId);
@@ -234,7 +233,7 @@ public class BugService {
         }
         Bug bug = load(projectId, bugId);
         if (file == null || file.isEmpty()) {
-            throw BusinessException.badRequest("FILE_REQUIRED", "Chưa chọn tệp ảnh");
+            throw BusinessException.badRequest("FILE_REQUIRED", "Chưa chọn tệp minh chứng");
         }
         storageService.store(Attachment.OwnerType.BUG, bug.getId(), file);
         return toDto(bug);
@@ -308,29 +307,20 @@ public class BugService {
         }
     }
 
-    private Map<Long, List<Long>> attachmentIds(List<Long> bugIds) {
-        if (bugIds.isEmpty()) {
-            return Map.of();
-        }
-        Map<Long, List<Long>> result = new HashMap<>();
-        for (Object[] row : attachmentQueries.findOwnerAndIds(Attachment.OwnerType.BUG, bugIds)) {
-            result.computeIfAbsent((Long) row[0], k -> new ArrayList<>()).add((Long) row[1]);
-        }
-        return result;
-    }
-
     private BugDto toDto(Bug b) {
-        return toDto(b, attachmentIds(List.of(b.getId())).getOrDefault(b.getId(), List.of()));
+        return toDto(b, storageService.attachmentsOf(Attachment.OwnerType.BUG, List.of(b.getId()))
+                .getOrDefault(b.getId(), List.of()));
     }
 
-    private static BugDto toDto(Bug b, List<Long> attachmentIds) {
+    private static BugDto toDto(Bug b, List<AttachmentDto> attachments) {
         return new BugDto(b.getId(), b.getProject().getId(), b.getCode(), b.getTitle(), b.getDescription(),
                 b.getStepsToReproduce(), b.getSeverity(), b.getPriority(), b.getStatus(),
                 b.getTestCase() == null ? null : b.getTestCase().getId(),
                 b.getTestResult() == null ? null : b.getTestResult().getId(),
                 b.getReporter().getId(),
                 b.getAssignee() == null ? null : b.getAssignee().getId(),
-                attachmentIds);
+                attachments.stream().map(AttachmentDto::id).toList(),
+                List.copyOf(attachments));
     }
 
     private static BugHistoryDto toDto(BugHistory h) {
