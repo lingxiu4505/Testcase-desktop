@@ -114,12 +114,18 @@ public class TestCaseService {
         fileStorageService.purgeOrphans();   // anh minh chung cua cac ket qua thuc thi bi xoa theo
     }
 
+    /**
+     * Luu ban nhap AI da duyet (NFR08). Nguoi sinh / duyet (PM hoac Tester) tu dong phu trach cac
+     * Test Case nay, giong nhu tu bam "Nhan viec"; PM van phan cong lai duoc.
+     */
     @Transactional
     public List<TestCaseDto> saveApprovedAiDrafts(Long projectId, List<TestCaseDto> drafts) {
         Project project = checkEdit(projectId);
+        User me = loadAssignee(projectId, CurrentUser.get().getId());   // thanh vien, dang hoat dong, khong phai Developer
         return drafts.stream().map(d -> {
             TestCase tc = newEntity(project, d, TestCaseOrigin.AI_GENERATED);
             tc.setReviewStatus(ReviewStatus.APPROVED);
+            tc.setAssignee(me);
             return TestCaseMapper.toDto(testCaseRepository.save(tc));
         }).toList();
     }

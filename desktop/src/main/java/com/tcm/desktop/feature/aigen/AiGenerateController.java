@@ -203,9 +203,11 @@ public class AiGenerateController {
                 () -> AiApi.approve(project.id(), selected),
                 saved -> {
                     draftTable.getItems().removeAll(selected);
-                    statusLabel.setText("Đã lưu " + saved.size() + " Test Case vào dự án");
+                    // backend tu giao cac Test Case vua duyet cho nguoi duyet (nguoi sinh)
+                    String message = "Đã lưu " + saved.size() + " Test Case vào dự án và giao cho bạn phụ trách";
+                    statusLabel.setText(message);
                     loadRequirements();   // cap nhat so Test Case lien ket
-                    Alerts.info("Đã lưu " + saved.size() + " Test Case vào dự án");
+                    Alerts.info(message);
                 });
     }
 

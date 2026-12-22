@@ -42,6 +42,10 @@ Mọi thao tác dưới đây đều yêu cầu người dùng thuộc dự án 
 (*) Developer không có menu Sinh Test Case AI và Thực thi kiểm thử trên desktop.
 (**) Backend cho PM gọi được (`checkEdit`), nhưng desktop chỉ hiện nút Nhận việc / Trả lại cho Tester; PM dùng nút Phân công.
 
+Test Case do AI sinh: khi bấm Duyệt (`/ai/approve`), các Test Case vừa lưu tự giao cho chính người duyệt
+(PM hoặc Tester đã sinh), giống như tự bấm Nhận việc (`TestCaseService.saveApprovedAiDrafts`).
+Tester trả lại được bằng nút Trả lại, PM phân công lại được bằng nút Phân công.
+
 ## Kiểm tra quyền ở đâu
 
 | Chỗ | Hàm | Dùng cho |
